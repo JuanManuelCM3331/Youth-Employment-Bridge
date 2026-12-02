@@ -992,3 +992,9 @@ TEC-020, OPE-009, SEC-012
 
 ### Casos de prueba relacionados
 CP-056, CP-056B, CP-056C
+
+---
+
+### Semana 9: Análisis de Fechas, Series Temporales y Tendencias en YEB
+
+---

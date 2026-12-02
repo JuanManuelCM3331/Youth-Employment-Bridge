@@ -1,6 +1,6 @@
 # Matriz de Riesgos y Defectos - Youth Employment Bridge (YEB)
 
-**Versión:** 2.4 | **Fecha de revisión:** 26/11/2026 | **Alcance:** prototipo funcional y módulo analítico/NoSQL (Semana 1 a Semana 8).
+**Versión:** 2.5 | **Fecha de revisión:** 02/12/2026 | **Alcance:** prototipo funcional y módulo analítico/NoSQL (Semana 1 a Semana 9).
 
 ## 1. Método de valoración
 
@@ -60,6 +60,7 @@
 | NEG-010 | Conteos inflados por `$unwind` sobre habilidades, pérdida de registros sin coincidencia en `$lookup` o desfases por zona horaria/fecha de corte | 2 | 3 | **Alta (6)** | Pipelines `R01`–`R04` de solo lectura sobre foto congelada (`America/Bogota` + corte fijo), conteo 1:1 por `vacante_id`, preservación de `sin_sector` y `Sin coincidencia`, y contraste manual vs. obtenido | Mitigado | Nuevo (Issue #12) |
 | NEG-011 | Interpretación engañosa de reportes visuales por ejes truncados, *boxplots* en grupos pequeños o inferencia causal injustificada | 2 | 2 | Media (4) | Aserciones `assert` de cuadratura con universo `n`, barras desde cero con `bar_label`, `stripplot` por observación, comparativa antes/después de sesgo y microinforme en dos voces sin causalidad | Mitigado | Nuevo (Issue #13) |
 | NEG-012 | Multiplicación silenciosa de KPIs por joins 1:N sin pre-agregación o falacia ecológica al mezclar cifras macro de Datos Abiertos con microdatos | 3 | 3 | **Alta (9)** | Validación `validate="many_to_one"`, pre-agregación obligatoria `groupby(["application_id"]).agg(...)`, `assert` de igualdad contra KPIs S6/S7 y lectura territorial paralela de SENA `28vu-5tx7` documentada en `metadatos_fuentes_yeb.md` | Mitigado | Nuevo (Issue #15) |
+| NEG-013 | Falsas alertas por variaciones porcentuales sobre bases pequeñas o cero (`inf`), confusión de eventos con candidatos únicos o inferencia causal temporal | 2 | 3 | **Alta (6)** | Reemplazo `inf → NaN` en `pct_change()`, regla de umbral doble (`\|%\| >= 40%` y `\|diff\| >= 5`), métricas separadas `size()` vs `nunique()` y lectura no causal en `fichas_analisis_temporal_yeb.md` | Mitigado | Nuevo (Issue #17) |
 | TEC-001 | Datos inconsistentes en registro de empresa y reclutador | 2 | 2 | Media (4) | Registro de empresa y reclutador envuelto en transacción PDO (`beginTransaction` / `commit` / `rollBack`) y clave foránea `ON DELETE CASCADE` en `users.company_id` | Mitigado | RT-005 |
 | TEC-002 | Pérdida de archivos entre contenedores o entornos locales | 2 | 2 | Media (4) | Almacenamiento binario unificado (`LONGBLOB`) en base de datos para hojas de vida, fotos de perfil y documentos de menores | Mitigado | RT-008 |
 | TEC-003 | Conservación de la bitácora de auditoría al eliminar usuarios | 2 | 3 | **Alta (6)** | `audit_logs.user_id` utiliza `ON DELETE SET NULL`, preservando el registro histórico de auditoría aunque se elimine un usuario | Mitigado | Nota sin ID |
@@ -80,6 +81,7 @@
 | TEC-018 | Pérdida o duplicación de registros al paginar empates de fecha con `skip()`/cursor simple o regresión frente a `R03` | 2 | 3 | **Alta (6)** | Reejecución de regresión `R03`, paginación con token compuesto `(fecha, _id)` validada en frontera con empates y verificación de salidas idénticas antes y después de indexar | Mitigado | Nuevo (Issue #14) |
 | TEC-019 | Duplicados longitudinales al apilar cohortes semestrales o pérdida de precisión en reestructuración `melt()`/`pivot()` | 2 | 2 | Media (4) | Validación de esquema compatible en `concat()`, `assert` de 0 duplicados en llave `(candidate_hash, job_id, periodo)` y verificación `assert_frame_equal(check_exact=True)` tras `pivot()` | Mitigado | Nuevo (Issue #15) |
 | TEC-020 | Doble reserva de franja de entrevista por condición de carrera TOCTOU (`find()` + `updateOne()`), registros huérfanos tras fallo parcial o duplicación ante reintentos de red | 3 | 3 | **Alta (9)** | Predicado atómico condicional (`status="disponible"`), transacciones ACID multi-documento en Replica Set (`ReadConcern("snapshot")`, `WriteConcern("majority")`, `abort_transaction()`), índice único parcial e idempotencia estricta por `id_operacion` + `payload_hash` | Mitigado | Nuevo (Issue #16) |
+| TEC-021 | Corrupción silenciosa al parsear fechas regionales `%d/%m/%Y` frente a ISO `%Y-%m-%d`, división errónea de semanas en cambio de año o fuga de fechas futuras > corte | 2 | 3 | **Alta (6)** | Parseo explícito multiformato con `pd.to_datetime(..., format=..., errors="coerce")`, exclusión auditada en `auditoria_fechas_yeb.csv` (> `2026-11-30` y `NaT`), agrupamiento por `(isocalendar().year, isocalendar().week)` y reconciliación `D == W-SUN == MS` por `assert` | Mitigado | Nuevo (Issue #17) |
 
 ### 2.4 Rendimiento, operación y experiencia
 
