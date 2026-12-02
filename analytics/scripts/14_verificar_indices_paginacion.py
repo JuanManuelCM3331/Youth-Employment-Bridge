@@ -128,7 +128,6 @@ def verify_outputs_and_docs(repo_root: Path) -> None:
 
     doc_paths = [
         repo_root / "analytics" / "docs" / "indices_explain_paginacion_yeb.md",
-        repo_root / "analytics" / "docs - analisis" / "indices_explain_paginacion_yeb.md",
     ]
     existing_docs = [p for p in doc_paths if p.exists()]
     assert len(existing_docs) >= 1, "[ERROR] Falta documento indices_explain_paginacion_yeb.md"
