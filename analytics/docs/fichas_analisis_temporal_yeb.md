@@ -5,7 +5,7 @@
 - [`analytics/outputs/yeb_longitudinal_2026A_2026B.csv`](../outputs/yeb_longitudinal_2026A_2026B.csv) (`153` postulaciones longitudinales `2026-A` + `2026-B`)
 - [`analytics/outputs/yeb_postulaciones_integradas_semana8.csv`](../outputs/yeb_postulaciones_integradas_semana8.csv) (`93` postulaciones integradas `2026-A`)
 - [`analytics/data/raw/yeb_eventos_seguimiento.csv`](../data/raw/yeb_eventos_seguimiento.csv) (`426` eventos de seguimiento)
-- Lote de ingesta auditado: [`analytics/data/raw/yeb_ingesta_temporal_auditoria.csv`](../data/raw/yeb_ingesta_temporal_auditoria.csv) (`593` registros)  
+- Lote de ingesta auditado: `analytics/data/staging/yeb_ingesta_temporal_auditoria.csv` (`593` registros). El script lo regenera a partir de las fuentes de Semana 8.
 **Notebook:** [`analytics/notebooks/09_series_temporales_yeb.ipynb`](../notebooks/09_series_temporales_yeb.ipynb) | **Script verificador:** [`analytics/scripts/17_series_temporales_yeb.py`](../scripts/17_series_temporales_yeb.py)  
 **Salidas exportadas:**
 - [`analytics/outputs/auditoria_fechas_yeb.csv`](../outputs/auditoria_fechas_yeb.csv)

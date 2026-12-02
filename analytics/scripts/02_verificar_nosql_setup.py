@@ -35,13 +35,12 @@ def verify_access_patterns_doc(repo_root: Path) -> None:
     print("=" * 78)
 
     candidate_paths = [
-        repo_root / "analytics" / "docs - analisis" / "patrones_acceso_yeb.md",
         repo_root / "analytics" / "docs" / "patrones_acceso_yeb.md",
         repo_root / "docs" / "patrones_acceso_yeb.md",
     ]
     doc_paths = [p for p in candidate_paths if p.exists() and p.is_file()]
     assert len(doc_paths) >= 1, (
-        "[ERROR] No se encontró patrones_acceso_yeb.md en analytics/docs - analisis/ ni en analytics/docs/"
+        "[ERROR] No se encontró patrones_acceso_yeb.md en analytics/docs/"
     )
 
     for doc_path in doc_paths:

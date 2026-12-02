@@ -9,7 +9,7 @@ Criterios de Aceptación cubiertos:
     universo n analizable (n=93) y visibilidad de fecha de corte, denominador y exclusiones.
   - CA-ISS-13-02: Generación y exportación de 3 visualizaciones con sus tablas de respaldo:
       1) Matplotlib (.png): barras horizontales de estado del embudo y prioridad con eje en 0 y bar_label.
-      2) Seaborn (.png): stripplot de tiempos de respuesta y aspiración salarial por modalidad y grupo etario.
+      2) Seaborn (.png): medianas agregadas por modalidad y grupo etario, con supresión de grupos menores a k=5.
       3) Plotly (.html + .csv): gráfico interactivo por ciudad con hovertemplate personalizado y CSV accesible.
   - CA-ISS-13-03: Comparación antes/después de un sesgo visual (eje truncado vs. escala desde cero)
     y verificación de accesibilidad (independencia del color con tramas/etiquetas y texto alternativo).
@@ -69,6 +69,7 @@ ORDEN_PRIORIDADES = [
     "P3 - Apto para entrevista",
     "Sin acción prioritaria",
 ]
+K_ANONYMITY_THRESHOLD = 5
 
 TEXTOS_ALT = {
     "FIG-YEB-01": (
@@ -80,12 +81,10 @@ TEXTOS_ALT = {
         "prioritaria 58 (59,79%)."
     ),
     "FIG-YEB-02": (
-        "Gráfico de puntos (stripplot) de Seaborn al corte 2026-02-02. El Panel A muestra cada una de las 55 "
-        "postulaciones respondidas (38 activas en NaN y 4 en cuarentena excluidas): la mediana de tiempo de "
-        "respuesta es 4,0 días en Remoto (n=18) e Híbrido (n=19), y 3,0 días en Presencial (n=18); los menores "
-        "protegidos suman 12 observaciones con mediana global de 5,5 días frente a 3,0 días en jóvenes adultos "
-        "(n=43). El Panel B muestra las 93 aspiraciones salariales válidas: medianas de 2,15 millones COP en "
-        "Híbrido (n=31), 1,94 millones COP en Remoto (n=32) y 1,86 millones COP en Presencial (n=30)."
+        "Gráfico agregado de medianas por modalidad y cohorte etaria al corte 2026-02-02. El Panel A resume "
+        "tiempos de respuesta y el Panel B aspiraciones salariales. Solo se muestran combinaciones con al menos "
+        "5 registros válidos; las celdas menores se suprimen. No se representan ni exportan observaciones "
+        "individuales o identificadores."
     ),
     "FIG-YEB-03": (
         "Gráfico interactivo de barras agrupadas por ciudad al corte 2026-02-02 sobre n=93 postulaciones válidas "
@@ -113,8 +112,8 @@ MICROINFORME_STORYTELLING = (
     "(89,47%) superan el umbral del percentil 90 de respuesta (7 días) y caen en P2 - Postulación "
     "desactualizada, mientras las 55 respondidas mantienen una mediana de 4,0 días (IQR acotado entre 2 y 6 "
     "días). Evidencia: FIG-YEB-01 confirma la cuadratura del embudo (20+18+17+20+18=93) y FIG-YEB-02 "
-    "(stripplot) muestra que en menores protegidos (16–17 años) solo existen 12 casos respondidos con mediana "
-    "de 5,5 días frente a 3,0 días en adultos jóvenes (n=43). Limitación: Los conteos por subgrupo "
+    "(resumen agregado) muestra medianas por modalidad y cohorte solo cuando el grupo alcanza k=5. "
+    "Limitación: Los conteos por subgrupo "
     "ciudad-modalidad incluyen 9 celdas vacías (NaN) y 3 celdas unitarias (n=1), por lo que las diferencias "
     "observadas son descriptivas y no prueban relaciones causales. Acción propuesta: Integrar en "
     "Modules/Dashboard una alerta preventiva cuando dias_sin_actualizar > 7 en estados activos y exigir "
@@ -248,80 +247,79 @@ def generar_fig01_matplotlib(df_total: pd.DataFrame, df_u: pd.DataFrame, fecha_c
     return ruta_png, ruta_csv
 
 
-def generar_fig02_seaborn_stripplot(df_u: pd.DataFrame, fecha_corte: str, outputs_dir: Path) -> tuple[Path, Path]:
-    """CA-ISS-13-02 (2): Seaborn (.png) stripplot mostrando cada observación individual en grupos pequeños."""
+def construir_resumen_fig02(df_u: pd.DataFrame) -> pd.DataFrame:
+    """Construye estadísticas por modalidad y cohorte y omite grupos menores al umbral de privacidad."""
+    group_cols = ["modality", "grupo_etario"]
+    response = (
+        df_u.groupby(group_cols, observed=True)["tiempo_respuesta_dias"]
+        .agg(n="count", mediana="median")
+        .reset_index()
+    )
+    response = response.loc[response["n"] >= K_ANONYMITY_THRESHOLD].copy()
+    response["metrica"] = "tiempo_respuesta_dias"
+
+    salary = (
+        df_u.groupby(group_cols, observed=True)["expected_salary_cop"]
+        .agg(n="count", mediana="median")
+        .reset_index()
+    )
+    salary = salary.loc[salary["n"] >= K_ANONYMITY_THRESHOLD].copy()
+    salary["mediana"] = (salary["mediana"] / 1_000_000.0).round(4)
+    salary["metrica"] = "aspiracion_salarial_millones_cop"
+
+    resumen = pd.concat([response, salary], ignore_index=True)
+    return resumen[["metrica", "modality", "grupo_etario", "n", "mediana"]]
+
+
+def generar_fig02_seaborn_agregado(df_u: pd.DataFrame, fecha_corte: str, outputs_dir: Path) -> tuple[Path, Path]:
+    """CA-ISS-13-02 (2): grafica medianas agregadas y exporta solo celdas con n >= k."""
     orden_mod = ["Remoto", "Híbrido", "Presencial"]
     orden_edad = ["Joven adulto (18-24)", "Menor protegido (16-17)"]
-    df_resp = df_u.loc[df_u["tiempo_respuesta_dias"].notna()].copy()
-    assert len(df_resp) == 55, "El subconjunto de tiempos de respuesta debe tener exactamente count=55"
-
-    df_plot = df_u.copy()
-    df_plot["salario_millones_cop"] = (df_plot["expected_salary_cop"] / 1_000_000.0).round(4)
-
-    columnas_respaldo = [
-        "application_id", "candidate_hash", "modality", "grupo_etario", "ciudad_normalizada",
-        "status", "tiempo_respuesta_dias", "expected_salary_cop", "salario_millones_cop",
-    ]
-    ruta_csv = outputs_dir / "fig02_distribucion_tiempos_respaldo.csv"
-    df_plot[columnas_respaldo].to_csv(ruta_csv, index=False, encoding="utf-8", lineterminator="\n")
+    resumen = construir_resumen_fig02(df_u)
+    assert not resumen.empty, "No hay grupos que cumplan el umbral mínimo de publicación"
+    assert (resumen["n"] >= K_ANONYMITY_THRESHOLD).all(), "Se intentó exportar un grupo menor al umbral"
+    ruta_csv = outputs_dir / "fig02_resumen_agregado_seaborn.csv"
+    resumen.to_csv(ruta_csv, index=False, encoding="utf-8", lineterminator="\n")
 
     sns.set_theme(style="whitegrid")
     fig, axes = plt.subplots(1, 2, figsize=(14.5, 6.0), dpi=160)
     fig.patch.set_facecolor("white")
     paleta_edad = {"Joven adulto (18-24)": PALETA_OKABE_ITO[0], "Menor protegido (16-17)": PALETA_OKABE_ITO[5]}
 
-    # Panel A: stripplot de tiempo_respuesta_dias (n=55 respondidas)
-    ax1 = axes[0]
-    sns.stripplot(
-        data=df_resp, x="modality", y="tiempo_respuesta_dias", hue="grupo_etario",
-        order=orden_mod, hue_order=orden_edad, palette=paleta_edad,
-        dodge=True, jitter=0.16, size=8.5, alpha=0.88, edgecolor="#111827", linewidth=0.9, ax=ax1,
+    df_resp = resumen.loc[resumen["metrica"] == "tiempo_respuesta_dias"]
+    df_sal = resumen.loc[resumen["metrica"] == "aspiracion_salarial_millones_cop"]
+    sns.barplot(
+        data=df_resp, x="modality", y="mediana", hue="grupo_etario",
+        order=orden_mod, hue_order=orden_edad, palette=paleta_edad, errorbar=None, ax=axes[0],
     )
-    medianas_resp = df_resp.groupby("modality")["tiempo_respuesta_dias"].median().reindex(orden_mod)
-    conteos_resp = df_resp.groupby("modality")["tiempo_respuesta_dias"].count().reindex(orden_mod)
-    for idx, mod in enumerate(orden_mod):
-        med = float(medianas_resp[mod])
-        cnt = int(conteos_resp[mod])
-        ax1.scatter([idx], [med], color="#111827", marker="D", s=70, zorder=6, label="Mediana modalidad" if idx == 0 else "")
-        ax1.text(idx, med + 0.38, f"Med: {med:.1f}d (n={cnt})", ha="center", fontsize=8.8, fontweight="bold", color="#111827")
-    ax1.set_ylim(-0.5, 10.5)
-    ax1.set_title("A. Tiempo de Respuesta por Modalidad y Cohorte (count = 55 respondidas)", fontsize=11, fontweight="bold")
-    ax1.set_xlabel("Modalidad de la vacante", fontsize=9.8)
-    ax1.set_ylabel("Tiempo de respuesta (unidad: días calendario)", fontsize=9.8)
-    ax1.legend(title="Cohorte etaria / Referencia", loc="upper right", fontsize=8.5, title_fontsize=9)
-
-    # Panel B: stripplot de aspiración salarial (n=93 válidas)
-    ax2 = axes[1]
-    sns.stripplot(
-        data=df_plot, x="modality", y="salario_millones_cop", hue="grupo_etario",
-        order=orden_mod, hue_order=orden_edad, palette=paleta_edad,
-        dodge=True, jitter=0.16, size=8.0, alpha=0.88, edgecolor="#111827", linewidth=0.9, ax=ax2,
+    axes[0].set_title("A. Mediana de tiempo de respuesta (días)", fontsize=11, fontweight="bold")
+    axes[0].set_xlabel("Modalidad de la vacante", fontsize=9.8)
+    axes[0].set_ylabel("Días calendario", fontsize=9.8)
+    axes[0].margins(y=0.22)
+    if not df_resp.empty:
+        axes[0].legend(title="Cohorte etaria", loc="upper right", fontsize=8.5, title_fontsize=9)
+    sns.barplot(
+        data=df_sal, x="modality", y="mediana", hue="grupo_etario",
+        order=orden_mod, hue_order=orden_edad, palette=paleta_edad, errorbar=None, ax=axes[1],
     )
-    medianas_sal = df_plot.groupby("modality")["salario_millones_cop"].median().reindex(orden_mod)
-    conteos_sal = df_plot.groupby("modality")["salario_millones_cop"].count().reindex(orden_mod)
-    for idx, mod in enumerate(orden_mod):
-        med = float(medianas_sal[mod])
-        cnt = int(conteos_sal[mod])
-        ax2.scatter([idx], [med], color="#111827", marker="D", s=70, zorder=6, label="Mediana modalidad" if idx == 0 else "")
-        ax2.text(idx, med + 0.08, f"Med: ${med:.2f}M (n={cnt})", ha="center", fontsize=8.8, fontweight="bold", color="#111827")
-    ax2.set_ylim(1.1, 3.0)
-    ax2.set_title("B. Aspiración Salarial por Modalidad y Cohorte (count = 93 válidas)", fontsize=11, fontweight="bold")
-    ax2.set_xlabel("Modalidad de la vacante", fontsize=9.8)
-    ax2.set_ylabel("Aspiración salarial declarada (unidad: millones de COP)", fontsize=9.8)
-    ax2.legend(title="Cohorte etaria / Referencia", loc="upper right", fontsize=8.5, title_fontsize=9)
+    axes[1].set_title("B. Mediana de aspiración salarial", fontsize=11, fontweight="bold")
+    axes[1].set_xlabel("Modalidad de la vacante", fontsize=9.8)
+    axes[1].set_ylabel("Millones de COP", fontsize=9.8)
+    axes[1].margins(y=0.22)
+    if not df_sal.empty:
+        axes[1].legend(title="Cohorte etaria", loc="upper right", fontsize=8.5, title_fontsize=9)
 
     fig.suptitle(
-        f"Youth Employment Bridge (YEB) — Distribución Individual con Stripplot sin Ocultar Grupos Pequeños (Corte: {fecha_corte})",
+        f"Youth Employment Bridge (YEB) — Resumen agregado (solo grupos con n ≥ {K_ANONYMITY_THRESHOLD}; corte: {fecha_corte})",
         fontsize=12.5, fontweight="bold", y=0.98,
     )
     fig.text(
         0.5, 0.01,
-        "Origen: data/processed/yeb_postulaciones_transformado.csv | Panel A: count = 55 respondidas (excluye 38 activas en NaN y 4 en cuarentena P1; "
-        "menores protegidos respondidos = 12) | Panel B: count = 93 válidas (excluye 4 en cuarentena P1).",
+        "Medianas agrupadas por modalidad y cohorte; celdas menores a k=5 suprimidas. Sin puntos ni identificadores individuales.",
         ha="center", fontsize=8.4, color="#374151",
     )
     plt.tight_layout(rect=[0.0, 0.04, 1.0, 0.93])
-    ruta_png = outputs_dir / "fig02_distribucion_tiempos_stripplot_seaborn.png"
+    ruta_png = outputs_dir / "fig02_resumen_agregado_seaborn.png"
     fig.savefig(ruta_png, dpi=160)
     plt.close(fig)
     return ruta_png, ruta_csv
@@ -499,7 +497,6 @@ def verificar_fichas_y_storytelling(analytics_root: Path) -> list[Path]:
     """CA-ISS-13-04 / CP-053C: verifica fichas técnicas por figura y microinforme de 200–300 palabras en dos voces."""
     rutas = [
         analytics_root / "docs" / "fichas_visualizacion_yeb.md",
-        analytics_root / "docs - analisis" / "fichas_visualizacion_yeb.md",
     ]
     existentes = [r for r in rutas if r.exists() and r.is_file()]
     assert len(existentes) >= 1, "No se encontró docs/fichas_visualizacion_yeb.md"
@@ -545,7 +542,7 @@ def main() -> int:
     print("2. GENERACIÓN Y EXPORTACIÓN DE LAS 3 VISUALIZACIONES Y SUS TABLAS (CA-ISS-13-02)")
     print("=" * 82)
     png1, csv1 = generar_fig01_matplotlib(df_total, df_u, fecha_corte, outputs_dir)
-    png2, csv2 = generar_fig02_seaborn_stripplot(df_u, fecha_corte, outputs_dir)
+    png2, csv2 = generar_fig02_seaborn_agregado(df_u, fecha_corte, outputs_dir)
     html3, csv3 = generar_fig03_plotly_interactivo(df_u, fecha_corte, outputs_dir)
 
     for p in (png1, csv1, png2, csv2, html3, csv3):

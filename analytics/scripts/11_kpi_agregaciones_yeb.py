@@ -188,7 +188,6 @@ def verificar_fichas_kpi(analytics_root: Path) -> list[Path]:
     """CA-ISS-11-05 / CP-051C: verifica la existencia y completitud de las 3 Fichas Técnicas de KPI."""
     rutas = [
         analytics_root / "docs" / "fichas_kpi_yeb.md",
-        analytics_root / "docs - analisis" / "fichas_kpi_yeb.md",
     ]
     existentes = [r for r in rutas if r.exists() and r.is_file()]
     assert len(existentes) >= 1, "No se encontró docs/fichas_kpi_yeb.md"

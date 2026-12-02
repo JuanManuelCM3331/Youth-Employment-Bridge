@@ -79,7 +79,6 @@ def verify_docs() -> list[Path]:
     print("=" * 84)
     candidates = [
         ANALYTICS_ROOT / "docs" / "arquitectura_concurrencia_yeb.md",
-        ANALYTICS_ROOT / "docs - analisis" / "arquitectura_concurrencia_yeb.md",
     ]
     existing = [p for p in candidates if p.exists() and p.is_file()]
     assert len(existing) >= 1, "Falta docs/arquitectura_concurrencia_yeb.md"

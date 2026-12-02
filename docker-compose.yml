@@ -75,11 +75,12 @@ services:
     image: mongo:7.0
     container_name: yeb_mongo
     restart: unless-stopped
-    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    command: ["mongod", "--config", "/etc/mongod-yeb.conf", "--bind_ip_all"]
     environment:
       MONGO_INITDB_DATABASE: ${YEB_MONGO_DATABASE:-yeb_analytics_lab}
     volumes:
       - mongo_data:/data/db
+      - ./docker/mongodb/mongod.conf:/etc/mongod-yeb.conf:ro
       - ./analytics/scripts/01_explorar_yeb.js:/docker-entrypoint-initdb.d/01_explorar_yeb.js:ro
       - ./analytics/scripts:/scripts:ro
     ports:
@@ -91,9 +92,18 @@ services:
           "CMD",
           "mongosh",
           "--quiet",
-          "mongodb://127.0.0.1:27017/yeb_analytics_lab",
+          "mongodb://127.0.0.1:27017/?directConnection=true",
           "--eval",
-          "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27017' }] }).ok }"
+          "const node = db.hello();
+           if (node.setName === 'rs0' && node.isWritablePrimary) quit(0);
+           if (node.isreplicaset) {
+             try {
+               rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27017' }] });
+             } catch (error) {
+               if (error.code !== 23) throw error;
+             }
+           }
+           quit(1);"
         ]
       interval: 3s
       timeout: 5s
