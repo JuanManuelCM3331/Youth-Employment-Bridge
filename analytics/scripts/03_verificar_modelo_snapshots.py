@@ -116,7 +116,7 @@ def execute_mongosh_model_verification(repo_root: Path) -> None:
     if is_port_open("127.0.0.1", 27017):
         cmd = [
             mongosh_bin,
-            "mongodb://127.0.0.1:27017/yeb_analytics_lab",
+            "mongodb://127.0.0.1:27017/yeb_analytics_model_test",
             "--quiet",
             "--file",
             str(js_script),

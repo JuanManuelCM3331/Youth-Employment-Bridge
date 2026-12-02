@@ -34,6 +34,7 @@ import hashlib
 import os
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 
 
@@ -571,6 +572,7 @@ def consultar_datos_abiertos_sena(analytics_root: Path, df_u: pd.DataFrame) -> d
 
     origen_consulta = "cache_local_versionado"
     http_status = None
+    fallback_reason = None
     try:
         resp = requests.get(
             DATOS_GOV_RESOURCE_URL,
@@ -587,28 +589,50 @@ def consultar_datos_abiertos_sena(analytics_root: Path, df_u: pd.DataFrame) -> d
             timeout=15,
         )
         http_status = resp.status_code
-        if resp.status_code == 200 and isinstance(resp.json(), list) and len(resp.json()) > 0:
-            rows = []
-            for item in resp.json():
-                dep = str(item.get("nombre_departamento_curso", "")).strip().strip('"').upper()
-                rows.append(
-                    {
-                        "departamento_sena": dep,
-                        "fichas_sena": int(float(item.get("fichas_sena", 0))),
-                        "total_aprendices_sena": int(float(item.get("total_aprendices_sena", 0))),
-                        "total_jovenes_focalizados_sena": int(float(item.get("total_jovenes_focalizados_sena", 0))),
-                    }
-                )
-            df_sena_nac = pd.DataFrame(rows)
-            df_sena_nac["dataset_id"] = DATOS_GOV_DATASET_ID
-            df_sena_nac["periodo_sena"] = "202402"
-            df_sena_nac["fuente_url"] = DATOS_GOV_CATALOG_URL
-            df_sena_nac.to_csv(ruta_cache, index=False, encoding="utf-8", lineterminator="\n")
-            origen_consulta = "api_live_datos_gov_co"
-    except Exception:
-        pass
+        resp.raise_for_status()
+        payload = resp.json()
+        if not isinstance(payload, list) or not payload:
+            raise ValueError("La API SENA devolvió una respuesta vacía o con formato inesperado.")
 
-    assert ruta_cache.exists(), "No se pudo consultar datos.gov.co ni existe caché local de SENA 28vu-5tx7"
+        required_fields = {
+            "nombre_departamento_curso",
+            "fichas_sena",
+            "total_aprendices_sena",
+            "total_jovenes_focalizados_sena",
+        }
+        rows = []
+        for item in payload:
+            if not isinstance(item, dict) or not required_fields.issubset(item):
+                raise ValueError("La respuesta de la API SENA no contiene el esquema agregado esperado.")
+            dep = str(item["nombre_departamento_curso"]).strip().strip('"').upper()
+            rows.append(
+                {
+                    "departamento_sena": dep,
+                    "fichas_sena": int(float(item["fichas_sena"])),
+                    "total_aprendices_sena": int(float(item["total_aprendices_sena"])),
+                    "total_jovenes_focalizados_sena": int(float(item["total_jovenes_focalizados_sena"])),
+                }
+            )
+        df_sena_nac = pd.DataFrame(rows)
+        df_sena_nac["dataset_id"] = DATOS_GOV_DATASET_ID
+        df_sena_nac["periodo_sena"] = "202402"
+        df_sena_nac["fuente_url"] = DATOS_GOV_CATALOG_URL
+        df_sena_nac.to_csv(ruta_cache, index=False, encoding="utf-8", lineterminator="\n")
+        origen_consulta = "api_live_datos_gov_co"
+    except (requests.RequestException, ValueError, TypeError, KeyError) as exc:
+        fallback_reason = f"{type(exc).__name__}: {exc}"
+        if not ruta_cache.is_file():
+            raise RuntimeError(
+                "Falló la consulta a datos.gov.co y no hay una caché local utilizable: "
+                f"{fallback_reason}"
+            ) from exc
+        warnings.warn(
+            "No se pudo actualizar la caché SENA; se utilizará el archivo local. "
+            f"Motivo: {fallback_reason}",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+
     df_sena_nac = pd.read_csv(ruta_cache)
 
     total_nac_aprendices = int(df_sena_nac["total_aprendices_sena"].sum())
@@ -648,6 +672,7 @@ def consultar_datos_abiertos_sena(analytics_root: Path, df_u: pd.DataFrame) -> d
     return {
         "origen_consulta": origen_consulta,
         "http_status": http_status,
+        "fallback_reason": fallback_reason,
         "ruta_cache": ruta_cache,
         "df_sena_nacional": df_sena_nac,
         "total_nac_fichas": total_nac_fichas,
@@ -662,7 +687,6 @@ def verificar_metadatos_doc(analytics_root: Path) -> list[Path]:
     """CA-ISS-15-06 / CP-055C: comprueba la existencia y completitud de docs/metadatos_fuentes_yeb.md."""
     candidatos = [
         analytics_root / "docs" / "metadatos_fuentes_yeb.md",
-        analytics_root / "docs - analisis" / "metadatos_fuentes_yeb.md",
     ]
     existentes = [p for p in candidatos if p.exists() and p.is_file()]
     assert len(existentes) >= 1, "Falta docs/metadatos_fuentes_yeb.md"
