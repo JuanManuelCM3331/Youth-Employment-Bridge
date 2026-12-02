@@ -16,7 +16,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const DB_NAME = "yeb_analytics_lab";
+const DB_NAME = "yeb_analytics_model_test";
 const BSON_MAX_BYTES = 16 * 1024 * 1024; // 16 MiB (16,777,216 bytes)
 
 function resolveSeedsDir() {

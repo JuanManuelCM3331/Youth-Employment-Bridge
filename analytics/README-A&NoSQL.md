@@ -9,20 +9,23 @@ Este directorio (`analytics/`) aísla los flujos de ciencia de datos, perfilamie
 ```text
 analytics/
 ├── data/
-│   ├── raw/               # Extracciones crudas e inmutables (anonimizadas en origen)
-│   └── processed/         # Datasets depurados y validados listos para análisis
+│   ├── external/           # Fuentes públicas cacheadas
+│   ├── processed/          # Datasets depurados
+│   ├── raw/                # Fuentes de entrada
+│   ├── seeds/              # Semillas MongoDB en Extended JSON
+│   └── staging/            # Lotes derivados/intermedios
 ├── docs/
-│   ├── matriz_preguntas_etica_yeb.md  # Matriz analítica y declaración ética (Issue #01)
-│   └── patrones_acceso_yeb.md         # Catálogo de 6 consultas esenciales y justificación NoSQL (Issue #02)
+│   ├── matriz_preguntas_etica_yeb.md
+│   ├── patrones_acceso_yeb.md
+│   └── ...                 # Fichas y contratos técnicos
 ├── notebooks/
-│   └── 01_verificar_entorno.ipynb     # Notebook de validación de rutas relativas y versiones
-├── outputs/               # Reportes CSV de métricas, cohortes e incidencias de calidad
-├── scripts/
-│   ├── 01_verificar_entorno.py        # Script CLI de verificación de entorno Python (CP-041 / CP-041B)
-│   ├── 01_explorar_yeb.js             # Script mongosh de conexión y tipado BSON en yeb_analytics_lab (Issue #02)
-│   └── 02_verificar_nosql_setup.py    # Runner automatizado para verificar Issue #02 (CP-042 / CP-042B / CP-042C)
-├── requirements.txt       # Dependencias base: pandas, numpy, jupyter, Faker, openpyxl
-└── README.md              # Guía operativa del módulo analítico y NoSQL
+│   └── 01–09              # Cuadernos analíticos
+├── outputs/               # Reportes y evidencia generados
+├── scripts/               # Pipelines Python, mongosh y verificadores
+├── services/              # Servicio PyMongo
+├── tests/                 # Pruebas automatizadas
+├── requirements.txt       # Rangos compatibles de dependencias directas
+└── README-A&NoSQL.md      # Guía operativa
 ```
 
 ---
@@ -38,7 +41,7 @@ py -m venv analytics/.venv
 # 2. Activar el entorno virtual (PowerShell en Windows)
 .\analytics\.venv\Scripts\Activate.ps1
 
-# 3. Instalar dependencias reproducibles
+# 3. Instalar las dependencias de analítica
 pip install -r analytics/requirements.txt
 
 # 4. Verificar entorno (Issue #01)

@@ -53,7 +53,7 @@ def resolve_analytics_root() -> Path:
 
 def verify_directory_structure(analytics_root: Path) -> dict[str, Path]:
     """Verifica la existencia de todas las carpetas y archivos exigidos en CA-ISS-01-01."""
-    docs_folder_name = "docs - analisis" if (analytics_root / "docs - analisis").is_dir() else "docs"
+    docs_folder_name = "docs"
     required_dirs = {
         "data_raw": Path("data") / "raw",
         "data_processed": Path("data") / "processed",

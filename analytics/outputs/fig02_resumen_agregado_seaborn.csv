@@ -1,0 +1,11 @@
+metrica,modality,grupo_etario,n,mediana
+tiempo_respuesta_dias,Híbrido,Joven adulto (18-24),15,3.0
+tiempo_respuesta_dias,Presencial,Joven adulto (18-24),12,3.0
+tiempo_respuesta_dias,Presencial,Menor protegido (16-17),6,4.5
+tiempo_respuesta_dias,Remoto,Joven adulto (18-24),16,4.0
+aspiracion_salarial_millones_cop,Híbrido,Joven adulto (18-24),24,2.037
+aspiracion_salarial_millones_cop,Híbrido,Menor protegido (16-17),7,2.19
+aspiracion_salarial_millones_cop,Presencial,Joven adulto (18-24),21,1.843
+aspiracion_salarial_millones_cop,Presencial,Menor protegido (16-17),9,1.87
+aspiracion_salarial_millones_cop,Remoto,Joven adulto (18-24),27,1.9376
+aspiracion_salarial_millones_cop,Remoto,Menor protegido (16-17),5,2.0228

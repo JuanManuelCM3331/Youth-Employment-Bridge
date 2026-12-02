@@ -77,10 +77,9 @@ def sha256_archivo(ruta: Path) -> str:
 
 
 def cargar_fuentes_semana8(analytics_root: Path) -> dict[str, object]:
-    """Carga en modo solo lectura las salidas integradas de Semana 8 y registra sus huellas SHA-256."""
+    """Carga las fuentes necesarias de Semana 8 en modo solo lectura y registra sus huellas SHA-256."""
     rutas = {
         "longitudinal": analytics_root / "outputs" / "yeb_longitudinal_2026A_2026B.csv",
-        "integradas": analytics_root / "outputs" / "yeb_postulaciones_integradas_semana8.csv",
         "eventos": analytics_root / "data" / "raw" / "yeb_eventos_seguimiento.csv",
     }
     for nombre, p in rutas.items():
@@ -88,18 +87,15 @@ def cargar_fuentes_semana8(analytics_root: Path) -> dict[str, object]:
 
     huellas = {nombre: sha256_archivo(p) for nombre, p in rutas.items()}
     df_long = pd.read_csv(rutas["longitudinal"])
-    df_int = pd.read_csv(rutas["integradas"])
     df_ev = pd.read_csv(rutas["eventos"])
 
     assert len(df_long) == 153, f"yeb_longitudinal_2026A_2026B.csv debe tener 153 filas, tiene {len(df_long)}"
-    assert len(df_int) == 93, f"yeb_postulaciones_integradas_semana8.csv debe tener 93 filas, tiene {len(df_int)}"
     assert len(df_ev) == 426, f"yeb_eventos_seguimiento.csv debe tener 426 filas, tiene {len(df_ev)}"
 
     return {
         "rutas": rutas,
         "huellas": huellas,
         "df_longitudinal": df_long,
-        "df_integradas": df_int,
         "df_eventos": df_ev,
     }
 
@@ -108,17 +104,18 @@ def generar_o_cargar_ingesta_temporal(
     analytics_root: Path,
     df_long: pd.DataFrame,
     df_ev: pd.DataFrame,
-    force_regen: bool = False,
+    force_regen: bool = True,
 ) -> tuple[pd.DataFrame, Path]:
     """
-    Construye/lee el lote consolidado de ingesta temporal cruda (`yeb_ingesta_temporal_auditoria.csv`)
+    Construye/lee el lote consolidado de ingesta temporal derivada (`yeb_ingesta_temporal_auditoria.csv`)
     que combina:
       - 153 postulaciones longitudinales de Semana 8 (mezclando formatos ISO %Y-%m-%d y regional %d/%m/%Y)
       - 426 eventos de seguimiento de Semana 8
       - 4 eventos de apertura/cambio de año (2025-12-29 a 2025-12-31 -> semana ISO 2026-W01)
       - 10 registros con anomalías temporales controladas para auditoría (5 inválidos NaT, 3 > 2026-11-30, 2 < 2025-12-29)
     """
-    ruta = analytics_root / "data" / "raw" / "yeb_ingesta_temporal_auditoria.csv"
+    ruta = analytics_root / "data" / "staging" / "yeb_ingesta_temporal_auditoria.csv"
+    ruta.parent.mkdir(parents=True, exist_ok=True)
     if force_regen or not ruta.exists():
         rows: list[dict[str, object]] = []
         idx_reg = 1
@@ -448,7 +445,6 @@ def verificar_fichas_temporal_doc(analytics_root: Path) -> list[Path]:
     """Verifica la existencia y completitud de docs/fichas_analisis_temporal_yeb.md."""
     candidatos = [
         analytics_root / "docs" / "fichas_analisis_temporal_yeb.md",
-        analytics_root / "docs - analisis" / "fichas_analisis_temporal_yeb.md",
     ]
     existentes = [p for p in candidatos if p.exists() and p.is_file()]
     assert len(existentes) >= 1, "Falta docs/fichas_analisis_temporal_yeb.md"

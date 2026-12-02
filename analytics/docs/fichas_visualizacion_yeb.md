@@ -5,7 +5,7 @@
 **Notebook:** [`analytics/notebooks/07_visualizacion_storytelling_yeb.ipynb`](../notebooks/07_visualizacion_storytelling_yeb.ipynb) | **Script verificador:** [`analytics/scripts/13_visualizacion_storytelling_yeb.py`](../scripts/13_visualizacion_storytelling_yeb.py)  
 **Figuras y tablas exportadas:**
 - [`analytics/outputs/fig01_embudo_postulaciones_matplotlib.png`](../outputs/fig01_embudo_postulaciones_matplotlib.png) + [`fig01_embudo_postulaciones_respaldo.csv`](../outputs/fig01_embudo_postulaciones_respaldo.csv)
-- [`analytics/outputs/fig02_distribucion_tiempos_stripplot_seaborn.png`](../outputs/fig02_distribucion_tiempos_stripplot_seaborn.png) + [`fig02_distribucion_tiempos_respaldo.csv`](../outputs/fig02_distribucion_tiempos_respaldo.csv)
+- [`analytics/outputs/fig02_resumen_agregado_seaborn.png`](../outputs/fig02_resumen_agregado_seaborn.png) + [`fig02_resumen_agregado_seaborn.csv`](../outputs/fig02_resumen_agregado_seaborn.csv)
 - [`analytics/outputs/fig03_indicadores_ciudad_plotly.html`](../outputs/fig03_indicadores_ciudad_plotly.html) + [`fig03_indicadores_ciudad_accesible.csv`](../outputs/fig03_indicadores_ciudad_accesible.csv)
 - [`analytics/outputs/fig04_comparativa_sesgo_eje_truncado.png`](../outputs/fig04_comparativa_sesgo_eje_truncado.png)  
 **Riesgos mitigados:** `NEG-011`, `UX-002` | **Casos de prueba:** `CP-053`, `CP-053B`, `CP-053C`
@@ -42,15 +42,15 @@ Antes de construir cualquiera de las figuras, el flujo verifica mediante asercio
 
 | Atributo | Especificación |
 | :-- | :-- |
-| **Identificador y Archivo** | `FIG-YEB-02` — [`outputs/fig02_distribucion_tiempos_stripplot_seaborn.png`](../outputs/fig02_distribucion_tiempos_stripplot_seaborn.png) |
-| **Tabla de respaldo** | [`outputs/fig02_distribucion_tiempos_respaldo.csv`](../outputs/fig02_distribucion_tiempos_respaldo.csv) |
-| **Librería y Tipo de gráfico** | `Seaborn` — Gráfico de puntos (`sns.stripplot`) en dos paneles: (A) Tiempo de respuesta en días (`count = 55` respondidas) y (B) Aspiración salarial en millones de COP (`count = 93`), desglosados por modalidad (`Remoto`, `Híbrido`, `Presencial`) y grupo etario (`Joven adulto (18-24)` vs. `Menor protegido (16-17)`), con marcadores de mediana por segmento. |
-| **Título descriptivo** | *Distribución Individual (`stripplot`) de Tiempos de Respuesta (`n = 55`) y Aspiración Salarial (`n = 93`) por Modalidad y Grupo Etario* |
-| **Variables y Unidad** | Panel A: `tiempo_respuesta_dias` (`días`) · Panel B: `expected_salary_cop / 1e6` (`millones de COP`) · Eje X: `modality` · Subgrupo: `grupo_etario`. |
-| **Denominador, Corte y Exclusiones** | Panel A: `count = 55` postulaciones respondidas (`interview`, `accepted`, `rejected`); excluye `38` postulaciones activas (`NaN`) y `4` registros en cuarentena (`P1`). Panel B: `count = 93` postulaciones válidas; excluye `4` registros en cuarentena (`P1`). Corte: `2026-02-02`. |
-| **Control de sesgos y Accesibilidad (`NEG-011` / `UX-002`)** | Se utiliza `stripplot` en lugar de *boxplot* o *violinplot* porque la cohorte de menores protegidos respondidos tiene solo `12` observaciones en total (`3` en Híbrido, `4` en Remoto y `5` en Presencial): un *boxplot* ocultaría el tamaño muestral reducido tras cuartiles engañosos. Además del color Okabe-Ito, se superponen diamantes negros para las medianas con etiquetas numéricas directas. |
-| **Texto alternativo (`alt text`)** | *Gráfico de puntos (stripplot) de Seaborn al corte 2026-02-02. El Panel A muestra cada una de las 55 postulaciones respondidas (38 activas en NaN y 4 en cuarentena excluidas): la mediana de tiempo de respuesta es 4,0 días en Remoto (n=18) e Híbrido (n=19), y 3,0 días en Presencial (n=18); los menores protegidos suman 12 observaciones con mediana global de 5,5 días frente a 3,0 días en jóvenes adultos (n=43). El Panel B muestra las 93 aspiraciones salariales válidas: medianas de 2,15 millones COP en Híbrido (n=31), 1,94 millones COP en Remoto (n=32) y 1,86 millones COP en Presencial (n=30).* |
-| **Advertencia de lectura no causal** | La mayor mediana de tiempo de respuesta observada en los `12` casos respondidos de menores protegidos (`5,5` días vs. `3,0` días) proviene de un subgrupo pequeño y refleja tiempos de validación documental, no una demora atribuible a la modalidad de trabajo. |
+| **Identificador y Archivo** | `FIG-YEB-02` — [`outputs/fig02_resumen_agregado_seaborn.png`](../outputs/fig02_resumen_agregado_seaborn.png) |
+| **Tabla de respaldo** | [`outputs/fig02_resumen_agregado_seaborn.csv`](../outputs/fig02_resumen_agregado_seaborn.csv) |
+| **Librería y Tipo de gráfico** | `Seaborn` — Barras de medianas agregadas en dos paneles: (A) tiempo de respuesta en días y (B) aspiración salarial en millones de COP, agrupados por modalidad y cohorte etaria. Solo se publican grupos con al menos `k = 5` observaciones válidas. |
+| **Título descriptivo** | *Medianas Agregadas de Tiempo de Respuesta y Aspiración Salarial por Modalidad y Cohorte (solo grupos `n ≥ 5`)* |
+| **Variables y Unidad** | Panel A: mediana de `tiempo_respuesta_dias` (`días`) · Panel B: mediana de `expected_salary_cop / 1e6` (`millones de COP`) · Ejes: `modality` y `grupo_etario`. |
+| **Denominador, Corte y Exclusiones** | Cada mediana usa su propio conteo de valores válidos. Se omiten por completo las combinaciones con menos de `5` valores; no se muestran sus conteos ni métricas. Corte: `2026-02-02`. |
+| **Control de privacidad y Accesibilidad (`LEG-001` / `UX-002`)** | No se dibujan puntos individuales ni se exportan identificadores, ciudad, estado o valores por postulación. Tanto la figura como la tabla contienen únicamente estadísticas agregadas para grupos con `n ≥ 5`; los grupos menores se suprimen. |
+| **Texto alternativo (`alt text`)** | *Gráfico agregado de medianas al corte 2026-02-02. El Panel A compara tiempos de respuesta y el Panel B aspiraciones salariales por modalidad y cohorte etaria. Solo se representan combinaciones con al menos cinco valores válidos; las combinaciones menores no se muestran. No se incluyen observaciones individuales ni identificadores.* |
+| **Advertencia de lectura no causal** | Las medianas describen únicamente los grupos que superan el umbral mínimo de publicación; no permiten inferir el resultado de una persona ni atribuir causalidad a la modalidad o cohorte. |
 
 ---
 
@@ -89,7 +89,7 @@ El archivo [`outputs/fig04_comparativa_sesgo_eje_truncado.png`](../outputs/fig04
 
 **Voz 1 — Lectura técnica (Equipo de Datos e Ingeniería):**  
 - **Hallazgo:** Al corte `2026-02-02`, el universo analizable (`n=93`, excluidos `4` registros en cuarentena `P1`) presenta una conversión global a entrevista o contratación del `39,78%` (`37/93`), pero concentra un cuello de botella operativo en las postulaciones activas: `34` de las `38` solicitudes en `submitted` o `under_review` (`89,47%`) superan el umbral del percentil 90 de respuesta (`7` días) y caen en `P2 - Postulación desactualizada`, mientras las `55` respondidas mantienen una mediana de `4,0` días (`IQR` acotado entre `2` y `6` días).  
-- **Evidencia:** `FIG-YEB-01` confirma la cuadratura del embudo (`20+18+17+20+18=93`) y `FIG-YEB-02` (`stripplot`) muestra que en menores protegidos (`16–17` años) solo existen `12` casos respondidos con mediana de `5,5` días frente a `3,0` días en adultos jóvenes (`n=43`).  
+- **Evidencia:** `FIG-YEB-01` confirma la cuadratura del embudo (`20+18+17+20+18=93`) y `FIG-YEB-02` publica medianas por modalidad y cohorte únicamente para grupos con `n ≥ 5`.
 - **Limitación:** Los conteos por subgrupo ciudad-modalidad incluyen `9` celdas vacías (`NaN`) y `3` celdas unitarias (`n=1`), por lo que las diferencias observadas son descriptivas y no prueban relaciones causales.  
 - **Acción propuesta:** Integrar en `Modules/Dashboard` una alerta preventiva cuando `dias_sin_actualizar > 7` en estados activos y exigir revisión humana de los `4` casos `P1`.
 
