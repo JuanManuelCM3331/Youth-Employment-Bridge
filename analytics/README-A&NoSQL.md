@@ -84,3 +84,12 @@ python analytics/scripts/01_verificar_entorno.py
    # Verificación integral Issue #16 (CP-056 / CP-056B / CP-056C)
    .\analytics\.venv\Scripts\python.exe analytics/scripts/16_verificar_concurrencia_pymongo.py
    ```
+
+---
+
+## 5. Análisis de Fechas, Series Temporales y Tendencias (`Issue #17 — Semana 9`)
+
+```powershell
+.\analytics\.venv\Scripts\python.exe analytics/scripts/17_series_temporales_yeb.py
+```
+Notebook ejecutable: `analytics/notebooks/09_series_temporales_yeb.ipynb` · Ficha de análisis temporal: `analytics/docs/fichas_analisis_temporal_yeb.md` · Salidas: `analytics/outputs/auditoria_fechas_yeb.csv` y `analytics/outputs/yeb_series_temporales_semana9.csv`.

@@ -184,6 +184,9 @@ Recomendación: automatizar a continuación los casos de prioridad Alta de Auth,
 | CP-056 | Issue #16 CA-01, CA-02, SEC-012 | A | A | 1. Verificar configuración desacoplada `.env.example`, `.gitignore`, timeouts explícitos y `Replica Set rs0`.<br>2. Ejecutar regresión Semana 7 en PyMongo (`Consulta A`, `Consulta B` y token compuesto `(fecha_agenda, _id)`). | Cliente parametrizado con timeouts explícitos; consultas PyMongo devuelven exactamente los mismos 482/406 documentos, orden, empate `SYN-POST-0010`/`SYN-POST-0011` y plan `IXSCAN`. | Pasa (26/11/2026) |
 | CP-056B | Issue #16 CA-03, CA-04, CA-05, CA-06, TEC-020 | A | A | 1. Ejecutar pruebas de atomicidad por documento (`status="disponible"`), transacción multi-documento ACID con fallo inducido (`abort_transaction()`), reintentos idempotentes / conflicto de `id_operacion` y cancelación atómica. | Rollback completo sin huérfanos ante fallos, replay idempotente sin duplicados, rechazo `IdempotencyConflictError` en conflicto y cancelación liberando el cupo a `disponible`. | Pasa (26/11/2026) |
 | CP-056C | Issue #16 CA-07, CA-08, OPE-009 | A | A | 1. Ejecutar `pytest analytics/tests/test_concurrency.py -v` (10 rondas × 12 hilos paralelos + 6 procesos OS con `multiprocessing`).<br>2. Auditar `analytics/docs/arquitectura_concurrencia_yeb.md` (CAP, replicación vs. sharding, particiones). | Invariante (máximo 1 candidato confirmado por horario) cumplido 100% bajo hilos y procesos; nota técnica de arquitectura completa. | Pasa (26/11/2026) |
+| CP-057 | Issue #17 CA-01, CA-02, TEC-021 | A | A | 1. Ejecutar `analytics/notebooks/09_series_temporales_yeb.ipynb` y `17_series_temporales_yeb.py`.<br>2. Verificar parseo multiformato (`%Y-%m-%d` y `%d/%m/%Y`), exclusión en `auditoria_fechas_yeb.csv` de `NaT` y fechas > `2026-11-30`, y agrupamiento ISO en cambio de año (`2025-12-29..31` → `2026-W01`). | `5` fechas inválidas (`NaT`), `3` > corte y `2` previas aisladas; `"04/01/2026"` parseado como 4 de enero y `12` eventos unificados en `2026-W01`. | Pasa (02/12/2026) |
+| CP-057B | Issue #17 CA-03, CA-04, CA-05, NEG-013 | A | A | 1. Resamplear `postulaciones` (`153`) y `eventos` (`430`) en `'D'`, `'W-SUN'` y `'MS'` validando reconciliación con `assert`.<br>2. Comprobar `rolling(7D / 3W)`, `cumsum()`, `.diff()`, `.pct_change(fill_method=None) * 100` y reemplazo `inf → NaN`. | `D == W-SUN == MS` cuadrado exacto (`153` y `430`), `6` infinitos de base cero sanitizados a `NaN` y cero distorsiones en tasas. | Pasa (02/12/2026) |
+| CP-057C | Issue #17 CA-06, CA-07, NEG-013 | M | M | 1. Auditar la regla doble (`|%| >= 40%` y `|diff| >= 5`) en `yeb_series_temporales_semana9.csv` y revisar `analytics/docs/fichas_analisis_temporal_yeb.md`.<br>2. Confirmar ejecución limpia *Restart & Run All* del notebook con rutas relativas. | `20` alertas relevantes trazadas sin ruido de base pequeña, lectura estrictamente descriptiva no causal y notebook ejecutado sin errores. | Pasa (02/12/2026) |
 
 ## 7. Matriz de trazabilidad HU / Issue → CP
 
@@ -230,14 +233,15 @@ Recomendación: automatizar a continuación los casos de prioridad Alta de Auth,
 | Issue #14 | CP-054, CP-054B, CP-054C |
 | Issue #15 | CP-055, CP-055B, CP-055C |
 | Issue #16 | CP-056, CP-056B, CP-056C |
+| Issue #17 | CP-057, CP-057B, CP-057C |
 
-Cobertura: los 25 HU del portal y los 16 Issues del módulo analítico/NoSQL tienen al menos un caso de prueba y cada criterio de aceptación tiene un caso que lo verifica.
+Cobertura: los 25 HU del portal y los 17 Issues del módulo analítico/NoSQL tienen al menos un caso de prueba y cada criterio de aceptación tiene un caso que lo verifica.
 
 ## 8. Resumen de casos
 
-- **Total:** 105 casos.
-- **Ejecutados (`Pasa`):** 42 (módulo analítica/NoSQL, Issues #01 a #09 y #11 a #16).
+- **Total:** 108 casos.
+- **Ejecutados (`Pasa`):** 45 (módulo analítica/NoSQL, Issues #01 a #09 y #11 a #17).
 - **Pendientes de ejecutar (sin defecto conocido):** 47 (44 portal + 3 módulo analítica/NoSQL, Issue #10).
 - **Falla esperada por defecto o riesgo confirmado en el código:** 11 (CP-002B, CP-010 parcial, CP-012C, CP-013B, CP-018, CP-020B parcial, CP-020D, CP-021, CP-021C, CP-037, CP-038).
 - **Bloqueados por función no implementada:** 5 (CP-031, CP-033, CP-033B, CP-039, CP-040).
-- **Automatizados:** 5 en PHP (`ChatTest.php`) y 37 diseñados en scripts / notebooks / `pytest` para analítica y NoSQL.
+- **Automatizados:** 5 en PHP (`ChatTest.php`) y 40 diseñados en scripts / notebooks / `pytest` para analítica y NoSQL.
