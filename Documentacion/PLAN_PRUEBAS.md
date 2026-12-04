@@ -187,6 +187,9 @@ Recomendación: automatizar a continuación los casos de prioridad Alta de Auth,
 | CP-057 | Issue #17 CA-01, CA-02, TEC-021 | A | A | 1. Ejecutar `analytics/notebooks/09_series_temporales_yeb.ipynb` y `17_series_temporales_yeb.py`.<br>2. Verificar parseo multiformato (`%Y-%m-%d` y `%d/%m/%Y`), exclusión en `auditoria_fechas_yeb.csv` de `NaT` y fechas > `2026-11-30`, y agrupamiento ISO en cambio de año (`2025-12-29..31` → `2026-W01`). | `5` fechas inválidas (`NaT`), `3` > corte y `2` previas aisladas; `"04/01/2026"` parseado como 4 de enero y `12` eventos unificados en `2026-W01`. | Pasa (02/12/2026) |
 | CP-057B | Issue #17 CA-03, CA-04, CA-05, NEG-013 | A | A | 1. Resamplear `postulaciones` (`153`) y `eventos` (`430`) en `'D'`, `'W-SUN'` y `'MS'` validando reconciliación con `assert`.<br>2. Comprobar `rolling(7D / 3W)`, `cumsum()`, `.diff()`, `.pct_change(fill_method=None) * 100` y reemplazo `inf → NaN`. | `D == W-SUN == MS` cuadrado exacto (`153` y `430`), `6` infinitos de base cero sanitizados a `NaN` y cero distorsiones en tasas. | Pasa (02/12/2026) |
 | CP-057C | Issue #17 CA-06, CA-07, NEG-013 | M | M | 1. Auditar la regla doble (`|%| >= 40%` y `|diff| >= 5`) en `yeb_series_temporales_semana9.csv` y revisar `analytics/docs/fichas_analisis_temporal_yeb.md`.<br>2. Confirmar ejecución limpia *Restart & Run All* del notebook con rutas relativas. | `20` alertas relevantes trazadas sin ruido de base pequeña, lectura estrictamente descriptiva no causal y notebook ejecutado sin errores. | Pasa (02/12/2026) |
+| CP-058 | Issue #18 CA-01, CA-02, SEC-014 | A | A | Ejecutar el ensayo con `--lab`. Verificar los roles y la denegación al lector en origen y destino. | Reserva, cancelación y reintentos reproducidos. MongoDB rechaza ambas escrituras con código 13. | Pasa (04/12/2026, ensayo sintético) |
+| CP-058B | Issue #18 CA-03 a CA-06, TEC-022, TEC-020 | A | A | Inventariar al corte UTC, verificar SHA-256 y restaurar en un destino vacío. Repetir `OP-RES-CAN-01` con el servicio. | 1 cupo, 2 entrevistas y 3 operaciones. Cero diferencias BSON. Se conserva la cancelación y el cupo apunta a la reserva vigente tras el reintento. | Pasa (04/12/2026, ensayo sintético) |
+| CP-058C | Issue #18 CA-07, NEG-014 | A | A | Restaurar el ZIP publicado con `--lab --restore` y comparar la exportación y el manifiesto con los originales. | CSV sanitizado y manifiesto idénticos byte a byte. El acta registra el corte y el alcance de la agenda. | Pasa (04/12/2026, ensayo sintético) |
 
 ## 7. Matriz de trazabilidad HU / Issue → CP
 
@@ -234,8 +237,9 @@ Recomendación: automatizar a continuación los casos de prioridad Alta de Auth,
 | Issue #15 | CP-055, CP-055B, CP-055C |
 | Issue #16 | CP-056, CP-056B, CP-056C |
 | Issue #17 | CP-057, CP-057B, CP-057C |
+| Issue #18 | CP-058, CP-058B, CP-058C |
 
-Cobertura: los 25 HU del portal y los 17 Issues del módulo analítico/NoSQL tienen al menos un caso de prueba y cada criterio de aceptación tiene un caso que lo verifica.
+Cobertura: los 25 HU del portal y los 18 Issues del módulo analítico/NoSQL tienen al menos un caso de prueba y cada criterio de aceptación tiene un caso que lo verifica.
 
 ## 8. Resumen de casos
 
