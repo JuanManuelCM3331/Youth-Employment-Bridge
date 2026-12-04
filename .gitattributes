@@ -1,0 +1,2 @@
+# Preservar los bytes CRLF del CSV cubiertos por el SHA-256 publicado.
+analytics/outputs/recuperacion_s09/agenda.csv -text
