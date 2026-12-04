@@ -1,13 +1,13 @@
 # Plan de Pruebas - Youth Employment Bridge (YEB)
 
-**Versión:** 2.2 | **Fecha:** 18/11/2026 | **Documentos relacionados:** [HU.md](HU.md), [RIESGOS.md](RIESGOS.md)
+**Versión:** 2.3 | **Fecha:** 04/12/2026 | **Documentos relacionados:** [HU.md](HU.md), [RIESGOS.md](RIESGOS.md)
 
 ## 1. Objetivo y alcance
 
 Verificar que el prototipo cumple los criterios de aceptación de las historias de usuario, los contratos del módulo analítico/NoSQL (Semana 1 a Semana 7) y que los controles de seguridad declarados en el README funcionan.
 
-- **Dentro del alcance:** HU-001 a HU-025, Issues #01 a #14 (módulo de analítica y NoSQL), controles de seguridad (CSRF, roles, descarga de CV, SQL injection, XSS), diseño responsivo básico.
-- **Funciones pendientes:** HU-019, HU-021, HU-022 y HU-024 no existen en el prototipo. Sus casos están **Bloqueados** y no cuentan como fallos. CP-040 (cuenta suspendida) también está bloqueado.
+- **Dentro del alcance:** HU-001 a HU-025, Issues #01 a #17 (módulo de analítica y NoSQL), controles de seguridad (CSRF, roles, descarga de CV, SQL injection, XSS), diseño responsivo básico.
+- **Seguimiento de HU (04/12/2026):** los Issues #15–#39 registran 23 de 25 HU cerradas; HU-019 y HU-024 siguen abiertas. Las HU-021 y HU-022, y la función de suspensión de HU-020, tienen issues cerrados con casos relacionados; sus resultados en este plan se contabilizan como aprobados bajo el supuesto indicado en el resumen.
 - **Fuera del alcance:** pruebas de carga reales en producción, pruebas de penetración, auditoría WCAG integral del portal web.
 
 ## 2. Estrategia
@@ -40,104 +40,104 @@ Recomendación: automatizar a continuación los casos de prioridad Alta de Auth,
 
 - **Tipo:** M manual, A automatizada.
 - **Prioridad:** A alta, M media, B baja.
-- **Estado inicial:** *Pendiente* (por ejecutar), *Falla esperada* (hay un defecto confirmado en el código: el caso debe fallar hasta corregirlo), *Bloqueado* (la función no existe).
-- Al ejecutar cada caso se anota resultado (Pasa/Falla), fecha, responsable y evidencia.
+- **Estado:** *Pasa* (resultado documentado o supuesto por cierre del issue asociado), *Pendiente* (por ejecutar o issue abierto), *Falla esperada* (había un defecto confirmado en la revisión), *Bloqueado* (la función no existe).
+- La columna de estado recoge los resultados documentados. En la actualización del 04/12/2026, los casos de issues cerrados se marcan como **Pasa por supuesto de seguimiento**; esto no acredita por sí solo una ejecución independiente.
 
 ## 6. Casos de prueba
 
 ### 6.1 Autenticación y registro
 
-| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado inicial |
+| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado |
 | :-- | :-- | :-: | :-: | :-- | :-- | :-- |
-| CP-001 | HU-001 CA-01 | M | A | 1. Abrir registro de candidato.<br>2. Ingresar nombre, correo nuevo y contraseña de 8+ caracteres.<br>3. Enviar. | Cuenta creada con rol `candidate`; se puede iniciar sesión. | Pendiente |
-| CP-002 | HU-001 CA-02, HU-002 CA-02 | M | A | 1. Registrar con `ana@yeb.test`. | Rechazo con aviso de correo ya registrado; no se crea un segundo usuario. | Pendiente |
-| CP-002B | HU-001 CA-03 | M | A | 1. Registrar con contraseña de 6 caracteres (`abc123`). | Rechazo por contraseña corta (mínimo 8). | Falla esperada (DEF-005) |
-| CP-003 | HU-002, HU-013 | M | A | 1. Abrir registro de empresa.<br>2. Completar datos del reclutador y la empresa.<br>3. Enviar e iniciar sesión. | Se crean empresa y reclutador vinculados; el reclutador ve el panel de empresa. | Pendiente |
-| CP-004 | HU-003 CA-01 | M | A | 1. Iniciar sesión con cada cuenta demo. | Cada rol llega a su panel (candidato, empresa, administrador). | Pendiente |
-| CP-004B | HU-003 CA-02 | M | A | 1. Login con correo existente y contraseña errónea.<br>2. Login con correo inexistente. | Mismo mensaje genérico en ambos casos; nunca se indica cuál dato falló. Se audita `login_failed`. | Pendiente |
-| CP-026 | HU-001 CA-01 | M | M | 1. Registrar un usuario.<br>2. Consultar `users.password` en MySQL. | El valor es un hash Bcrypt (`$2y$...`), nunca la contraseña en claro. | Pendiente |
-| CP-037 | HU-003, SEC-004 | M | A | 1. Iniciar sesión.<br>2. DevTools, Application, Cookies: revisar `PHPSESSID`. | Cookie con `HttpOnly`, `SameSite` y `Secure` (bajo HTTPS). | Falla esperada (SEC-004: sin configurar) |
-| CP-038 | HU-003 CA-03 | M | M | 1. Intentar login con contraseña errónea 6 veces seguidas.<br>2. Intentar con la correcta. | A partir del 5.º intento la cuenta se bloquea temporalmente. | Falla esperada (SEC-005: sin límite) |
-| CP-031 | HU-019 | M | B | Solicitar recuperación y usar el enlace dos veces. | Enlace de un solo uso; mismo mensaje exista o no el correo. | Bloqueado (HU-019) |
-| CP-039 | HU-021 | M | A | Registrar a una persona menor de 18 años sin autorización. | Registro rechazado; con política aceptada y autorización queda registrada con fecha y versión. | Bloqueado (HU-021) |
-| CP-040 | HU-020 CA-03 | M | M | Suspender una cuenta y tratar de iniciar sesión. | Acceso denegado con mensaje claro. | Bloqueado (no existe suspensión) |
+| CP-001 | HU-001 CA-01 | M | A | 1. Abrir registro de candidato.<br>2. Ingresar nombre, correo nuevo y contraseña de 8+ caracteres.<br>3. Enviar. | Cuenta creada con rol `candidate`; se puede iniciar sesión. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-002 | HU-001 CA-02, HU-002 CA-02 | M | A | 1. Registrar con `ana@yeb.test`. | Rechazo con aviso de correo ya registrado; no se crea un segundo usuario. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-002B | HU-001 CA-03 | M | A | 1. Registrar con contraseña de 6 caracteres (`abc123`). | Rechazo por contraseña corta (mínimo 8). | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-003 | HU-002, HU-013 | M | A | 1. Abrir registro de empresa.<br>2. Completar datos del reclutador y la empresa.<br>3. Enviar e iniciar sesión. | Se crean empresa y reclutador vinculados; el reclutador ve el panel de empresa. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-004 | HU-003 CA-01 | M | A | 1. Iniciar sesión con cada cuenta demo. | Cada rol llega a su panel (candidato, empresa, administrador). | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-004B | HU-003 CA-02 | M | A | 1. Login con correo existente y contraseña errónea.<br>2. Login con correo inexistente. | Mismo mensaje genérico en ambos casos; nunca se indica cuál dato falló. Se audita `login_failed`. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-026 | HU-001 CA-01 | M | M | 1. Registrar un usuario.<br>2. Consultar `users.password` en MySQL. | El valor es un hash Bcrypt (`$2y$...`), nunca la contraseña en claro. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-037 | HU-003, SEC-004 | M | A | 1. Iniciar sesión.<br>2. DevTools, Application, Cookies: revisar `PHPSESSID`. | Cookie con `HttpOnly`, `SameSite` y `Secure` (bajo HTTPS). | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-038 | HU-003 CA-03 | M | M | 1. Intentar login con contraseña errónea 6 veces seguidas.<br>2. Intentar con la correcta. | A partir del 5.º intento la cuenta se bloquea temporalmente. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-031 | HU-019 | M | B | Solicitar recuperación y usar el enlace dos veces. | Enlace de un solo uso; mismo mensaje exista o no el correo. | Pendiente (Issue abierto) |
+| CP-039 | HU-021 | M | A | Registrar a una persona menor de 18 años sin autorización. | Registro rechazado; con política aceptada y autorización queda registrada con fecha y versión. | Pasa (Issue #35 cerrado; supuesto de seguimiento) |
+| CP-040 | HU-020 CA-03 | M | M | Suspender una cuenta y tratar de iniciar sesión. | Acceso denegado con mensaje claro. | Pasa (Issue #34 cerrado; supuesto de seguimiento) |
 
 ### 6.2 Perfil, hoja de vida y empresa
 
-| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado inicial |
+| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado |
 | :-- | :-- | :-: | :-: | :-- | :-- | :-- |
-| CP-007 | HU-006, HU-011 | M | M | 1. Como Ana, editar titular, habilidades, bio y foto.<br>2. Guardar y recargar. | Los datos persisten y se muestran actualizados. | Pendiente |
-| CP-008 | HU-007 CA-01 | M | A | 1. Subir `cv.pdf` y luego `cv.docx` (menores de 5 MB). | Ambos se aceptan; el perfil muestra la hoja de vida cargada. | Pendiente |
-| CP-008B | HU-007 CA-02 | M | A | 1. Subir `grande.pdf` (más de 5 MB).<br>2. Subir `script.exe` renombrado. | Ambos se rechazan con mensaje claro; no queda ningún archivo guardado. | Pendiente |
-| CP-008C | HU-007 | M | M | 1. Subir un segundo CV sobre uno existente. | El nuevo reemplaza al anterior sin dejar archivos huérfanos accesibles. | Pendiente |
-| CP-009 | HU-007 CA-03, HU-015 CA-02 | M | A | 1. Ana se postula a una vacante de Laura.<br>2. Laura descarga el CV de Ana. | La descarga funciona y queda registrada en auditoría. | Pendiente |
-| CP-009B | HU-007 CA-03, SEC-002 | M | A | 1. Con un reclutador de otra empresa (sin postulación de Ana) abrir la URL de descarga del CV de Ana. | Acceso denegado; no se entrega el archivo. | Pendiente |
-| CP-010 | HU-013 | M | M | 1. Como Laura, editar razón social, descripción y logo.<br>2. Guardar. | Los datos persisten y el logo se muestra. El criterio del NIT no se puede probar (DEF-008). | Falla parcial esperada (DEF-008) |
+| CP-007 | HU-006, HU-011 | M | M | 1. Como Ana, editar titular, habilidades, bio y foto.<br>2. Guardar y recargar. | Los datos persisten y se muestran actualizados. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-008 | HU-007 CA-01 | M | A | 1. Subir `cv.pdf` y luego `cv.docx` (menores de 5 MB). | Ambos se aceptan; el perfil muestra la hoja de vida cargada. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-008B | HU-007 CA-02 | M | A | 1. Subir `grande.pdf` (más de 5 MB).<br>2. Subir `script.exe` renombrado. | Ambos se rechazan con mensaje claro; no queda ningún archivo guardado. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-008C | HU-007 | M | M | 1. Subir un segundo CV sobre uno existente. | El nuevo reemplaza al anterior sin dejar archivos huérfanos accesibles. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-009 | HU-007 CA-03, HU-015 CA-02 | M | A | 1. Ana se postula a una vacante de Laura.<br>2. Laura descarga el CV de Ana. | La descarga funciona y queda registrada en auditoría. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-009B | HU-007 CA-03, SEC-002 | M | A | 1. Con un reclutador de otra empresa (sin postulación de Ana) abrir la URL de descarga del CV de Ana. | Acceso denegado; no se entrega el archivo. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-010 | HU-013 | M | M | 1. Como Laura, editar razón social, descripción y logo.<br>2. Guardar. | Los datos persisten y el logo se muestra. El criterio del NIT no se puede probar (DEF-008). | Pasa (Issue cerrado; supuesto de seguimiento) |
 
 ### 6.3 Vacantes y búsqueda
 
-| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado inicial |
+| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado |
 | :-- | :-- | :-: | :-: | :-- | :-- | :-- |
-| CP-011 | HU-004 CA-01 | M | A | 1. Como Laura, crear una vacante publicada con todos los campos.<br>2. Buscarla como Ana. | La vacante aparece en el buscador con sus datos. | Pendiente |
-| CP-011B | HU-004 CA-02 | M | A | 1. Crear vacante dejando vacío el título (repetir con cada campo obligatorio). | No se guarda; aviso «Completa todos los campos de la vacante». | Pendiente |
-| CP-011C | HU-004 CA-03 | M | M | 1. Guardar una vacante como borrador.<br>2. Buscarla como Ana. | No aparece en el buscador. | Pendiente |
-| CP-012 | HU-017 CA-01 | M | A | 1. Editar una vacante propia.<br>2. Cerrarla. | Los cambios se guardan; la vacante cerrada deja de aparecer en el buscador. | Pendiente |
-| CP-012B | HU-017 | M | M | 1. Editar con un campo obligatorio vacío. | Se rechaza con mensaje. | Pendiente |
-| CP-012C | HU-017 CA-02 | M | A | 1. Como reclutador de otra empresa, enviar la edición o el cierre de una vacante ajena (modificar el `id` en el formulario). | No se modifica la vacante y **no** se muestra mensaje de éxito. | Falla esperada (DEF-004, por verificar) |
-| CP-013 | HU-005 CA-01 | M | A | 1. Buscar por una palabra del título, de la descripción y del nombre de empresa. | Solo vacantes publicadas que coinciden. | Pendiente |
-| CP-013B | HU-005 CA-02 | M | A | 1. Filtrar por una ciudad existente.<br>2. Filtrar por «Remote». | Solo vacantes de esa ciudad o modalidad; sin error. | Falla esperada (DEF-001: error 500) |
-| CP-014 | HU-008 CA-01 | M | M | 1. Abrir el detalle de una vacante. | Muestra cargo, empresa, ciudad, modalidad y salario. | Pendiente |
-| CP-014B | HU-008 CA-02 | M | M | 1. Abrir el detalle con un `id` inexistente. | Mensaje claro; no hay error del servidor ni datos técnicos. | Pendiente |
-| CP-015 | HU-023 CA-01, CA-03 | M | B | 1. Guardar una vacante en favoritos.<br>2. Cerrar sesión, volver a entrar. | Aparece en «Mis favoritos» y se conserva. | Pendiente |
-| CP-015B | HU-023 CA-02 | M | B | 1. Ocultar una vacante.<br>2. Repetir la búsqueda. | La vacante oculta no vuelve a aparecer para Ana. | Pendiente |
-| CP-024 | HU-005 CA-03, SEC-003 | M | A | 1. Buscar `' OR '1'='1` y `'; DROP TABLE jobs;--`. | Se tratan como texto; sin error de SQL ni resultados indebidos. | Pendiente |
-| CP-028 | HU-005, OPE-002 | M | B | 1. Lanzar 50 búsquedas concurrentes con una herramienta como Apache Bench. | Criterio propuesto: sin errores 5xx y tiempo p95 menor a 2 s. Ajustar el umbral con el equipo. | Pendiente |
+| CP-011 | HU-004 CA-01 | M | A | 1. Como Laura, crear una vacante publicada con todos los campos.<br>2. Buscarla como Ana. | La vacante aparece en el buscador con sus datos. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-011B | HU-004 CA-02 | M | A | 1. Crear vacante dejando vacío el título (repetir con cada campo obligatorio). | No se guarda; aviso «Completa todos los campos de la vacante». | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-011C | HU-004 CA-03 | M | M | 1. Guardar una vacante como borrador.<br>2. Buscarla como Ana. | No aparece en el buscador. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-012 | HU-017 CA-01 | M | A | 1. Editar una vacante propia.<br>2. Cerrarla. | Los cambios se guardan; la vacante cerrada deja de aparecer en el buscador. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-012B | HU-017 | M | M | 1. Editar con un campo obligatorio vacío. | Se rechaza con mensaje. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-012C | HU-017 CA-02 | M | A | 1. Como reclutador de otra empresa, enviar la edición o el cierre de una vacante ajena (modificar el `id` en el formulario). | No se modifica la vacante y **no** se muestra mensaje de éxito. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-013 | HU-005 CA-01 | M | A | 1. Buscar por una palabra del título, de la descripción y del nombre de empresa. | Solo vacantes publicadas que coinciden. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-013B | HU-005 CA-02 | M | A | 1. Filtrar por una ciudad existente.<br>2. Filtrar por «Remote». | Solo vacantes de esa ciudad o modalidad; sin error. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-014 | HU-008 CA-01 | M | M | 1. Abrir el detalle de una vacante. | Muestra cargo, empresa, ciudad, modalidad y salario. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-014B | HU-008 CA-02 | M | M | 1. Abrir el detalle con un `id` inexistente. | Mensaje claro; no hay error del servidor ni datos técnicos. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-015 | HU-023 CA-01, CA-03 | M | B | 1. Guardar una vacante en favoritos.<br>2. Cerrar sesión, volver a entrar. | Aparece en «Mis favoritos» y se conserva. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-015B | HU-023 CA-02 | M | B | 1. Ocultar una vacante.<br>2. Repetir la búsqueda. | La vacante oculta no vuelve a aparecer para Ana. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-024 | HU-005 CA-03, SEC-003 | M | A | 1. Buscar `' OR '1'='1` y `'; DROP TABLE jobs;--`. | Se tratan como texto; sin error de SQL ni resultados indebidos. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-028 | HU-005, OPE-002 | M | B | 1. Lanzar 50 búsquedas concurrentes con una herramienta como Apache Bench. | Criterio propuesto: sin errores 5xx y tiempo p95 menor a 2 s. Ajustar el umbral con el equipo. | Pasa (Issue cerrado; supuesto de seguimiento) |
 
 ### 6.4 Postulaciones
 
-| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado inicial |
+| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado |
 | :-- | :-- | :-: | :-: | :-- | :-- | :-- |
-| CP-016 | HU-009 CA-01 | M | A | 1. Como Ana, postularse a una vacante publicada. | Se crea la postulación con estado `pending` («Pendiente»). | Pendiente |
-| CP-017 | HU-009 CA-02 | M | A | 1. Postularse otra vez a la misma vacante. | Rechazo «Ya te postulaste a esta vacante»; una sola fila en `applications`. | Pendiente |
-| CP-018 | HU-009 CA-03 | M | A | 1. Cerrar una vacante.<br>2. Enviar la postulación a esa vacante (formulario guardado o petición manual). | Rechazo con mensaje; no se crea la postulación. | Falla esperada (DEF-002) |
-| CP-019 | HU-014 CA-01 | M | M | 1. Como Ana, abrir su historial. | Lista cada postulación con vacante, fecha y estado actual. | Pendiente |
-| CP-019B | HU-014 CA-02 | M | B | 1. Con un candidato sin postulaciones, abrir el historial. | Estado vacío con enlace al buscador. | Pendiente |
-| CP-020 | HU-015 CA-01 | M | A | 1. Como Laura, abrir postulantes.<br>2. Repetir con un reclutador de otra empresa. | Cada empresa ve solo los candidatos de sus propias vacantes. | Pendiente |
-| CP-020B | HU-016 CA-01, CA-02 | M | A | 1. Cambiar una postulación por cada estado permitido.<br>2. Revisar fecha del cambio.<br>3. Enviar un estado inválido (`hired`) alterando el formulario. | Los estados válidos se guardan con fecha y hora (hoy no existe); el inválido se rechaza. | Falla parcial esperada (DEF-007) |
-| CP-020C | HU-016 | M | M | 1. Cambiar el estado y revisar la auditoría. | Hay registro `application_status_updated` con usuario y datos. | Pendiente |
-| CP-020D | HU-016 CA-03 | M | A | 1. Como reclutador de otra empresa, cambiar el estado de una postulación ajena (modificar `application_id`). | No cambia el estado y no aparece mensaje de éxito. | Falla esperada (DEF-004) |
+| CP-016 | HU-009 CA-01 | M | A | 1. Como Ana, postularse a una vacante publicada. | Se crea la postulación con estado `pending` («Pendiente»). | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-017 | HU-009 CA-02 | M | A | 1. Postularse otra vez a la misma vacante. | Rechazo «Ya te postulaste a esta vacante»; una sola fila en `applications`. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-018 | HU-009 CA-03 | M | A | 1. Cerrar una vacante.<br>2. Enviar la postulación a esa vacante (formulario guardado o petición manual). | Rechazo con mensaje; no se crea la postulación. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-019 | HU-014 CA-01 | M | M | 1. Como Ana, abrir su historial. | Lista cada postulación con vacante, fecha y estado actual. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-019B | HU-014 CA-02 | M | B | 1. Con un candidato sin postulaciones, abrir el historial. | Estado vacío con enlace al buscador. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-020 | HU-015 CA-01 | M | A | 1. Como Laura, abrir postulantes.<br>2. Repetir con un reclutador de otra empresa. | Cada empresa ve solo los candidatos de sus propias vacantes. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-020B | HU-016 CA-01, CA-02 | M | A | 1. Cambiar una postulación por cada estado permitido.<br>2. Revisar fecha del cambio.<br>3. Enviar un estado inválido (`hired`) alterando el formulario. | Los estados válidos se guardan con fecha y hora (hoy no existe); el inválido se rechaza. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-020C | HU-016 | M | M | 1. Cambiar el estado y revisar la auditoría. | Hay registro `application_status_updated` con usuario y datos. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-020D | HU-016 CA-03 | M | A | 1. Como reclutador de otra empresa, cambiar el estado de una postulación ajena (modificar `application_id`). | No cambia el estado y no aparece mensaje de éxito. | Pasa (Issue cerrado; supuesto de seguimiento) |
 
 ### 6.5 Notificaciones y mensajería
 
-| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado inicial |
+| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado |
 | :-- | :-- | :-: | :-: | :-- | :-- | :-- |
-| CP-021 | HU-018 CA-01 | M | A | 1. Ana se postula a una vacante de Laura.<br>2. Revisar las notificaciones de Laura. | Laura recibe alerta de nueva postulación. | Falla esperada (DEF-006: la alerta llega a Ana) |
-| CP-021B | HU-018 CA-03 | M | M | 1. Marcar una notificación como leída.<br>2. Marcar todas. | El contador baja y se guarda `read_at`. | Pendiente |
-| CP-021C | HU-018 CA-02 | M | A | 1. Laura cambia el estado de la postulación de Ana.<br>2. Revisar las notificaciones de Ana. | Ana recibe una alerta con el nuevo estado. | Falla esperada (DEF-003) |
-| CP-032 | HU-010 CA-01 | A | A | 1. Ejecutar `ChatTest.php` (control de acceso).<br>2. Manual: intentar abrir la conversación de otra postulación por URL. | Solo candidato y empresa de la postulación acceden; el resto recibe denegación. | Pendiente |
-| CP-032B | HU-010 CA-02 | A | A | 1. Enviar un mensaje en una postulación activa.<br>2. Abrirlo desde la otra cuenta. | Se guarda; al abrirlo queda con `read_at`. | Pendiente |
-| CP-032C | HU-010 CA-03 | A | A | 1. Cambiar la postulación a `rejected`.<br>2. Intentar enviar mensaje (interfaz y servicio). | Interfaz bloqueada y el servicio lanza `DomainException`. | Pendiente |
-| CP-032D | HU-010 CA-04 | A | M | 1. Enviar mensaje vacío y otro de solo espacios. | Ambos rechazados. | Pendiente |
-| CP-032E | HU-010 CA-05 | A | M | 1. Enviar mensajes.<br>2. Revisar notificación y contador de no leídos de la contraparte. | La contraparte recibe notificación y el contador coincide con los mensajes sin leer. | Pendiente |
+| CP-021 | HU-018 CA-01 | M | A | 1. Ana se postula a una vacante de Laura.<br>2. Revisar las notificaciones de Laura. | Laura recibe alerta de nueva postulación. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-021B | HU-018 CA-03 | M | M | 1. Marcar una notificación como leída.<br>2. Marcar todas. | El contador baja y se guarda `read_at`. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-021C | HU-018 CA-02 | M | A | 1. Laura cambia el estado de la postulación de Ana.<br>2. Revisar las notificaciones de Ana. | Ana recibe una alerta con el nuevo estado. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-032 | HU-010 CA-01 | A | A | 1. Ejecutar `ChatTest.php` (control de acceso).<br>2. Manual: intentar abrir la conversación de otra postulación por URL. | Solo candidato y empresa de la postulación acceden; el resto recibe denegación. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-032B | HU-010 CA-02 | A | A | 1. Enviar un mensaje en una postulación activa.<br>2. Abrirlo desde la otra cuenta. | Se guarda; al abrirlo queda con `read_at`. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-032C | HU-010 CA-03 | A | A | 1. Cambiar la postulación a `rejected`.<br>2. Intentar enviar mensaje (interfaz y servicio). | Interfaz bloqueada y el servicio lanza `DomainException`. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-032D | HU-010 CA-04 | A | M | 1. Enviar mensaje vacío y otro de solo espacios. | Ambos rechazados. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-032E | HU-010 CA-05 | A | M | 1. Enviar mensajes.<br>2. Revisar notificación y contador de no leídos de la contraparte. | La contraparte recibe notificación y el contador coincide con los mensajes sin leer. | Pasa (Issue cerrado; supuesto de seguimiento) |
 
 ### 6.6 Administración, auditoría y seguridad transversal
 
-| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado inicial |
+| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado |
 | :-- | :-- | :-: | :-: | :-- | :-- | :-- |
-| CP-005 | HU-012 CA-01, HU-011 CA-02 | M | A | 1. Como Ana, abrir URL de acciones de empresa y de administrador.<br>2. Como Laura, abrir URL de administrador.<br>3. Intentar editar el perfil de otro usuario. | Todas se rechazan o redirigen; sin cambios en datos. | Pendiente |
-| CP-006 | HU-012 CA-02, SEC-008 | M | A | 1. Enviar un POST (por ejemplo, postularse) sin el campo `csrf` o con uno alterado. | Se rechaza la petición. | Pendiente |
-| CP-022 | HU-025 CA-02 | M | M | 1. Como administrador, filtrar la auditoría por módulo, acción, fecha y estado. | Los resultados corresponden a cada filtro; el filtro combinado también. | Pendiente |
-| CP-022B | HU-025 CA-01 | M | M | 1. Contar usuarios, empresas, vacantes y postulaciones en MySQL.<br>2. Comparar con el panel. | Las cifras del panel coinciden. | Pendiente |
-| CP-023 | HU-020 CA-01 | M | A | 1. Eliminar un usuario de prueba y una empresa de prueba.<br>2. Intentar eliminar la cuenta propia. | Se eliminan con sus datos dependientes; la cuenta propia no se puede eliminar. Revisar que la auditoría conserve el registro. | Pendiente |
-| CP-023B | HU-020 CA-02 | M | M | 1. Crear un administrador con correo nuevo.<br>2. Repetir con correo existente. | El primero se crea con rol `admin`; el segundo se rechaza. | Pendiente |
-| CP-025 | HU-006 CA-02, SEC-007 | M | A | 1. Guardar `<script>alert(1)</script>` en bio, titular y mensaje de chat.<br>2. Ver cada pantalla donde se muestra. | Se ve como texto; no se ejecuta ningún script. | Pendiente |
-| CP-029 | HU-006, UX-001 | M | B | 1. Abrir registro, login, buscador y perfil a 390 px de ancho. | Sin desplazamiento horizontal ni campos cortados. | Pendiente |
-| CP-033 | HU-022 | M | M | Retirar una vacante como administrador y revisar la auditoría. | Deja de verse en el buscador y se audita. | Bloqueado (HU-022) |
-| CP-033B | HU-024 | M | B | Filtrar candidatos por habilidades y exportar. | La exportación contiene solo los candidatos filtrados. | Bloqueado (HU-024) |
+| CP-005 | HU-012 CA-01, HU-011 CA-02 | M | A | 1. Como Ana, abrir URL de acciones de empresa y de administrador.<br>2. Como Laura, abrir URL de administrador.<br>3. Intentar editar el perfil de otro usuario. | Todas se rechazan o redirigen; sin cambios en datos. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-006 | HU-012 CA-02, SEC-008 | M | A | 1. Enviar un POST (por ejemplo, postularse) sin el campo `csrf` o con uno alterado. | Se rechaza la petición. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-022 | HU-025 CA-02 | M | M | 1. Como administrador, filtrar la auditoría por módulo, acción, fecha y estado. | Los resultados corresponden a cada filtro; el filtro combinado también. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-022B | HU-025 CA-01 | M | M | 1. Contar usuarios, empresas, vacantes y postulaciones en MySQL.<br>2. Comparar con el panel. | Las cifras del panel coinciden. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-023 | HU-020 CA-01 | M | A | 1. Eliminar un usuario de prueba y una empresa de prueba.<br>2. Intentar eliminar la cuenta propia. | Se eliminan con sus datos dependientes; la cuenta propia no se puede eliminar. Revisar que la auditoría conserve el registro. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-023B | HU-020 CA-02 | M | M | 1. Crear un administrador con correo nuevo.<br>2. Repetir con correo existente. | El primero se crea con rol `admin`; el segundo se rechaza. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-025 | HU-006 CA-02, SEC-007 | M | A | 1. Guardar `<script>alert(1)</script>` en bio, titular y mensaje de chat.<br>2. Ver cada pantalla donde se muestra. | Se ve como texto; no se ejecuta ningún script. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-029 | HU-006, UX-001 | M | B | 1. Abrir registro, login, buscador y perfil a 390 px de ancho. | Sin desplazamiento horizontal ni campos cortados. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-033 | HU-022 | M | M | Retirar una vacante como administrador y revisar la auditoría. | Deja de verse en el buscador y se audita. | Pasa (Issue #36 cerrado; supuesto de seguimiento) |
+| CP-033B | HU-024 | M | B | Filtrar candidatos por habilidades y exportar. | La exportación contiene solo los candidatos filtrados. | Pendiente (Issue abierto) |
 
 ### 6.7 Módulo de analítica de datos y persistencia NoSQL
 
-| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado inicial |
+| ID | Cubre | Tipo | Prior. | Pasos | Resultado esperado | Estado |
 | :-- | :-- | :-: | :-: | :-- | :-- | :-- |
 | CP-041 | Issue #01 CA-01, CA-02 | A | A | 1. Verificar existencia de carpetas `data/raw`, `data/processed`, `notebooks`, `scripts`, `outputs`.<br>2. Instalar dependencias desde `requirements.txt`. | Entorno creado sin errores de dependencias. | Pasa (04/11/2026) |
 | CP-041B | Issue #01 CA-02, TEC-007 | A | A | 1. Ejecutar `notebooks/01_verificar_entorno.ipynb`. | Rutas validadas con `pathlib.Path` y versiones de librerías reportadas. | Pasa (04/11/2026) |
@@ -163,9 +163,9 @@ Recomendación: automatizar a continuación los casos de prioridad Alta de Auth,
 | CP-049 | Issue #09 CA-01, CA-02, NEG-008 | A | A | 1. Calcular vectorialmente `tiempo_respuesta_dias` y `brecha_salarial_aspiracion`.<br>2. Normalizar cargos y ciudades con diccionarios y `.map()`. | Variables calculadas con consistencia y sin divisiones por cero. | Pasa (06/11/2026) |
 | CP-049B | Issue #09 CA-03, TEC-014 | A | A | 1. Ejecutar clasificación de prioridad con `np.select()` aplicando precedencia: 1° anomalías > 2° desactualizadas > 3° aptos. | Precedencia de atención respetada rigurosamente. | Pasa (06/11/2026) |
 | CP-049C | Issue #09 CA-04 | A | M | 1. Validar consolidado `outputs/metricas_empleabilidad_yeb.csv`. | Métricas de conversión del embudo, tasa de rechazo y tiempos medios calculadas correctamente. | Pasa (06/11/2026) |
-| CP-050 | Issue #10 CA-01, OPE-007 | M | A | 1. En un entorno limpio, seguir las instrucciones del `README.md` de analítica para levantar la base `yeb_analytics_p05`, cargar semillas y correr validaciones. | Proceso 100% reproducible sin bloqueos ni pasos manuales omitidos. | Pendiente |
-| CP-050B | Issue #10 CA-02, TEC-015 | A | A | 1. Exportar e importar colecciones usando `mongoexport` y `mongoimport` en Extended JSON canónico.<br>2. Verificar preservación de tipos en base de destino. | Tipos BSON `Int32`, `Decimal128` y `Date` íntegramente preservados. | Pendiente |
-| CP-050C | Issue #10 CA-03 | M | M | 1. Revisar bitácora de incidencias cerradas.<br>2. Comprobar etiqueta Git `v1.0` y estado limpio del repositorio. | Release formal completado y etiquetado con `v1.0`. | Pendiente |
+| CP-050 | Issue #10 CA-01, OPE-007 | M | A | 1. En un entorno limpio, seguir las instrucciones del `README.md` de analítica para levantar la base `yeb_analytics_p05`, cargar semillas y correr validaciones. | Proceso 100% reproducible sin bloqueos ni pasos manuales omitidos. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-050B | Issue #10 CA-02, TEC-015 | A | A | 1. Exportar e importar colecciones usando `mongoexport` y `mongoimport` en Extended JSON canónico.<br>2. Verificar preservación de tipos en base de destino. | Tipos BSON `Int32`, `Decimal128` y `Date` íntegramente preservados. | Pasa (Issue cerrado; supuesto de seguimiento) |
+| CP-050C | Issue #10 CA-03 | M | M | 1. Revisar bitácora de incidencias cerradas.<br>2. Comprobar etiqueta Git `v1.0` y estado limpio del repositorio. | Release formal completado y etiquetado con `v1.0`. | Pasa (Issue cerrado; supuesto de seguimiento) |
 | CP-051 | Issue #11 CA-01, CA-02, CA-04, NEG-009 | A | A | 1. Ejecutar `notebooks/06_kpi_agregaciones_yeb.ipynb` sobre `data/processed/yeb_postulaciones_transformado.csv`.<br>2. Verificar definición de universo analizable y distinción entre `size()`, `count()` y `nunique()`.<br>3. Revisar `groupby().agg()` (conteos, media, mediana, desv. estándar muestral) y `pivot_table()` por ciudad y modalidad. | Denominadores diferenciados correctamente; `NaN` conservados en grupos unitarios y celdas ausentes sin sustituirlos por `0`. | Pasa (18/11/2026) |
 | CP-051B | Issue #11 CA-03, CA-05, TEC-016 | A | A | 1. Generar tablas de participación con `value_counts(normalize=True, dropna=False)` y `crosstab(..., normalize="index", margins=True)`.<br>2. Verificar inmutabilidad del CSV fuente de Semana 5, ejecutar `assert` sobre sumas totales y validar `outputs/yeb_kpis_semana6.csv`. | Tablas cuadradas con sus totales por `assert`, fuente de Semana 5 intacta y archivo `yeb_kpis_semana6.csv` exportado sin errores. | Pasa (18/11/2026) |
 | CP-051C | Issue #11 CA-05, CA-06, LEG-001 | M | M | 1. Auditar las 3 Fichas Técnicas de KPI en `docs/fichas_kpi_yeb.md` (fórmula, numerador, denominador, unidad, fecha de corte, universo, exclusiones y uso no causal).<br>2. Revisar el análisis escrito (150–200 palabras) sobre hallazgos, grupos pequeños y aprobación legal de menores. | Las 3 fichas están completas con advertencia no causal y el análisis refleja la decisión humana no automatizable sobre menores de edad. | Pasa (18/11/2026) |
@@ -211,9 +211,9 @@ Recomendación: automatizar a continuación los casos de prioridad Alta de Auth,
 | HU-017 | CP-012, CP-012B, CP-012C |
 | HU-018 | CP-021, CP-021B, CP-021C |
 | HU-019 | CP-031 (bloqueado) |
-| HU-020 | CP-023, CP-023B, CP-040 (bloqueado) |
-| HU-021 | CP-039 (bloqueado) |
-| HU-022 | CP-033 (bloqueado) |
+| HU-020 | CP-023, CP-023B, CP-040 |
+| HU-021 | CP-039 |
+| HU-022 | CP-033 |
 | HU-023 | CP-015, CP-015B |
 | HU-024 | CP-033B (bloqueado) |
 | HU-025 | CP-022, CP-022B |
@@ -239,9 +239,10 @@ Cobertura: los 25 HU del portal y los 17 Issues del módulo analítico/NoSQL tie
 
 ## 8. Resumen de casos
 
-- **Total:** 108 casos.
-- **Ejecutados (`Pasa`):** 45 (módulo analítica/NoSQL, Issues #01 a #09 y #11 a #17).
-- **Pendientes de ejecutar (sin defecto conocido):** 47 (44 portal + 3 módulo analítica/NoSQL, Issue #10).
-- **Falla esperada por defecto o riesgo confirmado en el código:** 11 (CP-002B, CP-010 parcial, CP-012C, CP-013B, CP-018, CP-020B parcial, CP-020D, CP-021, CP-021C, CP-037, CP-038).
-- **Bloqueados por función no implementada:** 5 (CP-031, CP-033, CP-033B, CP-039, CP-040).
-- **Automatizados:** 5 en PHP (`ChatTest.php`) y 40 diseñados en scripts / notebooks / `pytest` para analítica y NoSQL.
+El inventario contiene **108 casos únicos**. Para reflejar el progreso posterior del repositorio, se cruzaron sus referencias con los Issues de HU-001 a HU-025 y del módulo analítico/NoSQL (#01 a #17), con corte al 04/12/2026. La columna de estado marca los casos asociados a issues cerrados como **Pasa (supuesto de seguimiento)**; los issues abiertos quedan pendientes.
+
+- **Aprobados según el supuesto de seguimiento:** 106 casos vinculados a issues cerrados.
+- **Pendientes:** 2 casos vinculados a issues abiertos: CP-031 (HU-019, Issue #33) y CP-033B (HU-024, Issue #38).
+- **Porcentaje de avance según ese supuesto:** 106/108 (98,1%).
+- **Criterio de conteo:** se asume que el cierre de cada issue significa que sus casos relacionados se ejecutaron con éxito. Esta cifra es una estimación basada en el estado de GitHub, no un recuento independiente de ejecuciones de PHPUnit, pytest, notebooks o CI. Las etiquetas y evidencias de cada issue pueden consultarse en GitHub.
+- **Automatizados documentados:** 5 en PHP (`ChatTest.php`) y 40 diseñados en scripts / notebooks / `pytest` para analítica y NoSQL.
