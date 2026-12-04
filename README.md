@@ -259,3 +259,57 @@ Este proyecto es software libre y se distribuye bajo la licencia **GNU General P
 
 Consulta el archivo bilingüe [`LICENSE`](./LICENSE) para revisar el texto completo en español e inglés.
 
+## Semana 9 · Recuperación de entrevistas (issue #18)
+
+El [acta del ensayo](analytics/docs/acta_recuperacion_yeb.md) vincula la copia BSON, el manifiesto y la agenda sanitizada. El [contrato de datos](analytics/docs/contrato_exportacion_yeb.md) define qué significa una fila y cómo interpretar fechas, estados y nulos.
+
+### Reproducción cruzada desde la raíz en PowerShell
+
+1. Usa Python 3.11 o superior. Puedes reutilizar `analytics/.venv`. Para crear el entorno desde cero:
+
+   ```powershell
+   py -3 -m venv analytics/.venv
+   analytics/.venv/Scripts/python -m pip install "pymongo>=4.10" python-dotenv
+   ```
+
+2. Inicia Docker y comprueba la imagen con `docker image inspect mongo:7.0`. Si falta, ejecuta `docker pull mongo:7.0`. El CLI levanta un solo replica set temporal con autenticación, un CPU, 512 MiB y un puerto aleatorio en localhost. Genera las claves en memoria y detiene el contenedor al terminar.
+
+3. Para recuperar **el corte publicado** en una instancia limpia, ejecuta `18_nosql_recuperacion_yeb.py` directamente desde el editor con el intérprete del entorno virtual. Sin argumentos, el script usa Docker y guarda el acta y las evidencias en una carpeta nueva de Temp. También puedes indicar la carpeta desde PowerShell:
+
+   ```powershell
+   $cli = 'analytics/scripts/18_nosql_recuperacion_yeb.py'
+   $copia = 'analytics/outputs/recuperacion_s09'
+   $salida = Join-Path $env:TEMP ("yeb-restaurado-" + [guid]::NewGuid())
+   analytics/.venv/Scripts/python $cli --lab --restore $copia --output $salida
+   ```
+
+   El verificador comprueba el SHA-256 antes de restaurar. Espera 1 cupo, 2 entrevistas, 3 operaciones y cero diferencias en el acta de salida. El lector debe recibir código 13 al intentar escribir. El servicio debe devolver la respuesta histórica y la agenda debe coincidir byte a byte con la publicada.
+
+4. Para reproducir **todo el ciclo con un nuevo corte**, ejecuta:
+
+   ```powershell
+   $ensayo = Join-Path $env:TEMP ("yeb-corte-" + [guid]::NewGuid())
+   analytics/.venv/Scripts/python $cli --lab --output $ensayo
+   ```
+
+   El caso sintético usa las claves de la Semana 8 y el servicio real para reservar, cancelar, reintentar y reasignar. El CLI fija el corte UTC antes de bloquear las escrituras. Para un instante programado, pasa `--cutoff` en ISO 8601 con zona UTC. El instante debe quedar en los próximos 60 segundos al adquirir el bloqueo. Un corte histórico se recupera mediante su copia y manifiesto.
+
+### Historial existente y permisos
+
+Para respaldar datos existentes, usa un primario de replica set de **práctica dedicado**, autenticación habilitada, MongoDB Database Tools instaladas y uso exclusivo del destino vacío. `fsyncLock` pausa las escrituras de todo el nodo durante el corte, inventario y respaldo. El CLI libera el bloqueo antes de restaurar. Si el proceso termina de forma forzada durante la captura, el operador debe comprobar el bloqueo en el primario y liberarlo con `db.fsyncUnlock()` si sigue activo.
+
+| Identidad en admin | Rol en origen y destino | Operación verificada |
+|---|---|---|
+| `yeb_app_service` | readWrite | Ejecutar el servicio de reservas |
+| `yeb_analytics_reader` | read | Consultar y exportar la agenda; escritura rechazada por MongoDB |
+| `yeb_admin_db` | dbOwner | Crear colecciones y restaurar documentos e índices |
+
+Estos roles abarcan cada base. Para limitar el alcance a entrevistas, utiliza una base dedicada. El operador de aprovisionamiento necesita gestionar usuarios y bloquear/desbloquear el nodo. Inyecta `YEB_RECOVERY_ENDPOINT` (URI del primario sin credenciales), `YEB_RECOVERY_OPERATOR`, `YEB_RECOVERY_OPERATOR_PASSWORD`, `YEB_APP_SERVICE_PASSWORD`, `YEB_ANALYTICS_READER_PASSWORD` y `YEB_ADMIN_DB_PASSWORD` desde el gestor de secretos del equipo. El CLI comprueba los roles existentes. Para las herramientas nativas escribe la clave en un archivo temporal que elimina tras cada comando.
+
+```powershell
+$privado = Join-Path $env:TEMP ("yeb-practica-" + [guid]::NewGuid())
+analytics/.venv/Scripts/python $cli --source yeb_analytics_p05 --operation OP-RES-CAN-01 --output $privado
+```
+
+Usa el identificador real de una reserva cancelada cuyo cupo haya sido reasignado. Conserva los respaldos de datos reales en almacenamiento privado. El paquete contiene los BSON completos de las tres colecciones operativas de S08 y sus metadatos. En destino se llaman `cupos_horario`, `entrevistas_agendadas` y `operaciones_audit`. Si la restauración se interrumpe, conserva la copia y repite con una carpeta de salida nueva y un destino vacío.
+

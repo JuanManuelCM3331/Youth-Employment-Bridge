@@ -1026,3 +1026,29 @@ NEG-013, TEC-021
 ### Casos de prueba relacionados
 
 CP-057, CP-057B, CP-057C
+
+---
+
+# Issue #18 [NoSQL/Recovery]: Matriz de permisos, respaldo BSON, restauración y contrato de exportación en YEB
+
+**Estado:** Implementada
+
+**Como** administrador de YEB, **quiero** recuperar la agenda a un corte UTC verificable **para** conservar la trazabilidad de las reservas y entregar a analítica una copia consultable con permisos de lectura.
+
+### Criterios de Aceptación
+
+- [x] **CA-ISS-18-01:** Recuperar el caso S08 con reserva, cancelación, reintento y nueva reserva del mismo cupo.
+- [x] **CA-ISS-18-02:** Verificar las tres identidades y sus roles. Obtener código 13 al intentar escribir con el lector.
+- [x] **CA-ISS-18-03:** Congelar las tres colecciones a un corte UTC y registrar sus conteos antes de respaldar.
+- [x] **CA-ISS-18-04:** Respaldar con `mongodump`, calcular SHA-256 y comprobar la huella antes de restaurar.
+- [x] **CA-ISS-18-05:** Restaurar con `mongorestore` en `yeb_interview_restored` vacía y comparar inventarios.
+- [x] **CA-ISS-18-06:** Comprobar el enlace a la reserva vigente, el historial cancelado y la respuesta histórica del servicio al repetir la operación. Verificar que el replay conserva el contenido.
+- [x] **CA-ISS-18-07:** Exportar la agenda sanitizada, documentar su contrato y publicar el manifiesto y el acta del ensayo.
+
+### Riesgos relacionados
+
+SEC-014, TEC-022, TEC-020, NEG-014
+
+### Casos de prueba relacionados
+
+CP-058, CP-058B, CP-058C
