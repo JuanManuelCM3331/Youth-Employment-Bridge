@@ -1,0 +1,40 @@
+{
+  "origen": "yeb_interviews",
+  "destino": "yeb_interview_restored",
+  "corte_utc": "2026-12-04T13:18:36.229817+00:00",
+  "inventario_origen": {
+    "cupos_horario": {
+      "documentos": 1,
+      "sha256_bson": "25131d5475ae1c2828299a578805b6af210ffd88c825d16c17f33ee02e115f94"
+    },
+    "entrevistas_agendadas": {
+      "documentos": 2,
+      "sha256_bson": "0c85bc2da125e84a45f28165fe065d1e61d3651a0aa59e77450b928dfa1c0548"
+    },
+    "operaciones_audit": {
+      "documentos": 3,
+      "sha256_bson": "ff7d9b6f499aaf84d157e8b377d809248b11a44416c4df0be4c9fd24280cff59"
+    }
+  },
+  "sha256": "783c289b4ed55c70094119a941a99f2a42534909254baad30e467d82c97a51db",
+  "id_operacion": "OP-RES-CAN-01",
+  "denegacion_origen": 13,
+  "ensayo_sintetico": true,
+  "inventario_destino": {
+    "cupos_horario": {
+      "documentos": 1,
+      "sha256_bson": "25131d5475ae1c2828299a578805b6af210ffd88c825d16c17f33ee02e115f94"
+    },
+    "entrevistas_agendadas": {
+      "documentos": 2,
+      "sha256_bson": "0c85bc2da125e84a45f28165fe065d1e61d3651a0aa59e77450b928dfa1c0548"
+    },
+    "operaciones_audit": {
+      "documentos": 3,
+      "sha256_bson": "ff7d9b6f499aaf84d157e8b377d809248b11a44416c4df0be4c9fd24280cff59"
+    }
+  },
+  "diferencias": 0,
+  "denegacion_destino": 13,
+  "sha256_csv": "f2ee0fc5d75295e218ad2315a0614a27bc8159f71241e02fcdadc385392bf583"
+}

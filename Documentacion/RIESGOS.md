@@ -34,6 +34,7 @@
 | SEC-011 | Subida de archivos maliciosos en CV o documentos de menores | 2 | 2 | Media (4) | Validación estricta de MIME mediante `finfo` (`FILEINFO_MIME_TYPE`), almacenamiento `LONGBLOB` en BD, sanitización de nombres y descarga con `Content-Disposition: attachment` y `X-Content-Type-Options: nosniff` | Mitigado | Nuevo |
 | SEC-012 | Exposición de MongoDB analítico `yeb_analytics_lab` sin autenticación o en red abierta | 2 | 2 | Media (4) | Parámetros de red locales/Docker (`127.0.0.1:27017`) y credenciales en variables de entorno | Mitigado | Nuevo (Issue #02) |
 | SEC-013 | Alteración accidental de datos analíticos o de producción durante pruebas CRUD | 2 | 3 | **Alta (6)** | Aislamiento con prefijo temporal obligatorio `TMP-*` en operaciones CRUD en mongosh | Mitigado | Nuevo (Issue #06) |
+| SEC-014 | Permisos de escritura asignados por error a la cuenta analítica de entrevistas | 2 | 3 | **Alta (6)** | Identidades separadas con roles verificados y prueba de rechazo `Unauthorized` (13) en origen y destino | Mitigado | Nuevo (Issue #18) |
 
 ### 2.2 Privilegios, cuentas y cumplimiento
 
@@ -82,6 +83,8 @@
 | TEC-019 | Duplicados longitudinales al apilar cohortes semestrales o pérdida de precisión en reestructuración `melt()`/`pivot()` | 2 | 2 | Media (4) | Validación de esquema compatible en `concat()`, `assert` de 0 duplicados en llave `(candidate_hash, job_id, periodo)` y verificación `assert_frame_equal(check_exact=True)` tras `pivot()` | Mitigado | Nuevo (Issue #15) |
 | TEC-020 | Doble reserva de franja de entrevista por condición de carrera TOCTOU (`find()` + `updateOne()`), registros huérfanos tras fallo parcial o duplicación ante reintentos de red | 3 | 3 | **Alta (9)** | Predicado atómico condicional (`status="disponible"`), transacciones ACID multi-documento en Replica Set (`ReadConcern("snapshot")`, `WriteConcern("majority")`, `abort_transaction()`), índice único parcial e idempotencia estricta por `id_operacion` + `payload_hash` | Mitigado | Nuevo (Issue #16) |
 | TEC-021 | Corrupción silenciosa al parsear fechas regionales `%d/%m/%Y` frente a ISO `%Y-%m-%d`, división errónea de semanas en cambio de año o fuga de fechas futuras > corte | 2 | 3 | **Alta (6)** | Parseo explícito multiformato con `pd.to_datetime(..., format=..., errors="coerce")`, exclusión auditada en `auditoria_fechas_yeb.csv` (> `2026-11-30` y `NaT`), agrupamiento por `(isocalendar().year, isocalendar().week)` y reconciliación `D == W-SUN == MS` por `assert` | Mitigado | Nuevo (Issue #17) |
+| TEC-022 | Respaldo de entrevistas incompleto, alterado o tomado con escrituras concurrentes | 2 | 3 | **Alta (6)** | Bloqueo de escrituras durante la captura al corte UTC, huella SHA-256 antes de restaurar y comparación de conteos y huellas BSON en destino vacío | Mitigado | Nuevo (Issue #18) |
+| NEG-014 | Interpretar citas congeladas como entrevistas realizadas o asistencia confirmada | 2 | 2 | Media (4) | El contrato y el acta documentan el significado del estado y su alcance temporal | Mitigado | Nuevo (Issue #18) |
 
 ### 2.4 Rendimiento, operación y experiencia
 
