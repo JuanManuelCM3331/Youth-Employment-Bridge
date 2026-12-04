@@ -998,3 +998,31 @@ CP-056, CP-056B, CP-056C
 ### Semana 9: Análisis de Fechas, Series Temporales y Tendencias en YEB
 
 ---
+
+# Issue #17 [Data/TimeSeries]: Conversión robusta de fechas, agregación por frecuencias (`resample`), ventanas móviles y métricas de variación en YEB
+**Prioridad:** Must | **Estado:** Implementada
+
+**Como** analista de datos de YEB,
+**quiero** auditar las marcas temporales de postulaciones y eventos, resamplearlas en frecuencias diaria, semanal (`W-SUN`) y mensual (`MS`), suavizarlas con ventanas móviles (`rolling`) y calcular variaciones con control de denominadores en cero,
+**para** monitorear la evolución temporal de YEB sin falsos picos ni atribuciones causales infundadas y alimentar `Modules/Dashboard`.
+
+> **Contexto:** El seguimiento del portal requiere analizar la evolución diaria, semanal y mensual de postulaciones y eventos de seguimiento manteniendo la distinción entre volumen de eventos y entidades únicas.
+> **Descripción:** Desarrollar el notebook `analytics/notebooks/09_series_temporales_yeb.ipynb` y su script verificador `analytics/scripts/17_series_temporales_yeb.py` consumiendo las salidas integradas de Semana 8, exportando `outputs/auditoria_fechas_yeb.csv`, `outputs/yeb_series_temporales_semana9.csv` y `docs/fichas_analisis_temporal_yeb.md`.
+
+### Criterios de Aceptación
+
+- [x] **CA-ISS-17-01:** Conversión segura mediante `pd.to_datetime(..., errors="coerce")` especificando formatos ISO (`%Y-%m-%d` / `%Y-%m-%d %H:%M:%S`) y regionales (`%d/%m/%Y`), auditando en `outputs/auditoria_fechas_yeb.csv` fechas inválidas (`NaT`, `5` casos) y fuera del corte `2026-11-30` (`3` casos posteriores + `2` previos), distinguiendo conteo de registros/eventos (`153` postulaciones, `430` eventos) frente a candidatos (`141`/`88`) y vacantes únicas (`18`).
+- [x] **CA-ISS-17-02:** Enriquecimiento con componentes `.dt.year`, `.dt.month`, `.dt.day`, `.dt.day_of_week` (equivalente no obsoleto de `.dt.dayofweek`), `.dt.isocalendar().week` y `.dt.isocalendar().year`, validando el agrupamiento en cambio de año (`2025-12-29`..`31` + `2026-01-04` unificados en `2026-W01`) y filtrando la ventana válida `[2025-12-29, 2026-11-30]`.
+- [x] **CA-ISS-17-03:** Agregación con `resample()` en frecuencias diaria (`'D'`), semanal cierre domingo (`'W-SUN'`) y mensual (`'MS'`), validando por `assert` la reconciliación exacta `serie_diaria.sum() == serie_semana.sum() == serie_mes.sum()`.
+- [x] **CA-ISS-17-04:** Cálculo de promedios móviles de 7 días (`rolling(window=7, min_periods=7).mean()`) y 3 semanas (`rolling(window=3, min_periods=3).mean()`), junto con curva acumulada `cumsum()`.
+- [x] **CA-ISS-17-05:** Cálculo de variación absoluta (`.diff()`) y porcentual (`.pct_change(fill_method=None) * 100`), reemplazando explícitamente infinitos (`6` casos de base cero) por `NaN`.
+- [x] **CA-ISS-17-06:** Aplicación de regla de alerta con umbral doble (`abs(variacion_pct) >= 40%` **Y** `abs(variacion_abs) >= 5`, `20` alertas detectadas) y redacción de `docs/fichas_analisis_temporal_yeb.md` con lectura descriptiva no causal.
+- [x] **CA-ISS-17-07:** Exportación a `outputs/yeb_series_temporales_semana9.csv` y ejecución reproducible completa del notebook con rutas relativas `pathlib.Path`.
+
+### Riesgos relacionados
+
+NEG-013, TEC-021
+
+### Casos de prueba relacionados
+
+CP-057, CP-057B, CP-057C
