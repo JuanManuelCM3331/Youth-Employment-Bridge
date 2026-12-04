@@ -3,40 +3,40 @@
 ## Cómo leer este documento
 
 - **Prioridad (MoSCoW):** Must = imprescindible, Should = importante, Could = deseable.
-- **Estado:** *Implementada* (existe en el código), *Parcial* (existe pero incumple algún criterio), *Pendiente* (no existe en el prototipo).
-- El estado proviene de una revisión estática del código (19/10/2026) y debe confirmarse al ejecutar el [Plan de Pruebas](PLAN_PRUEBAS.md).
+- **Estado de revisión:** *Implementada* (existe en el código), *Parcial* (existe pero incumple algún criterio), *Pendiente* (no existe en el prototipo). La evaluación funcional de las HU corresponde a una revisión estática del 19/10/2026; no representa el seguimiento posterior de GitHub.
+- **Seguimiento GitHub (04/12/2026):** los Issues #15–#39 corresponden a HU-001–HU-025. Hay **23/25 issues cerrados**; HU-019 (#33) y HU-024 (#38) siguen abiertos. El cierre de un issue indica avance registrado, pero no sustituye la revisión funcional ni la evidencia de ejecución de cada prueba.
 - Los riesgos (`SEC-`, `NEG-`, `TEC-`, `OPE-`, `UX-`, `LEG-`, `RSK-`) están en [RIESGOS.md](RIESGOS.md). Los defectos (`DEF-`) están en la sección de defectos conocidos de ese mismo documento.
 - Un criterio marcado **(Pendiente)** describe un comportamiento esperado que hoy no existe.
 
 ## Resumen
 
-| HU | Título | Prioridad | Estado |
-| :-- | :-- | :-- | :-- |
-| HU-001 | Registro de candidato | Must | Parcial (DEF-005) |
-| HU-002 | Registro de empresa y reclutador | Must | Implementada |
-| HU-003 | Inicio de sesión | Must | Parcial (sin límite de intentos) |
-| HU-004 | Publicar vacante | Must | Implementada |
-| HU-005 | Buscador y filtros de vacantes | Must | Parcial (DEF-001) |
-| HU-006 | Registro de perfil del candidato | Must | Implementada |
-| HU-007 | Carga de hoja de vida | Must | Implementada |
-| HU-008 | Detalle de la vacante | Must | Implementada |
-| HU-009 | Postulación a vacantes | Must | Parcial (DEF-002) |
-| HU-010 | Mensajería interna | Should | Implementada |
-| HU-011 | Actualización de perfil | Should | Implementada |
-| HU-012 | Control de acceso por roles | Must | Implementada |
-| HU-013 | Perfil corporativo de la empresa | Must | Parcial (DEF-008) |
-| HU-014 | Historial de postulaciones del candidato | Must | Implementada |
-| HU-015 | Visualización de postulantes por empresa | Must | Implementada |
-| HU-016 | Gestión de estados de postulación | Must | Parcial (DEF-004, DEF-007) |
-| HU-017 | Gestión de vacantes propias | Must | Parcial (DEF-004) |
-| HU-018 | Alertas y notificaciones | Should | Parcial (DEF-003, DEF-006) |
-| HU-019 | Recuperación de contraseña | Could | Pendiente |
-| HU-020 | Gestión administrativa de cuentas | Should | Parcial (sin suspensión) |
-| HU-021 | Autorización de tratamiento de datos | Must (legal) | Pendiente |
-| HU-022 | Moderación de vacantes | Should | Pendiente |
-| HU-023 | Favoritos y ocultar vacantes | Could | Implementada |
-| HU-024 | Filtrado y exportación de postulantes | Could | Pendiente |
-| HU-025 | Panel general de auditoría e indicadores | Should | Implementada |
+| HU | Título | Prioridad | Estado de revisión (19/10) | Issue | Seguimiento GitHub (04/12) |
+| :-- | :-- | :-- | :-- | :--: | :-- |
+| HU-001 | Registro de candidato | Must | Parcial (DEF-005) | #15 | Cerrado (Implementada) |
+| HU-002 | Registro de empresa y reclutador | Must | Implementada | #16 | Cerrado (Implementada) |
+| HU-003 | Inicio de sesión | Must | Parcial (sin límite de intentos) | #17 | Cerrado (Implementada) |
+| HU-004 | Publicar vacante | Must | Implementada | #18 | Cerrado (Implementada) |
+| HU-005 | Buscador y filtros de vacantes | Must | Parcial (DEF-001) | #19 | Cerrado (Implementada) |
+| HU-006 | Registro de perfil del candidato | Must | Implementada | #20 | Cerrado (Implementada) |
+| HU-007 | Carga de hoja de vida | Must | Implementada | #21 | Cerrado (Implementada) |
+| HU-008 | Detalle de la vacante | Must | Implementada | #22 | Cerrado (Implementada) |
+| HU-009 | Postulación a vacantes | Must | Parcial (DEF-002) | #23 | Cerrado (Implementada) |
+| HU-010 | Mensajería interna | Should | Implementada | #24 | Cerrado (Implementada) |
+| HU-011 | Actualización de perfil | Should | Implementada | #25 | Cerrado (Implementada) |
+| HU-012 | Control de acceso por roles | Must | Implementada | #26 | Cerrado (Implementada) |
+| HU-013 | Perfil corporativo de la empresa | Must | Parcial (DEF-008) | #27 | Cerrado (Implementada) |
+| HU-014 | Historial de postulaciones del candidato | Must | Implementada | #28 | Cerrado (Implementada) |
+| HU-015 | Visualización de postulantes por empresa | Must | Implementada | #29 | Cerrado (Implementada) |
+| HU-016 | Gestión de estados de postulación | Must | Parcial (DEF-004, DEF-007) | #30 | Cerrado (Implementada) |
+| HU-017 | Gestión de vacantes propias | Must | Parcial (DEF-004) | #31 | Cerrado (Implementada) |
+| HU-018 | Alertas y notificaciones | Should | Parcial (DEF-003, DEF-006) | #32 | Cerrado (Parcial) |
+| HU-019 | Recuperación de contraseña | Could | Pendiente | #33 | Abierto (Pendiente) |
+| HU-020 | Gestión administrativa de cuentas | Should | Parcial (sin suspensión) | #34 | Cerrado (Implementada) |
+| HU-021 | Autorización de tratamiento de datos | Must (legal) | Pendiente | #35 | Cerrado (Implementada) |
+| HU-022 | Moderación de vacantes | Should | Pendiente | #36 | Cerrado (Implementada) |
+| HU-023 | Favoritos y ocultar vacantes | Could | Implementada | #37 | Cerrado (Implementada) |
+| HU-024 | Filtrado y exportación de postulantes | Could | Pendiente | #38 | Abierto (Pendiente) |
+| HU-025 | Panel general de auditoría e indicadores | Should | Implementada | #39 | Cerrado (Implementada) |
 
 ### Módulo de Analítica y Persistencia NoSQL
 
@@ -51,11 +51,14 @@
 | Issue #07 | [NoSQL/Schema] Contratos estrictos con $jsonSchema, índices únicos y migración idempotente | Must | Implementada |
 | Issue #08 | [Data/Filtering] Selección avanzada, máscaras booleanas e invariantes analíticos | Must | Implementada |
 | Issue #09 | [Data/Transform] Variables derivadas vectorizadas y cálculo de indicadores de empleabilidad | Must | Implementada |
-| Issue #10 | [NoSQL/Release] Consolidación y entrega de YEB Analytics v1.0 (P05/C05) | Must | Pendiente |
+| Issue #10 | [NoSQL/Release] Consolidación y entrega de YEB Analytics v1.0 (P05/C05) | Must | Implementada |
 | Issue #11 | [Data/KPI] Capa analítica Split–Apply–Combine y fichas técnicas de KPI para YEB | Must | Implementada |
 | Issue #12 | [NoSQL/Aggregation] Pipelines de agregación de solo lectura y contraste manual (R01–R04) | Must | Implementada |
 | Issue #13 | [Data/Viz] Reporte visual accesible, control de sesgos y storytelling para YEB | Must | Implementada |
 | Issue #14 | [NoSQL/Performance] Índices compuestos/multikey, análisis `explain()` y paginación por token | Must | Implementada |
+| Issue #15 | [Data/Integration] Integración relacional, reestructuración y enlace con Datos Abiertos | Must | Implementada |
+| Issue #16 | [NoSQL/Concurrency] Servicio PyMongo, concurrencia en entrevistas, transacciones e idempotencia | Must | Implementada |
+| Issue #17 | [Data/TimeSeries] Auditoría temporal, resampleo, ventanas móviles y métricas de variación | Must | Implementada |
 
 ---
 
@@ -453,7 +456,7 @@ CP-031 (bloqueado hasta implementar)
 RSK-06, TEC-003
 
 ### Casos de prueba relacionados
-CP-023, CP-023B, CP-040 (bloqueado)
+CP-023, CP-023B, CP-040
 
 ---
 
@@ -476,7 +479,7 @@ CP-023, CP-023B, CP-040 (bloqueado)
 LEG-001
 
 ### Casos de prueba relacionados
-CP-039 (bloqueado hasta implementar)
+CP-039
 
 ---
 
@@ -495,7 +498,7 @@ CP-039 (bloqueado hasta implementar)
 NEG-001
 
 ### Casos de prueba relacionados
-CP-033 (bloqueado hasta implementar)
+CP-033
 
 ---
 
