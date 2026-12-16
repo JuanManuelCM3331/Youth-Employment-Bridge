@@ -1,8 +1,6 @@
 # Changelog — Youth Employment Bridge (YEB)
 
-Registro histórico exhaustivo y cronológico de **absolutamente todos los commits** (78 commits en total, incluyendo cada commit individual y cada Merge de Pull Request) del repositorio oficial [`JuanManuelCM3331/Youth-Employment-Bridge`](https://github.com/JuanManuelCM3331/Youth-Employment-Bridge).
-
-El formato combina el estándar [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) con una **línea de tiempo detallada commit por commit**, indicando fecha y hora exacta, autor, archivos intervenidos, estadísticas de líneas (`+insertions / -deletions`) y el impacto técnico en la arquitectura del sistema.
+Consulta los [lanzamientos de YEB](https://github.com/JuanManuelCM3331/Youth-Employment-Bridge/releases) para descargar los paquetes de cada versión y el [historial de Git](https://github.com/JuanManuelCM3331/Youth-Employment-Bridge/commits/) para revisar los cambios individuales.
 
 ---
 
@@ -10,6 +8,7 @@ El formato combina el estándar [Keep a Changelog](https://keepachangelog.com/es
 
 | Versión / Etapa | Rango de Fechas | Commits | Descripción Principal |
 | :--- | :--- | :---: | :--- |
+| **[v1.1.0]** | `2026-11-18` – `2026-12-16` | 22 | Rediseño del portal por rol, navegación y acceso a métricas. Avances de analítica y gestión de entrevistas en MongoDB. |
 | **[v1.0.1]** | `2026-11-10` | 4 | **Parche de seguridad y despliegue en hosting compartido (InfinityFree)**: soporte de `Env` en memoria sin `putenv`/`getenv`, aislamiento de carpetas con `.htaccess` (`Require all denied`), redirección HTTPS forzada, HSTS, `X-XSS-Protection`, `upgrade-insecure-requests` en CSP y script SQL unificado (`database/infinityfree_full.sql`). |
 | **[v1.0.0]** | `2026-11-01` | Release | **Lanzamiento oficial de la primera versión del prototipo funcional**: consolidación integral de módulos, controles de seguridad, artefactos de entrega (`CHANGELOG.md`, `LICENSE`, `composer.lock`, `.gitignore`, `.env.example`) y documentación final. |
 | **[v0.6.0]** | `2026-11-01` | 5 | Endurecimiento de seguridad (fuerza bruta, Push con sesión/CSRF, cabeceras HTTP, MIME `finfo`), reglas de negocio, FK/transacciones, vista responsive de CV y rediseño visual anti-fatiga. |
@@ -20,6 +19,31 @@ El formato combina el estándar [Keep a Changelog](https://keepachangelog.com/es
 | **[v0.1.0]** | `2026-05-13` – `2026-05-26` | 9 | Creación del repositorio, definición de la arquitectura modular inicial, estructura de carpetas base y maquetación preliminar de aterrizaje. |
 
 ---
+
+## [v1.1.0] — 16 de diciembre de 2026 · Portal, analítica y entrevistas
+
+### Portal web
+
+- La portada presenta la búsqueda junto a las vacantes destacadas. Los paneles de candidato, empresa y administración agrupan los accesos por tarea.
+- El menú lateral del administrador incorpora **Métricas**. Los enlaces internos permiten saltar entre grupos de gráficos. La vista de auditoría agrupa los filtros sobre la tabla de registros.
+- El inicio de sesión, los registros y las políticas legales comparten estilos adaptables e ilustraciones. Se actualizaron también las vistas de postulaciones, vacantes, chat y notificaciones.
+
+### Laboratorio de analítica y entrevistas
+
+- Los cambios integrados en `main` desde [v1.0.1] incluyen indicadores agregados, visualizaciones accesibles, integración de fuentes y análisis de series temporales.
+- El servicio de entrevistas en MongoDB incorpora transacciones, controles de concurrencia e idempotencia. Se documentaron las pruebas de permisos, respaldo y recuperación.
+
+### Actualización de una instalación existente
+
+El [parche de frontend para InfinityFree](https://github.com/JuanManuelCM3331/Youth-Employment-Bridge/releases/download/v1.1.0/YEB-frontend-20261216.zip) contiene 11 vistas PHP, una hoja de estilos y seis ilustraciones. Se excluyeron los botones de demostración y el script de autocompletado. El código fuente de desarrollo conserva esos controles.
+
+Antes de extraer el parche en la raíz de la instalación de YEB, guarda una copia de los archivos que vas a reemplazar. El ZIP conserva las rutas `Modules/`, `app/Http/` y `public/assets/`. La actualización visual no requiere migraciones ni cambios en `.env`. El laboratorio de analítica y MongoDB queda fuera del ZIP.
+
+[Comparar v1.0.1 con v1.1.0](https://github.com/JuanManuelCM3331/Youth-Employment-Bridge/compare/v1.0.1...v1.1.0)
+
+[v1.1.0]: https://github.com/JuanManuelCM3331/Youth-Employment-Bridge/releases/tag/v1.1.0
+[v1.0.1]: https://github.com/JuanManuelCM3331/Youth-Employment-Bridge/releases/tag/v1.0.1
+[v1.0.0]: https://github.com/JuanManuelCM3331/Youth-Employment-Bridge/releases/tag/v1.0.0
 
 ## [v1.0.1] — 10 de noviembre de 2026: Parche de Seguridad y Despliegue en Hosting Compartido (InfinityFree)
 

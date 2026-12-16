@@ -2,6 +2,10 @@
 
 Plataforma web de empleabilidad juvenil desarrollada bajo una **Arquitectura Monolítica Modular** en **PHP 8.2+** y **MySQL 8.0 / MariaDB 10.4+**.
 
+[Lanzamientos](https://github.com/JuanManuelCM3331/Youth-Employment-Bridge/releases) · [Historial de cambios](CHANGELOG.md)
+
+Para actualizar el frontend de una instalación existente en InfinityFree, usa el **parche de frontend** adjunto al [lanzamiento v1.1.0](https://github.com/JuanManuelCM3331/Youth-Employment-Bridge/releases/tag/v1.1.0). Los archivos de código fuente para desarrollo conservan los accesos de demostración del login.
+
 ## Autores
 - **Juan Manuel Cardona Molina**
 - **Maria Paula Herrera**
@@ -209,7 +213,7 @@ Youth-Employment-Bridge/
 - **Seguridad en endpoints Push**: El `device_token` es generado exclusivamente por el servidor con `random_bytes(32)` y vinculado a la sesión autenticada. Las rutas `push_subscribe`, `push_unsubscribe`, `push_poll` y `push_test` exigen sesión activa, y `push_test` opera únicamente por `POST` con validación CSRF.
 
 ### 6. Panel Administrativo, Métricas y Auditoría (`Modules/Dashboard` y `Modules/Auditoria`)
-- **Métricas graficadas**: Panel visual accesible desde el encabezado superior del administrador con gráficos interactivos de crecimiento de usuarios, embudo de conversión de postulaciones, distribución por ciudades/modalidades y tiempos de respuesta.
+- El administrador puede abrir **Métricas** desde el menú lateral para consultar el crecimiento de usuarios, el embudo de postulaciones, la distribución por ciudades y modalidades, y los tiempos de respuesta.
 - **Moderación y estado de cuentas**: Suspensión en caliente (`status = 'suspended'`, que revoca de inmediato cualquier sesión activa del usuario en su siguiente petición), reactivación y eliminación de usuarios, empresas, vacantes y postulaciones.
 - **Protección de integridad administrativa**: El sistema impide que un administrador elimine o suspenda su propia cuenta, y bloquea la eliminación o suspensión cuando solo queda un administrador activo en el sistema (`countActiveAdmins() <= 1`).
 
