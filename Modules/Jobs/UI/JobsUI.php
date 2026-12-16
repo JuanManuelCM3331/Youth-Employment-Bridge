@@ -63,7 +63,7 @@ final class JobsUI extends PortalViewRenderer
 
             <tr class="job-row border-t border-slate-100 hover:bg-slate-50/70 transition">
 
-                <td class="px-4 py-3.5 text-xs text-slate-400 font-mono">#' . $job['id'] . '</td>
+                <td class="px-4 py-3.5 text-xs text-slate-500 font-mono">#' . $job['id'] . '</td>
 
                 <td class="px-4 py-3.5">
 
@@ -113,41 +113,26 @@ final class JobsUI extends PortalViewRenderer
 
         return '
 
-        <div class="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm">
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-100">
-
+        <div class="yeb-card min-w-0 p-4 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
                 <div>
-
-                    <h2 class="text-2xl font-bold text-slate-900">Gestión de Vacantes</h2>
-
-                    <p class="text-xs text-slate-500 mt-1">Elimina vacantes publicadas en el portal junto con sus postulaciones y mensajes.</p>
-
-                </div>
-
-                <div class="flex items-center gap-3">
-
-                    <div class="relative w-full sm:w-72">
-
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">' . self::iconSearch('w-4 h-4') . '</span>
-
-                        <input id="jobSearchInput" onkeyup="filterJobTable()" type="text" placeholder="Buscar por puesto, empresa o ciudad..." class="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c]">
-
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h2 class="text-xl font-bold text-slate-900">Vacantes</h2>
+                        <span class="inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-600">' . count($jobs) . '</span>
                     </div>
-
-                    <span class="whitespace-nowrap rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700">' . count($jobs) . ' vacantes</span>
-
+                    <p class="text-sm text-slate-600 mt-1">Al eliminar una vacante, se borran sus postulaciones y mensajes.</p>
                 </div>
-
+                <div class="relative w-full lg:w-80 shrink-0">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">' . self::iconSearch('w-4 h-4') . '</span>
+                    <input id="jobSearchInput" onkeyup="filterJobTable()" type="text" aria-label="Buscar vacantes" placeholder="Puesto, empresa o ciudad" class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2.5 text-sm text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#17457c]">
+                </div>
             </div>
-
-            <div class="overflow-x-auto rounded-2xl border border-slate-100">
-
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
                 <table id="jobTable" class="w-full min-w-[900px] text-left text-sm">
 
-                    <thead class="bg-slate-50/80 border-b border-slate-200/80">
+                    <thead class="bg-slate-50 border-b border-slate-200">
 
-                        <tr class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        <tr class="text-sm font-semibold leading-5 text-slate-600">
 
                             <th class="px-4 py-3">ID</th>
 
@@ -259,9 +244,9 @@ final class JobsUI extends PortalViewRenderer
 
             $rows .= '
 
-            <article class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-slate-300">
+            <article class="py-4 first:pt-0 last:pb-0 [overflow-wrap:anywhere] transition hover:bg-slate-50/70">
 
-                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div class="flex flex-col gap-3">
 
                     <div>
 
@@ -275,7 +260,7 @@ final class JobsUI extends PortalViewRenderer
 
                         <h3 class="text-lg font-bold text-slate-900">' . self::e($job['title']) . '</h3>
 
-                        <p class="text-xs text-slate-500 mt-1 flex items-center gap-2">
+                        <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-2">
 
                             <span>' . self::iconLocation('w-3.5 h-3.5 inline text-slate-400') . ' ' . self::e($job['city']) . '</span>
 
@@ -291,7 +276,7 @@ final class JobsUI extends PortalViewRenderer
 
                     </div>
 
-                    <div class="flex items-center gap-3 self-end sm:self-center">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
 
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-xs font-bold text-slate-700">
 
@@ -313,23 +298,11 @@ final class JobsUI extends PortalViewRenderer
 
         return '
 
-        <div class="grid lg:grid-cols-[1fr_1.1fr] gap-8" id="crear">
+        <div class="grid items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-6 scroll-mt-24" id="crear">
 
-            <article class="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm">
+            <article class="yeb-card p-4 sm:p-6 min-w-0">
 
-                <div class="pb-5 border-b border-slate-100 mb-6">
-
-                    <div class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-0.5 text-xs font-bold text-[#17457c] border border-blue-200 mb-1">
-
-                        ' . self::iconPlus('w-3.5 h-3.5') . ' Nueva Oferta
-
-                    </div>
-
-                    <h2 class="text-2xl font-bold text-slate-900">Crear una Vacante</h2>
-
-                    <p class="text-xs text-slate-500 mt-1">Publica una oportunidad atractiva para que candidatos jóvenes puedan postularse.</p>
-
-                </div>
+                <h2 class="text-xl font-bold text-slate-900 mb-5">Crear vacante</h2>
 
                 <form method="post" action="?action=create_job" class="space-y-4">
 
@@ -337,13 +310,13 @@ final class JobsUI extends PortalViewRenderer
 
                     ' . self::field('title', 'Título del cargo o posición', 'text', 'Ej: Frontend Developer Junior') . '
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid sm:grid-cols-2 gap-4">
 
                         ' . self::field('city', 'Ciudad de ubicación', 'text', 'Ej: Bogotá, Medellín o Remoto') . '
 
                         <div>
 
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Modalidad de trabajo</label>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Modalidad de trabajo</label>
 
                             <select name="work_mode" class="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent">
 
@@ -361,7 +334,7 @@ final class JobsUI extends PortalViewRenderer
 
                     ' . self::field('experience', 'Experiencia requerida', 'text', 'Ej: Sin experiencia, 0 - 1 año o Pasantía') . '
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid sm:grid-cols-2 gap-4">
 
                         ' . self::field('salary_min', 'Salario mínimo ($)', 'number', 'Ej: 2500000') . '
 
@@ -387,25 +360,18 @@ final class JobsUI extends PortalViewRenderer
 
 
 
-            <article class="space-y-4">
+            <article class="min-w-0">
 
-                <div class="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm">
+                <div class="yeb-card p-4 sm:p-6">
 
-                    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+                    <div class="flex flex-wrap gap-3 items-center pb-4 border-b border-slate-200 mb-4">
 
-                        <div>
-
-                            <h2 class="text-xl font-bold text-slate-900">Mis Vacantes</h2>
-
-                            <p class="text-xs text-slate-500 mt-0.5">Vacantes publicadas por tu empresa</p>
-
-                        </div>
-
-                        <span class="rounded-xl bg-slate-100 border border-slate-200 px-3 py-1 text-xs font-bold text-slate-700">' . count($jobs) . ' registradas</span>
+                        <h2 class="text-xl font-bold text-slate-900">Mis vacantes</h2>
+                        <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-600">' . count($jobs) . '</span>
 
                     </div>
 
-                    <div class="space-y-3">' . ($rows ?: '<div class="py-12 text-center text-sm text-slate-400">Aún no has creado vacantes. Utiliza el formulario a la izquierda para publicar tu primera oferta.</div>') . '</div>
+                    <div class="divide-y divide-slate-200">' . ($rows ?: '<div class="py-12 text-center text-sm text-slate-400">Usa el formulario para publicar tu primera vacante.</div>') . '</div>
 
                 </div>
 
@@ -425,7 +391,7 @@ final class JobsUI extends PortalViewRenderer
 
             <div class="py-16 text-center">
 
-                <h1 class="text-2xl font-bold text-slate-700">Vacante no encontrada</h1>
+                <h1 class="yeb-title">Vacante no encontrada</h1>
 
                 <p class="mt-2 text-slate-500">Esta vacante ya no se encuentra disponible en la plataforma.</p>
 
@@ -455,7 +421,7 @@ final class JobsUI extends PortalViewRenderer
 
                 <input type="hidden" name="return_to" value="?action=job_detail&amp;id=' . $job['id'] . '">
 
-                <button class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-8 py-3.5 font-bold text-white shadow-md transition hover:bg-emerald-700">
+                <button class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-700">
 
                     Aplicar a esta vacante ' . self::iconArrowRight('w-4 h-4') . '
 
@@ -463,7 +429,7 @@ final class JobsUI extends PortalViewRenderer
 
             </form>'
 
-            : '<a href="?action=login" class="inline-flex items-center gap-2 rounded-xl bg-[#17457c] px-8 py-3.5 font-bold text-white shadow-sm transition hover:bg-[#12365f]">
+            : '<a href="?action=login" class="inline-flex items-center gap-2 rounded-xl bg-[#17457c] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#12365f]">
 
                 Ingresar para aplicar ' . self::iconArrowRight('w-4 h-4') . '
 
@@ -485,7 +451,7 @@ final class JobsUI extends PortalViewRenderer
 
         return self::alerts($message, $error) . '
 
-        <section class="mx-auto max-w-4xl py-10">
+        <section class="mx-auto max-w-4xl py-5 sm:py-8">
 
             <a href="./" class="inline-flex items-center gap-2 text-sm font-bold text-[#17457c] hover:underline mb-6">
 
@@ -493,21 +459,12 @@ final class JobsUI extends PortalViewRenderer
 
             </a>
 
-            <div class="rounded-3xl border border-slate-300/90 border-t-4 border-t-[#17457c] bg-white p-8 md:p-10 shadow-sm">
+            <div class="yeb-card p-4 sm:p-6 md:p-8">
 
-                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b border-slate-100">
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-5">
 
-                    <div>
-
-                        <div class="flex items-center gap-2 mb-2">
-
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#17457c]">Oportunidad Laboral</span>
-
-                            ' . $modePill . '
-
-                        </div>
-
-                        <h1 class="break-words text-3xl font-extrabold text-slate-900">' . self::e($job['title']) . '</h1>
+                    <div class="min-w-0">
+                        <h1 class="break-words yeb-title">' . self::e($job['title']) . '</h1>
 
                         <p class="mt-1.5 break-words text-lg font-semibold text-slate-700">' . self::e($job['company_name'] ?? 'Empresa Reclutadora') . '</p>
 
@@ -515,33 +472,33 @@ final class JobsUI extends PortalViewRenderer
 
                     </div>
 
-                    <div class="self-start sm:self-auto">' . $applyBtn . '</div>
+                    <div class="self-start md:shrink-0">' . $applyBtn . '</div>
 
                 </div>
 
 
 
-                <div class="my-8 grid gap-4 text-sm text-slate-700 sm:grid-cols-3">
+                <div class="my-6 grid gap-3 text-sm text-slate-700 sm:grid-cols-[1fr_1fr_1.35fr] [overflow-wrap:anywhere]">
 
                     <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4">
 
-                        <div class="flex items-center gap-2 text-indigo-700">' . self::iconBriefcase('w-4 h-4') . '<span class="text-xs font-bold uppercase tracking-wide">Modalidad</span></div>
+                        <div class="flex items-center gap-2 text-indigo-700">' . self::iconBriefcase('w-4 h-4') . '<span class="text-xs font-bold">Modalidad</span></div>
 
-                        <p class="mt-1 font-bold text-slate-900 text-base">' . self::e($job['work_mode']) . '</p>
+                        <div class="mt-2">' . $modePill . '</div>
 
                     </div>
 
-                    <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4">
+                    <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
 
-                        <div class="flex items-center gap-2 text-amber-700">' . self::iconClock('w-4 h-4') . '<span class="text-xs font-bold uppercase tracking-wide">Experiencia</span></div>
+                        <div class="flex items-center gap-2 text-amber-700">' . self::iconClock('w-4 h-4') . '<span class="text-xs font-bold">Experiencia</span></div>
 
                         <p class="mt-1 font-bold text-slate-900 text-base">' . self::e($job['experience']) . '</p>
 
                     </div>
 
-                    <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4">
+                    <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
 
-                        <div class="flex items-center gap-2 text-emerald-700">' . self::iconCurrency('w-4 h-4') . '<span class="text-xs font-bold uppercase tracking-wide">Rango Salarial</span></div>
+                        <div class="flex items-center gap-2 text-emerald-700">' . self::iconCurrency('w-4 h-4') . '<span class="text-xs font-bold">Rango salarial</span></div>
 
                         <p class="mt-1 font-bold text-slate-900 text-base">' . $salary . '</p>
 
@@ -551,7 +508,7 @@ final class JobsUI extends PortalViewRenderer
 
 
 
-                <div class="border-t border-slate-100 pt-8">
+                <div class="border-t border-slate-200 pt-5">
 
                     <h2 class="text-xl font-bold text-slate-900">Descripción de la vacante</h2>
 

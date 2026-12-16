@@ -74,7 +74,7 @@ final class ChatUI extends PortalViewRenderer
 
             $cards .= '
 
-            <div class="chat-conv-card flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-[#17457c] hover:shadow-md transition group w-full" data-title="' . strtolower(self::e(($c['candidate_name'] ?? '') . ' ' . ($c['job_title'] ?? ''))) . '">
+            <div class="chat-conv-card flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-5 yeb-card hover:border-[#17457c] hover:shadow-md transition group w-full" data-title="' . strtolower(self::e(($c['candidate_name'] ?? '') . ' ' . ($c['job_title'] ?? ''))) . '">
 
                 <a href="?action=chat&application_id=' . $c['application_id'] . '" class="flex items-start gap-4 flex-1 min-w-0">
 
@@ -106,13 +106,13 @@ final class ChatUI extends PortalViewRenderer
 
                         </p>
 
-                        <p class="text-xs text-slate-600 mt-2 truncate block">' . $lastMsg . '</p>
+                        <p class="text-sm text-slate-600 mt-2 truncate block">' . $lastMsg . '</p>
 
                     </div>
 
                 </a>
 
-                <div class="flex md:flex-col items-center md:items-end justify-between gap-2 text-right flex-shrink-0 md:min-w-[140px]">
+                <div class="flex flex-wrap md:flex-col items-center md:items-end justify-between gap-2 text-right flex-shrink-0 md:min-w-[140px]">
 
                     <span class="text-[11px] text-slate-400 whitespace-nowrap">' . $timeStr . '</span>
 
@@ -138,29 +138,22 @@ final class ChatUI extends PortalViewRenderer
 
         return '
 
-        <div class="max-w-5xl mx-auto">
+        <div class="max-w-6xl mx-auto">
 
-            <article class="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm">
+            <article>
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
 
-                    <div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h2 class="text-xl font-bold text-slate-900">Mensajes con candidatos</h2>
 
-                        <div class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-0.5 text-xs font-bold text-[#17457c] border border-blue-200 mb-1">
-
-                            ' . self::iconChat('w-3.5 h-3.5') . ' Mensajería
-
-                        </div>
-
-                        <h2 class="text-2xl font-bold text-slate-900">Conversaciones con Candidatos</h2>
-
-                        <p class="text-xs text-slate-500 mt-1">Comunícate en tiempo real con los postulantes a tus vacantes activas.</p>
+                        <span class="rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-600">' . count($conversations) . '</span>
 
                     </div>
 
-                    <div class="flex items-center gap-3">
+                    <div class="w-full md:w-80">
 
-                        <div class="relative w-full sm:w-64">
+                        <div class="relative w-full">
 
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
 
@@ -168,17 +161,14 @@ final class ChatUI extends PortalViewRenderer
 
                             </span>
 
-                            <input type="text" id="chatSearchInput" placeholder="Buscar candidato o vacante..." class="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] shadow-sm transition">
+                            <input type="text" id="chatSearchInput" aria-label="Buscar conversaciones" placeholder="Buscar candidato o vacante..." class="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 py-2.5 text-sm text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#17457c] shadow-sm transition">
 
                         </div>
-
-                        <span class="rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 whitespace-nowrap self-start sm:self-auto">' . count($conversations) . ' chat(s)</span>
-
                     </div>
 
                 </div>
 
-                <div class="space-y-3.5">' . ($cards ?: '<div class="py-16 text-center text-sm text-slate-400">No hay postulaciones ni conversaciones registradas aún.</div>') . '</div>
+                <div class="space-y-3.5">' . ($cards ?: '<div class="panel-empty yeb-card px-4 py-10 text-center text-sm text-slate-600">No hay postulaciones ni conversaciones registradas aún.</div>') . '</div>
 
             </article>
 
@@ -244,7 +234,7 @@ final class ChatUI extends PortalViewRenderer
 
             $cards .= '
 
-            <a href="?action=chat&application_id=' . (int) $c['application_id'] . '" class="chat-conv-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-[#17457c] hover:shadow-md transition group w-full" data-title="' . $searchData . '">
+            <a href="?action=chat&application_id=' . (int) $c['application_id'] . '" class="chat-conv-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 yeb-card hover:border-[#17457c] hover:shadow-md transition group w-full" data-title="' . $searchData . '">
 
                 <div class="flex items-start gap-4 flex-1 min-w-0">
 
@@ -268,7 +258,7 @@ final class ChatUI extends PortalViewRenderer
 
                         <p class="text-xs font-medium text-slate-500 mt-0.5 truncate">Vacante: <span class="font-bold text-slate-700">' . self::e($jobTitle) . '</span></p>
 
-                        <p class="text-xs text-slate-600 mt-2 truncate block">' . $lastMsg . '</p>
+                        <p class="text-sm text-slate-600 mt-2 truncate block">' . $lastMsg . '</p>
 
                     </div>
 
@@ -350,21 +340,21 @@ final class ChatUI extends PortalViewRenderer
 
             ' . DashboardUI::candidateNav('messages') . '
 
-            <div class="max-w-4xl mx-auto">
+            <div class="max-w-5xl mx-auto">
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
 
-                    <div>
+                    <div class="flex flex-wrap items-center gap-3">
 
-                        <h1 class="text-2xl font-bold text-slate-900">Mensajes con Empresas</h1>
+                        <h1 class="yeb-title">Mensajes con empresas</h1>
 
-                        <p class="text-xs text-slate-500 mt-1">Comunícate directamente con los empleadores de las ofertas a las que te has postulado.</p>
+                        <span class="rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-600">' . count($conversations) . '</span>
 
                     </div>
 
-                    <div class="flex items-center gap-3">
+                    <div class="w-full md:w-80">
 
-                        <div class="relative w-full sm:w-64">
+                        <div class="relative w-full">
 
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
 
@@ -372,17 +362,14 @@ final class ChatUI extends PortalViewRenderer
 
                             </span>
 
-                            <input type="text" id="chatSearchInput" placeholder="Buscar empresa o vacante..." class="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] shadow-sm transition">
+                            <input type="text" id="chatSearchInput" aria-label="Buscar conversaciones" placeholder="Buscar empresa o vacante..." class="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 py-2.5 text-sm text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#17457c] shadow-sm transition">
 
                         </div>
-
-                        <span class="rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 whitespace-nowrap">' . count($conversations) . ' chat(s)</span>
-
                     </div>
 
                 </div>
 
-                <div class="space-y-3.5">' . ($cards ?: '<div class="profile-card p-12 text-center text-slate-400">No tienes conversaciones activas aún. Aplica a ofertas de empleo para poder chatear con las empresas.</div>') . '
+                <div class="space-y-3.5">' . ($cards ?: '<div class="panel-empty profile-card p-8 text-center text-slate-600">No tienes conversaciones activas aún. Aplica a ofertas de empleo para poder chatear con las empresas.</div>') . '
 
                     <div id="chatEmptySearch" style="display:none;" class="profile-card p-8 text-center text-slate-400">
 
@@ -478,7 +465,7 @@ final class ChatUI extends PortalViewRenderer
 
                     <div class="flex justify-end gap-2.5 mb-4">
 
-                        <div class="max-w-[85%] sm:max-w-[70%]">
+                        <div class="min-w-0 max-w-[85%] sm:max-w-[70%] [overflow-wrap:anywhere]">
 
                             <div class="rounded-2xl rounded-tr-sm bg-[#17457c] px-4 py-3 text-white shadow-sm">
 
@@ -512,7 +499,7 @@ final class ChatUI extends PortalViewRenderer
 
                         </div>
 
-                        <div class="max-w-[85%] sm:max-w-[70%]">
+                        <div class="min-w-0 max-w-[85%] sm:max-w-[70%] [overflow-wrap:anywhere]">
 
                             <div class="flex items-center gap-2 mb-1">
 
@@ -548,10 +535,10 @@ final class ChatUI extends PortalViewRenderer
             <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/90 p-5 text-center shadow-sm">
                 <div class="inline-flex items-center justify-center gap-2 text-emerald-800 font-bold text-sm">
                     ' . self::iconCheck('w-5 h-5 text-emerald-600 flex-shrink-0') . '
-                    <span>Postulación Aceptada — Chat Cerrado</span>
+                    <span>Postulación aceptada</span>
                 </div>
                 <p class="text-xs text-emerald-700 mt-1.5 max-w-lg mx-auto">
-                    El proceso de selección ha finalizado con estado <strong>Aceptado</strong>. El canal de comunicación se encuentra cerrado y ya no es posible enviar nuevos mensajes.
+                    El proceso ha finalizado. El chat queda disponible solo para lectura.
                 </p>
             </div>';
         } elseif (!$canSend || $application['status'] === 'rejected') {
@@ -568,13 +555,13 @@ final class ChatUI extends PortalViewRenderer
 
                     </svg>
 
-                    <span>Postulación Rechazada — Mensajería Deshabilitada</span>
+                    <span>Postulación rechazada</span>
 
                 </div>
 
                 <p class="text-xs text-rose-700 mt-1.5 max-w-lg mx-auto">
 
-                    El estado actual de esta postulación es <strong>Rechazado</strong>. El canal de comunicación se encuentra cerrado y ya no es posible enviar nuevos mensajes.
+                    El proceso ha finalizado. El chat queda disponible solo para lectura.
 
                 </p>
 
@@ -592,9 +579,9 @@ final class ChatUI extends PortalViewRenderer
 
                 <div class="flex items-end gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm focus-within:border-[#17457c] focus-within:ring-2 focus-within:ring-blue-100 transition">
 
-                    <textarea required name="message" id="chat-input" rows="2" placeholder="Escribe un mensaje aquí... (Presiona Enter para enviar, Shift+Enter para nueva línea)" class="flex-1 resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none"></textarea>
+                    <textarea required name="message" id="chat-input" rows="2" placeholder="Escribe un mensaje aquí... (Presiona Enter para enviar, Shift+Enter para nueva línea)" class="flex-1 min-w-0 resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none"></textarea>
 
-                    <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-[#17457c] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#12365f] shadow-sm flex-shrink-0">
+                    <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-[#17457c] px-3 sm:px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#12365f] shadow-sm flex-shrink-0">
 
                         ' . self::iconChat('w-4 h-4') . ' Enviar
 
@@ -658,13 +645,13 @@ final class ChatUI extends PortalViewRenderer
 
 
 
-                <div class="rounded-3xl border border-slate-200/90 bg-white shadow-sm overflow-hidden flex flex-col" style="min-height: 600px;">
+                <div class="yeb-card overflow-hidden flex flex-col">
 
                     <!-- Cabecera del chat -->
 
                     <div class="p-5 md:p-6 border-b border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 
-                        <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-3 [overflow-wrap:anywhere]">
 
                             <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#17457c] to-[#0f2d52] text-white font-extrabold text-lg shadow-sm">
 
@@ -702,7 +689,7 @@ final class ChatUI extends PortalViewRenderer
 
                     <!-- Lista de mensajes con scroll -->
 
-                    <div id="chat-messages-container" class="flex-1 p-5 md:p-6 overflow-y-auto bg-slate-50/30" style="max-height: 480px; min-height: 320px;">
+                    <div id="chat-messages-container" class="p-4 md:p-6 overflow-y-auto bg-slate-50/50" style="height: clamp(16rem, 52dvh, 32rem);">
 
                         ' . $messagesHtml . '
 

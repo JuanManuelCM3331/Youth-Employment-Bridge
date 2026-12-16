@@ -22,37 +22,47 @@ final class SearchUI extends PortalViewRenderer
         .search-field:focus-within { border-color: #17457c; box-shadow: 0 0 0 3px rgba(23, 69, 124, 0.14); background-color: #ffffff; }
         .search-field:focus-within > span { color: #17457c; }
 
-        /* Paneles divididos (lista izquierda y detalle derecho) a la misma distancia y altura fija con scroll interno */
+        .search-field, .search-field input { min-width: 0; }
+        .search-field { min-height: 2.75rem; }
         .search-split-grid {
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
             gap: 1.25rem;
-            align-items: stretch;
         }
         .search-split-panel {
-            height: 600px;
-            max-height: 600px;
-            min-height: 480px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            min-width: 0;
         }
-        @media (min-width: 768px) {
-            .search-split-grid {
-                grid-template-columns: minmax(300px, 42%) minmax(0, 58%);
-            }
-            .search-split-panel {
-                height: clamp(540px, calc(100vh - 230px), 740px);
-                max-height: clamp(540px, calc(100vh - 230px), 740px);
-                min-height: 540px;
-            }
-        }
+        /* En móvil la lista ocupa parte de la pantalla y el detalle sigue el flujo de lectura. */
+        #searchJobsListScroll { max-height: clamp(14rem, 38dvh, 26rem); }
         .search-panel-scroll {
             flex: 1 1 auto;
             overflow-y: auto;
-            overscroll-behavior: contain;
+            scroll-padding: 1rem;
         }
-
+        @media (min-width: 880px) {
+            .search-split-grid {
+                grid-template-columns: minmax(18rem, 38fr) minmax(0, 62fr);
+                height: clamp(34rem, calc(100dvh - 9rem), 50rem);
+                grid-template-rows: minmax(0, 1fr);
+            }
+            #searchJobsListScroll { max-height: none; }
+            .search-panel-scroll { overscroll-behavior: contain; }
+        }
+        #searchJobDetail { container-type: inline-size; }
+        .job-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .job-actions > * { flex: 1 1 auto; }
+        .job-actions button { min-height: 2.75rem; justify-content: center; }
+        .job-actions form button { width: 100%; }
+        .job-facts { display: grid; gap: 0.75rem; }
+        @container (max-width: 36rem) {
+            .job-actions > :first-child { flex-basis: 100%; }
+        }
+        @container (min-width: 33rem) {
+            .job-facts { grid-template-columns: 1fr 1fr 1.35fr; }
+        }
         /* Resultados: cascada y acento en el titulo */
         .job-result-card { animation: yeb-rise 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
         .job-result-card:nth-child(2) { animation-delay: 0.03s; }
@@ -61,9 +71,8 @@ final class SearchUI extends PortalViewRenderer
         .job-result-card:nth-child(n+5) { animation-delay: 0.12s; }
         @media (hover: hover) { .job-result-card:hover h3 { color: #17457c; } }
         .job-result-card.is-selected {
-            border-left: 4px solid #17457c;
+            box-shadow: inset 4px 0 #17457c;
             background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
-            box-shadow: inset 0 1px 0 0 rgba(59, 130, 246, 0.12);
         }
         ';
     }
@@ -219,13 +228,13 @@ final class SearchUI extends PortalViewRenderer
 
         $detail = $selected ? '
         <!-- Barra superior fija de navegación de la tarjeta de empleo -->
-        <div class="shrink-0 border-b border-slate-200 bg-gradient-to-r from-slate-50 via-blue-50/40 to-indigo-50/30 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="shrink-0 border-b border-slate-200 bg-slate-50 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-[#17457c] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
+                <span class="inline-flex items-center gap-2 text-sm font-bold text-[#17457c]">
                     ' . self::iconBriefcase('w-3.5 h-3.5') . '
                     <span id="detailPositionBadge">Vacante ' . ($selectedIndex + 1) . ' de ' . $totalJobsCount . '</span>
                 </span>
-                <span id="detailWorkModeBadge" class="inline-flex items-center rounded-full bg-blue-100 border border-blue-200 px-2.5 py-0.5 text-xs font-bold text-[#17457c]">
+                <span id="detailWorkModeBadge" hidden>
                     ' . self::e($selected['work_mode']) . '
                 </span>
             </div>
@@ -240,32 +249,29 @@ final class SearchUI extends PortalViewRenderer
         </div>
 
         <!-- Cuerpo desplazable de la tarjeta del empleo -->
-        <div id="searchDetailScrollBody" class="search-panel-scroll p-6 md:p-7 space-y-6">
+        <div id="searchDetailScrollBody" class="search-panel-scroll p-4 sm:p-6 space-y-5">
             <div class="flex items-start justify-between gap-4">
                 <div class="min-w-0 flex-1">
-                    <h1 id="detailTitle" class="break-words text-2xl lg:text-3xl font-extrabold text-slate-900 leading-tight">' . self::e($selected['title']) . '</h1>
+                    <h1 id="detailTitle" class="break-words text-xl sm:text-2xl font-bold text-slate-900 leading-tight">' . self::e($selected['title']) . '</h1>
                     <div class="mt-2 flex flex-wrap items-center gap-2.5 text-sm">
-                        <span id="detailCompany" class="inline-flex items-center gap-1.5 font-bold text-[#17457c] bg-blue-50/80 border border-blue-200/80 px-3 py-1 rounded-lg">
+                        <span id="detailCompany" class="inline-flex items-center gap-1.5 font-semibold text-[#17457c] [overflow-wrap:anywhere]">
                             ' . self::iconBuilding('w-4 h-4') . '
                             <span>' . self::e($selected['company_name']) . '</span>
                         </span>
-                        <span id="detailCity" class="inline-flex items-center gap-1 font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-lg">
+                        <span id="detailCity" class="inline-flex items-center gap-1.5 font-medium text-slate-600 [overflow-wrap:anywhere]">
                             ' . self::iconLocation('w-4 h-4 text-indigo-600') . '
                             <span>' . self::e($selected['city']) . '</span>
                         </span>
                     </div>
                 </div>
-                <div class="hidden h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#17457c] to-[#2563eb] text-white shadow-md sm:flex">
-                    ' . self::iconBriefcase('w-7 h-7') . '
-                </div>
             </div>
 
             <!-- Botones de acción con colores semánticos -->
-            <div class="flex flex-wrap items-center gap-2.5 rounded-2xl bg-slate-50 border border-slate-200/90 p-3.5">
-                <form method="post" action="?action=apply" class="flex-1 sm:flex-none">
+            <div class="job-actions">
+                <form method="post" action="?action=apply">
                     <input type="hidden" name="csrf" value="' . self::e($_SESSION['csrf']) . '">
                     <input type="hidden" name="job_id" id="detailApplyJobId" value="' . (int) $selected['id'] . '">
-                    <button class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
+                    <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
                         ' . self::iconCheck('w-4 h-4') . ' Aplicar a la vacante
                     </button>
                 </form>
@@ -283,7 +289,7 @@ final class SearchUI extends PortalViewRenderer
                     ' . self::iconShare('w-4 h-4 text-sky-700') . ' <span>Compartir</span>
                 </button>
 
-                <form method="post" action="?action=hide_job" class="ml-auto">
+                <form method="post" action="?action=hide_job">
                     <input type="hidden" name="csrf" value="' . self::e($_SESSION['csrf']) . '">
                     <input type="hidden" name="return_to" id="detailHideReturnTo" value="' . self::e('?action=search' . self::buildSearchQuery($filters, (int) $selected['id'])) . '">
                     <input type="hidden" name="job_id" id="detailHideJobId" value="' . (int) $selected['id'] . '">
@@ -294,30 +300,30 @@ final class SearchUI extends PortalViewRenderer
             </div>
 
             <!-- Tarjetas de resumen con contraste cromático -->
-            <div class="grid gap-3.5 text-sm sm:grid-cols-3">
+            <div class="job-facts text-sm">
                 <div class="min-w-0 rounded-2xl border border-indigo-200/80 bg-indigo-50/60 p-4">
-                    <div class="flex items-center gap-2 text-indigo-700 font-bold text-xs uppercase tracking-wider">' . self::iconBriefcase('w-4 h-4') . '<span>Modalidad</span></div>
+                    <div class="flex items-center gap-2 text-indigo-700 font-semibold text-xs">' . self::iconBriefcase('w-4 h-4') . '<span>Modalidad</span></div>
                     <p id="detailWorkMode" class="mt-1.5 break-words font-extrabold text-indigo-950 text-base">' . self::e($selected['work_mode']) . '</p>
                 </div>
 
                 <div class="min-w-0 rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4">
-                    <div class="flex items-center gap-2 text-amber-800 font-bold text-xs uppercase tracking-wider">' . self::iconClock('w-4 h-4') . '<span>Experiencia</span></div>
+                    <div class="flex items-center gap-2 text-amber-800 font-semibold text-xs">' . self::iconClock('w-4 h-4') . '<span>Experiencia</span></div>
                     <p id="detailExperience" class="mt-1.5 break-words font-extrabold text-amber-950 text-base">' . self::e($selected['experience']) . '</p>
                 </div>
 
                 <div class="min-w-0 rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-4">
-                    <div class="flex items-center gap-2 text-emerald-800 font-bold text-xs uppercase tracking-wider">' . self::iconCurrency('w-4 h-4') . '<span>Rango Salarial</span></div>
+                    <div class="flex items-center gap-2 text-emerald-800 font-semibold text-xs">' . self::iconCurrency('w-4 h-4') . '<span>Rango salarial</span></div>
                     <p id="detailSalary" class="mt-1.5 break-words font-extrabold text-emerald-950 text-base">' . $selectedSalary . '</p>
                 </div>
             </div>
 
             <!-- Descripción de la oferta en contenedor de lectura cómoda -->
-            <div class="rounded-2xl border border-slate-200/90 bg-[#f8fafc] p-5 md:p-6">
-                <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2 pb-3 border-b border-slate-200/80">
+            <div class="pt-5 border-t border-slate-200">
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
                     ' . self::iconDocument('w-5 h-5 text-[#17457c]') . '
-                    <span>Descripción y requisitos de la oferta</span>
+                    <span>Descripción y requisitos</span>
                 </h2>
-                <p id="detailDescription" class="mt-4 break-words whitespace-pre-line leading-7 text-slate-700 text-sm">' . self::e($selected['description']) . '</p>
+                <p id="detailDescription" class="mt-2 break-words whitespace-pre-line leading-7 text-slate-700 text-sm">' . self::e($selected['description']) . '</p>
             </div>
         </div>' : '<div class="flex h-full flex-col items-center justify-center p-12 text-center text-slate-500">
             <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-[#17457c]">' . self::iconSearch('w-7 h-7') . '</div>
@@ -331,20 +337,11 @@ final class SearchUI extends PortalViewRenderer
 
             <div class="mx-auto max-w-6xl space-y-5">
                 <!-- Panel de filtros con mejor contraste y jerarquía visual -->
-                <div class="rounded-3xl border border-slate-200/90 bg-white p-5 md:p-6 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#17457c] text-white shadow-sm">
-                                ' . self::iconSearch('w-4 h-4') . '
-                            </span>
-                            <div>
-                                <h2 class="text-base font-extrabold text-slate-900 leading-none">Buscador Avanzado de Empleos</h2>
-                                <p class="text-xs text-slate-500 mt-1">Filtra en tiempo real y explora el detalle de cada vacante sin perder tu posición en la lista.</p>
-                            </div>
-                        </div>
+                <div class="yeb-card p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <h2 class="yeb-title">Buscar empleo</h2>
                         <!-- Pills de acceso rápido con colores semánticos -->
                         <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                            <span class="text-slate-400 font-semibold mr-1 hidden sm:inline">Modalidad rápida:</span>
                             <a href="?action=search" class="filter-pill ' . ($fWorkMode === '' ? '!bg-[#17457c] !text-white !border-[#17457c]' : '') . '">Todas</a>
                             <a href="?action=search&work_mode=Remote" class="filter-pill !border-purple-200 !bg-purple-50/70 !text-purple-800 hover:!bg-purple-100">Remoto</a>
                             <a href="?action=search&work_mode=Hybrid" class="filter-pill !border-blue-200 !bg-blue-50/70 !text-blue-800 hover:!bg-blue-100">Híbrido</a>
@@ -356,7 +353,7 @@ final class SearchUI extends PortalViewRenderer
                         <input type="hidden" name="action" value="search">
 
                         <!-- Fila 1: Cargo + Ciudad + Empresa + Modalidad -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <div class="search-field flex items-center gap-2 rounded-xl border border-slate-300/90 bg-slate-50/60 px-3.5 py-2.5">
                                 <span class="text-[#17457c] flex-shrink-0">' . self::iconSearch('w-4 h-4') . '</span>
                                 <input id="jobSearchTitle" name="title" value="' . $fTitle . '" placeholder="Cargo o palabra clave"
@@ -377,7 +374,7 @@ final class SearchUI extends PortalViewRenderer
                             </div>
 
                             <select id="jobSearchWorkMode" name="work_mode" class="search-field rounded-xl border border-slate-300/90 bg-slate-50/60 px-3.5 py-2.5 text-sm font-medium text-slate-700 outline-none cursor-pointer">
-                                <option value="">▾ Todas las modalidades</option>
+                                <option value="">Todas las modalidades</option>
                                 <option value="Remote"' . ($fWorkMode === 'Remote' ? ' selected' : '') . '>Remoto</option>
                                 <option value="Hybrid"' . ($fWorkMode === 'Hybrid' ? ' selected' : '') . '>Híbrido</option>
                                 <option value="Presencial"' . ($fWorkMode === 'Presencial' ? ' selected' : '') . '>Presencial</option>
@@ -385,7 +382,7 @@ final class SearchUI extends PortalViewRenderer
                         </div>
 
                         <!-- Fila 2: Experiencia + Salario mín + Salario máx + Botones -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-center">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
                             <div class="search-field flex items-center gap-2 rounded-xl border border-slate-300/90 bg-slate-50/60 px-3.5 py-2">
                                 <span class="text-amber-600 flex-shrink-0">' . self::iconClock('w-4 h-4') . '</span>
                                 <input id="jobSearchExperience" name="experience" value="' . $fExperience . '" placeholder="Experiencia requerida" class="w-full bg-transparent text-sm text-slate-800 outline-none">
@@ -402,7 +399,7 @@ final class SearchUI extends PortalViewRenderer
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <button class="flex-1 rounded-xl bg-[#17457c] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#12365f] flex items-center justify-center gap-2">
+                                <button class="flex-1 rounded-xl bg-[#17457c] px-3 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#12365f] flex items-center justify-center gap-2">
                                     ' . self::iconSearch('w-4 h-4') . ' Filtrar
                                 </button>
                                 <button type="button" id="jobSearchClear" class="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100 transition' . (($fTitle || $fCity || $fWorkMode || $fExperience || $fSalaryMin || $fSalaryMax || $fCompany) ? '' : ' hidden') . '">Limpiar</button>
@@ -413,13 +410,12 @@ final class SearchUI extends PortalViewRenderer
 
                 <!-- Contenedor dividido: Lista izquierda y Tarjeta derecha a la misma distancia y altura con barra de scroll -->
                 <div class="search-split-grid">
-                    <aside id="searchJobsAside" class="search-split-panel min-w-0 rounded-3xl border border-slate-200/90 bg-white shadow-sm">
-                        <div class="shrink-0 border-b border-slate-200 bg-gradient-to-r from-[#17457c] to-[#1e56a0] px-5 py-3.5 flex items-center justify-between text-white">
+                    <aside id="searchJobsAside" class="search-split-panel yeb-card">
+                        <div class="shrink-0 border-b border-slate-200 bg-slate-50 px-4 sm:px-5 min-h-[3.75rem] flex items-center text-[#17457c]">
                             <p class="text-sm font-bold flex items-center gap-2">
-                                ' . self::iconBriefcase('w-4 h-4 text-amber-300') . '
+                                ' . self::iconBriefcase('w-4 h-4 text-[#17457c]') . '
                                 <span><strong id="searchResultCount">' . count($jobs) . '</strong> ofertas disponibles</span>
                             </p>
-                            <span class="text-[11px] font-semibold text-blue-100">Selecciona una oferta</span>
                         </div>
                         <div id="searchJobsListScroll" class="search-panel-scroll">
                             ' . $jobCards . '
@@ -427,7 +423,7 @@ final class SearchUI extends PortalViewRenderer
                         </div>
                     </aside>
 
-                    <article id="searchJobDetail" class="search-split-panel min-w-0 rounded-3xl border border-slate-200/90 bg-white shadow-sm">' . $detail . '</article>
+                    <article id="searchJobDetail" class="search-split-panel yeb-card">' . $detail . '</article>
                 </div>
             </div>
         </section>
@@ -738,18 +734,17 @@ final class SearchUI extends PortalViewRenderer
         foreach ($searchController->savedJobs($user['id']) as $job) {
 
             $rows .= '
-            <a class="application-card border-l-4 !border-l-rose-500 hover:border-rose-300 transition group" href="?action=search&job=' . $job['id'] . '">
-                <div>
-                    <span class="inline-flex items-center gap-1 rounded-md bg-rose-50 border border-rose-200 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-700 mb-1">Guardada en favoritos</span>
+            <a class="application-card flex-wrap hover:border-rose-300 transition group" href="?action=search&job=' . $job['id'] . '">
+                <div class="min-w-0 [overflow-wrap:anywhere]">
                     <h2 class="group-hover:text-[#17457c] transition">' . self::e($job['title']) . '</h2>
-                    <p class="flex items-center gap-1.5">' . self::iconBuilding('w-3.5 h-3.5 text-slate-400') . ' ' . self::e($job['company_name']) . ' · ' . self::iconLocation('w-3.5 h-3.5 text-indigo-500') . ' ' . self::e($job['city']) . '</p>
+                    <p class="flex flex-wrap items-center gap-1.5">' . self::iconBuilding('w-3.5 h-3.5 text-slate-400') . ' ' . self::e($job['company_name']) . ' · ' . self::iconLocation('w-3.5 h-3.5 text-indigo-500') . ' ' . self::e($job['city']) . '</p>
                 </div>
                 <span class="inline-flex items-center gap-2 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700">' . self::iconHeart(true, 'w-5 h-5') . ' Ver oferta</span>
             </a>';
 
         }
 
-        return self::alerts($message, $error) . '<section class="candidate-page">' . DashboardUI::candidateNav('favorites') . '<h1 class="page-title">Mis favoritos</h1><div class="application-list">' . ($rows ?: '<div class="profile-card empty-state"><div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 border border-rose-200 mb-3">' . self::iconHeart(false, 'w-7 h-7 text-rose-500') . '</div><h2>Todavía no tienes ofertas guardadas</h2><p class="text-slate-600 text-sm mb-4">Guarda vacantes de tu interés para revisarlas más tarde.</p><a href="?action=search" class="primary-button">Buscar empleos</a></div>') . '</div></section>';
+        return self::alerts($message, $error) . '<section class="candidate-page">' . DashboardUI::candidateNav('favorites') . '<h1 class="page-title yeb-title">Mis favoritos</h1><div class="application-list">' . ($rows ?: '<div class="profile-card empty-state"><div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 border border-rose-200 mb-3">' . self::iconHeart(false, 'w-7 h-7 text-rose-500') . '</div><h2>Todavía no tienes ofertas guardadas</h2><p class="text-slate-600 text-sm mb-4">Guarda vacantes de tu interés para revisarlas más tarde.</p><a href="?action=search" class="primary-button">Buscar empleos</a></div>') . '</div></section>';
 
     }
 
