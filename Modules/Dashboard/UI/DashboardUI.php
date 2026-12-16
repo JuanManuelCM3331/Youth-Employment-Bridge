@@ -37,8 +37,41 @@ final class DashboardUI extends PortalViewRenderer
         .application-list > *:nth-child(4) { animation-delay: 0.09s; }
         .application-list > *:nth-child(n+5) { animation-delay: 0.12s; }
 
+        /* Panel de administración y navegación por secciones del informe */
+        .metrics-report { font-variant-numeric: tabular-nums; }
+        .metrics-report .grid > * { min-width: 0; }
+        .metrics-report .yeb-card { padding: clamp(1rem, 1.7vw, 1.5rem); }
+        .metrics-report .border-t.flex {
+            flex-wrap: wrap;
+            gap: 0.625rem;
+        }
+        .metrics-report #growthPeriodTabs { flex-wrap: wrap; }
+        .metrics-report table { min-width: 38rem; }
+        .metrics-report th { color: #475569; }
+        .metrics-index { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; }
+        .metrics-index a {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.625rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #17457c;
+        }
+        .metrics-index a:is(:hover, :focus-visible) { background: #dbeafe; }
+        @media print { .metrics-index { display: none; } }
+
         /* Resumen del perfil: cifras y avatar */
-        .stats-grid > div { border-radius: 0.55rem; padding: 0.3rem 0.45rem; margin: -0.3rem -0.45rem; transition: background-color 0.15s ease; }
+        .profile-grid .profile-card { overflow-wrap: anywhere; }
+        .profile-grid .profile-avatar { flex: none; width: clamp(3.25rem, 7vw, 5rem); height: auto; aspect-ratio: 1; }
+        .profile-grid .progress-track { margin-top: 0.5rem; }
+        .profile-grid .profile-link { display: inline-flex; }
+        .profile-grid .recommendations { padding: 0; }
+        .profile-grid .profile-job h3 { margin-top: 0; }
+        .profile-grid .profile-job:last-child { border-bottom: none; }
+        .profile-grid .profile-job span { font-variant-numeric: tabular-nums; }
+        .profile-grid .quick-links a:last-child { padding-bottom: 0; }
+        .stats-grid { grid-template-columns: repeat(auto-fit, minmax(clamp(40%, 10.5rem, 100%), 1fr)); }
+        .stats-grid > div { border-radius: 0.75rem; padding: 0.75rem; transition: background-color 0.15s ease; }
+        .stats-grid > div > span:first-child { flex: none; }
         @media (hover: hover) { .stats-grid > div:hover { background-color: #f1f5f9; } }
         .profile-avatar { transition: box-shadow 0.2s ease; }
         @media (hover: hover) { .profile-avatar:hover { box-shadow: 0 0 0 4px rgba(23, 69, 124, 0.14); } }
@@ -82,41 +115,18 @@ final class DashboardUI extends PortalViewRenderer
 
 
 
-            $adminHeader = '
+            $adminHeader = '<section class="candidate-page admin-page">' . self::adminNav($tab) . '
 
-            <div class="mb-8">
-
-                <div class="flex flex-wrap items-center justify-between gap-4">
-
-                    <div>
-
-                        <div class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#17457c] border border-blue-200 mb-2">
-
-                            ' . self::iconShield('w-3.5 h-3.5') . ' Módulo de Auditoría y Control Administrativo
-
-                        </div>
-
-                        <h1 class="display text-3xl md:text-4xl font-extrabold text-slate-900">Panel de Control Administrativo</h1>
-
-                        <p class="mt-1 text-slate-500 text-sm">Supervisión integral de usuarios, empresas registradas, métricas del portal y trazabilidad de eventos.</p>
-
-                    </div>
-
-                    <div class="flex items-center gap-3">
-
-                        <span class="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 shadow-sm">
-
-                            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-
-                            Sistema en Línea
-
-                        </span>
-
-                    </div>
-
+            <div class="panel-intro admin-intro">
+                <div>
+                    <h1 class="yeb-title">Panel administrativo</h1>
+                    <span class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Sistema en línea
+                    </span>
                 </div>
-
-            </div>' . self::adminNav($tab);
+                <img class="panel-art" src="' . self::assetUrl('administracion.svg') . '" alt="">
+            </div>';
 
 
 
@@ -154,7 +164,7 @@ final class DashboardUI extends PortalViewRenderer
 
 
 
-            return $html . $adminHeader . $tabContent;
+            return $html . $adminHeader . $tabContent . '</section>';
 
         }
 
@@ -170,32 +180,28 @@ final class DashboardUI extends PortalViewRenderer
 
         $items = [
 
-            'audit' => ['label' => 'Auditoría y Métricas', 'icon' => self::iconShield('w-4 h-4')],
-            'users' => ['label' => 'Gestión de Usuarios', 'icon' => self::iconUser('w-4 h-4')],
-            'minors' => ['label' => 'Menores de Edad', 'icon' => self::iconDocument('w-4 h-4')],
-            'companies' => ['label' => 'Gestión de Empresas', 'icon' => self::iconBuilding('w-4 h-4')],
-            'jobs' => ['label' => 'Gestión de Vacantes', 'icon' => self::iconBriefcase('w-4 h-4')],
-            'applications' => ['label' => 'Gestión de Postulaciones', 'icon' => self::iconDocument('w-4 h-4')],
-            'create_admin' => ['label' => 'Crear Administrador', 'icon' => self::iconUserPlus('w-4 h-4')],
+            'audit' => ['label' => 'Auditoría', 'icon' => self::iconShield('w-4 h-4')],
+            'metrics' => ['label' => 'Métricas', 'icon' => self::iconChart('w-4 h-4')],
+            'users' => ['label' => 'Usuarios', 'icon' => self::iconUser('w-4 h-4')],
+            'minors' => ['label' => 'Menores', 'icon' => self::iconDocument('w-4 h-4')],
+            'companies' => ['label' => 'Empresas', 'icon' => self::iconBuilding('w-4 h-4')],
+            'jobs' => ['label' => 'Vacantes', 'icon' => self::iconSearch('w-4 h-4')],
+            'applications' => ['label' => 'Postulaciones', 'icon' => self::iconBriefcase('w-4 h-4')],
+            'create_admin' => ['label' => 'Crear administrador', 'icon' => self::iconUserPlus('w-4 h-4')],
         ];
 
-        $html = '<nav class="profile-tabs admin-tabs flex flex-wrap gap-2 p-1.5 rounded-2xl bg-slate-100 mb-8 border border-slate-200/80">';
+        $html = '<aside class="panel-rail"><nav class="profile-tabs admin-tabs" aria-label="Administración">';
 
         foreach ($items as $key => $item) {
 
             $isActive = ($key === $active);
 
-            $class = $isActive
-
-                ? 'inline-flex items-center gap-2 rounded-xl bg-[#17457c] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition'
-
-                : 'inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition';
-
-            $html .= '<a class="' . $class . '" href="?action=dashboard&tab=' . $key . '">' . $item['icon'] . '<span>' . $item['label'] . '</span></a>';
+            $class = 'inline-flex items-center gap-2' . ($isActive ? ' active text-white' : '');
+            $html .= '<a class="' . $class . '"' . ($isActive ? ' aria-current="page"' : '') . ' href="?action=dashboard&tab=' . $key . '">' . $item['icon'] . '<span>' . $item['label'] . '</span></a>';
 
         }
 
-        $html .= '</nav>';
+        $html .= '</nav></aside>';
 
         return $html;
 
@@ -424,46 +430,40 @@ final class DashboardUI extends PortalViewRenderer
         <!-- SCRIPT CDN CHART.JS -->
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-        <div class="space-y-10">
+        <div class="metrics-report space-y-6">
 
             <!-- HEADER DEL PANEL DE MÉTRICAS -->
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
-                <div>
-                    <div class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#17457c] border border-blue-200 mb-2">
-                        ' . self::iconChart('w-3.5 h-3.5 text-[#17457c]') . ' Analítica Operativa & BI
-                    </div>
-                    <h2 class="display text-2xl md:text-3xl font-extrabold text-slate-900">Métricas Graficadas y Rendimiento del Portal</h2>
-                    <p class="mt-1 text-sm text-slate-500">Monitoreo estadístico en tiempo real de candidatos, validación de identidad, retención de empresas y flujo de vacantes.</p>
-                </div>
-                <div class="flex items-center gap-2.5">
-                    <span class="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <h2 class="text-xl font-bold text-slate-900">Rendimiento del portal</h2>
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
                         <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        Datos Sincronizados
+                        Datos sincronizados
                     </span>
                     <button onclick="window.print()" class="inline-flex items-center gap-2 rounded-xl bg-[#17457c] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#12365f] transition">
-                        ' . self::iconDownload('w-4 h-4') . ' Exportar Informe
+                        ' . self::iconDownload('w-4 h-4') . ' Exportar informe
                     </button>
                 </div>
             </div>
 
             <!-- TARJETAS RESUMEN EJECUTIVO (KPIs GLOBALES) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div class="yeb-card">
                     <div class="flex items-center justify-between text-slate-400">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Candidatos Registrados</span>
+                        <span class="text-sm font-semibold text-slate-600">Candidatos registrados</span>
                         <div class="p-2 rounded-xl bg-blue-50 text-[#17457c]">' . self::iconUser('w-5 h-5') . '</div>
                     </div>
                     <p class="mt-2 text-3xl font-extrabold text-slate-900">' . number_format($totalCandidates) . '</p>
-                    <div class="mt-2 flex items-center gap-2 text-xs text-slate-500">
+                    <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                         <span class="inline-flex items-center text-amber-600 font-bold">' . $minorsCount . ' menores (' . $minorsPct . '%)</span>
                         <span>·</span>
                         <span class="inline-flex items-center text-blue-600 font-bold">' . $majorsCount . ' mayores (' . $majorsPct . '%)</span>
                     </div>
                 </div>
 
-                <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div class="yeb-card">
                     <div class="flex items-center justify-between text-slate-400">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Efectividad Identidad</span>
+                        <span class="text-sm font-semibold text-slate-600">Escaneos exitosos</span>
                         <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600">' . self::iconShield('w-5 h-5') . '</div>
                     </div>
                     <p class="mt-2 text-3xl font-extrabold text-slate-900">' . $scanSuccessPct . '%</p>
@@ -472,9 +472,9 @@ final class DashboardUI extends PortalViewRenderer
                     </p>
                 </div>
 
-                <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div class="yeb-card">
                     <div class="flex items-center justify-between text-slate-400">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Empresas Verificadas</span>
+                        <span class="text-sm font-semibold text-slate-600">Empresas verificadas</span>
                         <div class="p-2 rounded-xl bg-purple-50 text-purple-600">' . self::iconBuilding('w-5 h-5') . '</div>
                     </div>
                     <p class="mt-2 text-3xl font-extrabold text-slate-900">' . number_format($totalCompanies) . '</p>
@@ -483,9 +483,9 @@ final class DashboardUI extends PortalViewRenderer
                     </p>
                 </div>
 
-                <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div class="yeb-card">
                     <div class="flex items-center justify-between text-slate-400">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Postulaciones Totales</span>
+                        <span class="text-sm font-semibold text-slate-600">Postulaciones totales</span>
                         <div class="p-2 rounded-xl bg-amber-50 text-amber-600">' . self::iconDocument('w-5 h-5') . '</div>
                     </div>
                     <p class="mt-2 text-3xl font-extrabold text-slate-900">' . number_format($totalApps) . '</p>
@@ -495,22 +495,31 @@ final class DashboardUI extends PortalViewRenderer
                 </div>
             </div>
 
+            <nav class="metrics-index" aria-label="Secciones del informe">
+                <a href="#metricas-candidatos">1. Candidatos</a>
+                <a href="#metricas-identidad">2. Identidad</a>
+                <a href="#metricas-empresas">3. Empresas</a>
+                <a href="#metricas-vacantes">4. Vacantes</a>
+                <a href="#metricas-postulaciones">5. Postulaciones</a>
+                <a href="#metricas-comunicacion">6. Comunicación</a>
+            </nav>
+
             <!-- ============================================================= -->
             <!-- 1. MÉTRICAS DE USUARIOS (CANDIDATOS JÓVENES) -->
             <!-- ============================================================= -->
-            <section class="space-y-4">
+            <section id="metricas-candidatos" class="space-y-4">
                 <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#17457c] text-white text-xs font-bold">1</span>
-                    <h3 class="text-lg font-bold text-slate-900">Métricas de Usuarios (Candidatos Jóvenes)</h3>
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#17457c] text-white text-xs font-bold">1</span>
+                    <h3 class="text-lg font-bold text-slate-900">Actividad de los candidatos</h3>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <!-- 1.1 Crecimiento de Usuarios -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm flex flex-col justify-between">
+                    <div class="yeb-card flex flex-col justify-between">
                         <div>
-                            <div class="flex items-center justify-between mb-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                                 <div>
-                                    <h4 class="font-bold text-slate-900 text-base">Crecimiento de Nuevos Registros</h4>
+                                    <h4 class="font-bold text-slate-900 text-base">Nuevos registros</h4>
                                     <p class="text-xs text-slate-500">Nuevos registros para medir tracción de la plataforma</p>
                                 </div>
                                 <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold text-slate-600" id="growthPeriodTabs">
@@ -530,9 +539,9 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 1.2 Distribución Demográfica por Edad -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm flex flex-col justify-between">
+                    <div class="yeb-card flex flex-col justify-between">
                         <div>
-                            <h4 class="font-bold text-slate-900 text-base">Distribución Demográfica por Edad</h4>
+                            <h4 class="font-bold text-slate-900 text-base">Distribución por edad</h4>
                             <p class="text-xs text-slate-500">Proporción de menores (16-17 años) frente a mayores de edad (18-24 años)</p>
                             <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                                 <div class="h-56 relative flex items-center justify-center">
@@ -560,15 +569,10 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 1.3 Completitud de Perfil -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm flex flex-col justify-between">
+                    <div class="yeb-card flex flex-col justify-between">
                         <div>
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <h4 class="font-bold text-slate-900 text-base">Completitud de Perfil Profesional</h4>
-                                    <p class="text-xs text-slate-500">Porcentaje medio de campos llenados en hojas de vida</p>
-                                </div>
-                                <span class="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-extrabold text-[#17457c]">' . $avgComp . '% Media</span>
-                            </div>
+                            <h4 class="font-bold text-slate-900 text-base">Avance del perfil profesional</h4>
+                            <p class="text-xs text-slate-500">Porcentaje medio de campos completados en las hojas de vida</p>
 
                             <div class="mt-6 flex flex-col sm:flex-row items-center gap-6">
                                 <!-- Medidor Circular / Gauge -->
@@ -608,9 +612,9 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 1.4 Usuarios Activos vs. Inactivos -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm flex flex-col justify-between">
+                    <div class="yeb-card flex flex-col justify-between">
                         <div>
-                            <h4 class="font-bold text-slate-900 text-base">Usuarios Activos vs. Inactivos</h4>
+                            <h4 class="font-bold text-slate-900 text-base">Usuarios activos e inactivos</h4>
                             <p class="text-xs text-slate-500">Sesiones iniciadas y actividad en los últimos 7, 15 y 30 días</p>
                             <div class="h-60 mt-4 relative">
                                 <canvas id="chartActiveUsers"></canvas>
@@ -627,17 +631,17 @@ final class DashboardUI extends PortalViewRenderer
             <!-- ============================================================= -->
             <!-- 2. MÉTRICAS DE VALIDACIÓN DE IDENTIDAD Y DOCUMENTOS -->
             <!-- ============================================================= -->
-            <section class="space-y-4">
+            <section id="metricas-identidad" class="space-y-4">
                 <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#17457c] text-white text-xs font-bold">2</span>
-                    <h3 class="text-lg font-bold text-slate-900">Validación de Identidad y Gestión de Documentos</h3>
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#17457c] text-white text-xs font-bold">2</span>
+                    <h3 class="text-lg font-bold text-slate-900">Validación de identidad y documentos</h3>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- 2.1 Tasa de Escaneos de Identidad -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
-                        <div class="flex items-center justify-between mb-2">
-                            <h4 class="font-bold text-slate-900 text-base">Escaneos de Identidad</h4>
+                    <div class="yeb-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h4 class="font-bold text-slate-900 text-base">Escaneos de identidad</h4>
                             <span class="rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-0.5 text-xs font-bold border border-emerald-200">' . $scanSuccessPct . '% Éxito</span>
                         </div>
                         <p class="text-xs text-slate-500 mb-4">Verificación de documento por OCR y cruce biométrico</p>
@@ -651,9 +655,9 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 2.2 Gestión de Documentos de Menores (KPIs numéricos) -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm flex flex-col justify-between">
+                    <div class="yeb-card flex flex-col justify-between">
                         <div>
-                            <h4 class="font-bold text-slate-900 text-base">Documentos de Menores</h4>
+                            <h4 class="font-bold text-slate-900 text-base">Documentos de menores</h4>
                             <p class="text-xs text-slate-500 mb-4">Permisos parentales y radicación ante MinTrabajo</p>
                             <div class="space-y-3">
                                 <div class="flex items-center justify-between p-3.5 rounded-xl border border-slate-100 bg-slate-50/70">
@@ -697,10 +701,10 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 2.3 Tiempos de Validación -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm flex flex-col justify-between">
+                    <div class="yeb-card flex flex-col justify-between">
                         <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h4 class="font-bold text-slate-900 text-base">Tiempos de Validación</h4>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <h4 class="font-bold text-slate-900 text-base">Tiempo de validación</h4>
                                 <span class="rounded-full bg-blue-50 text-blue-700 px-2.5 py-0.5 text-xs font-bold border border-blue-200">SLA 4.8h</span>
                             </div>
                             <p class="text-xs text-slate-500 mb-4">Horas promedio desde la carga documental hasta la resolución</p>
@@ -719,16 +723,16 @@ final class DashboardUI extends PortalViewRenderer
             <!-- ============================================================= -->
             <!-- 3. MÉTRICAS DE EMPRESAS Y AUDITORÍA -->
             <!-- ============================================================= -->
-            <section class="space-y-4">
+            <section id="metricas-empresas" class="space-y-4">
                 <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#17457c] text-white text-xs font-bold">3</span>
-                    <h3 class="text-lg font-bold text-slate-900">Métricas de Empresas, Auditoría y Retención</h3>
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#17457c] text-white text-xs font-bold">3</span>
+                    <h3 class="text-lg font-bold text-slate-900">Auditoría y retención de empresas</h3>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- 3.1 Estado de Auditoría de Empresas -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
-                        <h4 class="font-bold text-slate-900 text-base">Estado de Auditoría de Empresas</h4>
+                    <div class="yeb-card">
+                        <h4 class="font-bold text-slate-900 text-base">Estado de verificación</h4>
                         <p class="text-xs text-slate-500 mb-4">Verificación de RUT, Cámara de Comercio y personería jurídica</p>
                         <div class="h-56 relative flex items-center justify-center">
                             <canvas id="chartCompanyAudit"></canvas>
@@ -741,10 +745,10 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 3.2 Tasa de Retención de Empresas (Cohortes) -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm lg:col-span-2">
-                        <div class="flex items-center justify-between mb-2">
+                    <div class="yeb-card lg:col-span-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <div>
-                                <h4 class="font-bold text-slate-900 text-base">Retención y Re-publicación de Empresas</h4>
+                                <h4 class="font-bold text-slate-900 text-base">Retención de empresas</h4>
                                 <p class="text-xs text-slate-500">Frecuencia con la que las empresas verificadas vuelven a publicar vacantes</p>
                             </div>
                             <span class="rounded-full bg-blue-50 text-[#17457c] px-3 py-1 text-xs font-bold border border-blue-200">92.4% Retención</span>
@@ -803,10 +807,10 @@ final class DashboardUI extends PortalViewRenderer
                 </div>
 
                 <!-- 3.3 Ranking de Empleadores -->
-                <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
-                    <div class="flex items-center justify-between mb-4">
+                <div class="yeb-card">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <div>
-                            <h4 class="font-bold text-slate-900 text-base">Top 10 Empleadores con Mayor Volumen de Contratación</h4>
+                            <h4 class="font-bold text-slate-900 text-base">Los 10 empleadores con más contrataciones</h4>
                             <p class="text-xs text-slate-500">Empresas con mayor número de candidatos aceptados y procesos culminados</p>
                         </div>
                         <span class="text-xs font-semibold text-slate-400">Total empresas: ' . count($ranking) . '</span>
@@ -861,21 +865,21 @@ final class DashboardUI extends PortalViewRenderer
             <!-- ============================================================= -->
             <!-- 4. MÉTRICAS DE OFERTAS DE EMPLEO (JOBS) Y BÚSQUEDA -->
             <!-- ============================================================= -->
-            <section class="space-y-4">
+            <section id="metricas-vacantes" class="space-y-4">
                 <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#17457c] text-white text-xs font-bold">4</span>
-                    <h3 class="text-lg font-bold text-slate-900">Métricas de Ofertas de Empleo y Análisis de Búsqueda</h3>
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#17457c] text-white text-xs font-bold">4</span>
+                    <h3 class="text-lg font-bold text-slate-900">Vacantes y búsquedas</h3>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <!-- 4.1 Volumen de Ofertas por Estado -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
-                        <h4 class="font-bold text-slate-900 text-base">Volumen de Ofertas por Estado</h4>
+                    <div class="yeb-card">
+                        <h4 class="font-bold text-slate-900 text-base">Vacantes por estado</h4>
                         <p class="text-xs text-slate-500 mb-4">Cantidad de vacantes activas, cerradas, en borrador o pausadas</p>
                         <div class="h-60 relative">
                             <canvas id="chartJobsStatus"></canvas>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-4 gap-2 text-center text-xs">
+                        <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
                             <div class="p-2 rounded-xl bg-emerald-50"><p class="text-emerald-700 font-bold">' . $jobsPublished . '</p><span class="text-slate-500 text-[10px]">Activas</span></div>
                             <div class="p-2 rounded-xl bg-slate-100"><p class="text-slate-700 font-bold">' . $jobsClosed . '</p><span class="text-slate-500 text-[10px]">Cerradas</span></div>
                             <div class="p-2 rounded-xl bg-blue-50"><p class="text-blue-700 font-bold">' . $jobsDraft . '</p><span class="text-slate-500 text-[10px]">Borrador</span></div>
@@ -884,8 +888,8 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 4.2 Ofertas por Categoría / Sector -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
-                        <h4 class="font-bold text-slate-900 text-base">Ofertas por Sector e Industria</h4>
+                    <div class="yeb-card">
+                        <h4 class="font-bold text-slate-900 text-base">Vacantes por sector</h4>
                         <p class="text-xs text-slate-500 mb-4">Diversificación de oportunidades tradicionales y tecnológicas</p>
                         <div class="h-60 relative flex items-center justify-center">
                             <canvas id="chartJobsSector"></canvas>
@@ -894,10 +898,10 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 4.3 Términos Más Buscados vs Demanda Insatisfecha -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
-                        <div class="flex items-center justify-between mb-2">
+                    <div class="yeb-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <div>
-                                <h4 class="font-bold text-slate-900 text-base">Términos Más Buscados</h4>
+                                <h4 class="font-bold text-slate-900 text-base">Búsquedas frecuentes</h4>
                                 <p class="text-xs text-slate-500">Palabras clave y detección de búsquedas con cero resultados</p>
                             </div>
                             <span class="rounded-full bg-rose-50 text-rose-700 px-2.5 py-0.5 text-xs font-bold border border-rose-200">Demanda Insatisfecha</span>
@@ -927,9 +931,9 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 4.4 Interacción y Embudo de Conversión de Ofertas -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm flex flex-col justify-between">
+                    <div class="yeb-card flex flex-col justify-between">
                         <div>
-                            <h4 class="font-bold text-slate-900 text-base">Embudo de Interacción de Ofertas</h4>
+                            <h4 class="font-bold text-slate-900 text-base">Conversión de visitas en postulaciones</h4>
                             <p class="text-xs text-slate-500 mb-4">Conversión desde la impresión en el buscador hasta la postulación</p>
                             <div class="space-y-3 mt-4">
                                 <div>
@@ -973,16 +977,16 @@ final class DashboardUI extends PortalViewRenderer
             <!-- ============================================================= -->
             <!-- 5. MÉTRICAS DE POSTULACIONES (APPLICATIONS) -->
             <!-- ============================================================= -->
-            <section class="space-y-4">
+            <section id="metricas-postulaciones" class="space-y-4">
                 <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#17457c] text-white text-xs font-bold">5</span>
-                    <h3 class="text-lg font-bold text-slate-900">Métricas de Postulaciones y Time-to-Hire</h3>
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#17457c] text-white text-xs font-bold">5</span>
+                    <h3 class="text-lg font-bold text-slate-900">Postulaciones y tiempo de contratación</h3>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- 5.1 Estado del Flujo de Postulación -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
-                        <h4 class="font-bold text-slate-900 text-base">Estado del Pipeline de Postulaciones</h4>
+                    <div class="yeb-card">
+                        <h4 class="font-bold text-slate-900 text-base">Postulaciones por etapa</h4>
                         <p class="text-xs text-slate-500 mb-4">Distribución de las ' . $totalApps . ' candidaturas según etapa</p>
                         <div class="h-56 relative flex items-center justify-center">
                             <canvas id="chartApplicationFlow"></canvas>
@@ -997,9 +1001,9 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 5.2 Promedio de Postulaciones por Usuario -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm flex flex-col justify-between">
+                    <div class="yeb-card flex flex-col justify-between">
                         <div>
-                            <h4 class="font-bold text-slate-900 text-base">Promedio de Postulaciones</h4>
+                            <h4 class="font-bold text-slate-900 text-base">Promedio de postulaciones</h4>
                             <p class="text-xs text-slate-500 mb-4">Número medio de vacantes a las que aplica un aspirante</p>
                             <div class="text-center py-6">
                                 <span class="text-5xl font-black text-[#17457c] tracking-tight">' . $avgAppsPerUser . '</span>
@@ -1024,10 +1028,10 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 5.3 Tiempo de Cierre (Time-to-Hire) -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm flex flex-col justify-between">
+                    <div class="yeb-card flex flex-col justify-between">
                         <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h4 class="font-bold text-slate-900 text-base">Tiempo de Cierre (Time-to-Hire)</h4>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <h4 class="font-bold text-slate-900 text-base">Tiempo de contratación</h4>
                                 <span class="rounded-full bg-blue-50 text-blue-700 px-2.5 py-0.5 text-xs font-bold border border-blue-200">12.4 Días</span>
                             </div>
                             <p class="text-xs text-slate-500 mb-4">Días promedio desde publicación hasta estado "Contratado"</p>
@@ -1046,17 +1050,17 @@ final class DashboardUI extends PortalViewRenderer
             <!-- ============================================================= -->
             <!-- 6. ENGAGEMENT Y COMUNICACIÓN (CHAT & NOTIFICACIONES) -->
             <!-- ============================================================= -->
-            <section class="space-y-4">
+            <section id="metricas-comunicacion" class="space-y-4">
                 <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#17457c] text-white text-xs font-bold">6</span>
-                    <h3 class="text-lg font-bold text-slate-900">Engagement, Comunicación en Chat y Notificaciones Push</h3>
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#17457c] text-white text-xs font-bold">6</span>
+                    <h3 class="text-lg font-bold text-slate-900">Mensajes y notificaciones</h3>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- 6.1 Volumen de Mensajería -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
-                        <div class="flex items-center justify-between mb-2">
-                            <h4 class="font-bold text-slate-900 text-base">Mensajería en Chat</h4>
+                    <div class="yeb-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h4 class="font-bold text-slate-900 text-base">Conversaciones</h4>
                             <span class="rounded-full bg-blue-50 text-[#17457c] px-2.5 py-0.5 text-xs font-bold border border-blue-200">' . $totalThreads . ' Hilos</span>
                         </div>
                         <p class="text-xs text-slate-500 mb-4">Intercambio de mensajes activos entre candidatos y empresas</p>
@@ -1070,9 +1074,9 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 6.2 Rendimiento de Notificaciones Push -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
-                        <div class="flex items-center justify-between mb-2">
-                            <h4 class="font-bold text-slate-900 text-base">Notificaciones Push</h4>
+                    <div class="yeb-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h4 class="font-bold text-slate-900 text-base">Notificaciones push</h4>
                             <span class="rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-0.5 text-xs font-bold border border-emerald-200">' . $pushCtr . '% CTR</span>
                         </div>
                         <p class="text-xs text-slate-500 mb-4">Tasa de entrega (Delivered) vs Apertura (Clicked)</p>
@@ -1086,9 +1090,9 @@ final class DashboardUI extends PortalViewRenderer
                     </div>
 
                     <!-- 6.3 Tiempo Promedio de Primera Respuesta (SLA) con Semáforo -->
-                    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm flex flex-col justify-between">
+                    <div class="yeb-card flex flex-col justify-between">
                         <div>
-                            <h4 class="font-bold text-slate-900 text-base">Tiempo de Primera Respuesta (SLA)</h4>
+                            <h4 class="font-bold text-slate-900 text-base">Tiempo de primera respuesta (SLA)</h4>
                             <p class="text-xs text-slate-500 mb-4">Tiempo medio que tarda una empresa en responder el primer mensaje del candidato</p>
 
                             <!-- Indicador de Semáforo -->
@@ -1504,17 +1508,21 @@ final class DashboardUI extends PortalViewRenderer
     public static function candidateNav(string $active): string
     {
 
-        $items = ['dashboard' => 'Mi área', 'search' => 'Buscar empleos', 'profile' => 'Hoja de Vida', 'applications' => 'Mis aplicaciones', 'messages' => 'Mensajes', 'alerts' => 'Mis alertas', 'favorites' => 'Mis favoritos'];
-
-        $html = '<nav class="profile-tabs">';
-
-        foreach ($items as $key => $label)
-            $html .= '<a class="' . ($key === $active ? 'active' : '') . '" href="?action=' . $key . '">' . $label . '</a>';
-
-        return $html . '</nav>';
-
+        $items = [
+            'dashboard' => ['Mi área', self::iconChart()],
+            'search' => ['Empleos', self::iconSearch()],
+            'profile' => ['Hoja de vida', self::iconDocument()],
+            'messages' => ['Mensajes', self::iconChat()],
+            'applications' => ['Postulaciones', self::iconBriefcase()],
+            'alerts' => ['Alertas', self::iconBell()],
+            'favorites' => ['Favoritos', self::iconHeart()],
+        ];
+        $html = '<aside class="panel-rail"><nav class="profile-tabs" aria-label="Área del candidato">';
+        foreach ($items as $key => [$label, $icon]) {
+            $html .= '<a' . ($key === $active ? ' class="active" aria-current="page"' : '') . ' href="?action=' . $key . '">' . $icon . '<span>' . $label . '</span></a>';
+        }
+        return $html . '</nav></aside>';
     }
-
 
     public static function candidateArea(array $user, ?string $message, ?string $error, array $jobs, UserController $userController, ApplicationsController $applicationsController): string
     {
@@ -1539,14 +1547,18 @@ final class DashboardUI extends PortalViewRenderer
             $recommendations .= '
 
             <a href="?action=search&job=' . $job['id'] . '" class="profile-job">
+                <div class="job-symbol">' . self::iconBriefcase() . '</div>
+                <div class="min-w-0">
 
-                <p class="text-xs font-bold uppercase tracking-wider text-[#17457c]">Oportunidad recomendada</p>
-
-                <h3 class="font-bold text-slate-900">' . self::e($job['title']) . '</h3>
+                <div class="flex items-center justify-between gap-3">
+                    <h3 class="font-bold text-slate-900">' . self::e($job['title']) . '</h3>
+                    ' . self::iconArrowRight('w-4 h-4 shrink-0 text-[#17457c]') . '
+                </div>
 
                 <p class="text-slate-500">' . self::e($job['company_name']) . ' · ' . self::e($job['city']) . '</p>
 
                 <span class="font-bold text-[#17457c]">$' . number_format((float) $job['salary_min'], 0, ',', '.') . '</span>
+                </div>
 
             </a>';
 
@@ -1567,108 +1579,57 @@ final class DashboardUI extends PortalViewRenderer
 
             ' . self::candidateNav('dashboard') . '
 
-            <div class="profile-grid">
-
-                <div>
-
-                    <article class="profile-card border-t-4 border-t-[#17457c]">
-
-                        <div class="flex items-center gap-5">
-
-                            ' . $photo . '
-
-                            <div>
-
-                                <h1>' . self::e($profile['name']) . '</h1>
-
-                                <p>' . self::e($profile['professional_title'] ?: 'Completa tu titular profesional') . '</p>
-
-                                <p class="profile-completion">Perfil completado <strong>' . $completed . '%</strong></p>
-
-                            </div>
-
-                            <a class="ml-auto text-xl text-slate-400 hover:text-[#17457c]" href="?action=profile">' . self::iconArrowRight('w-5 h-5') . '</a>
-
+            <div class="panel-intro candidate-intro">
+                <div class="min-w-0 flex-1 max-w-xl">
+                    <div class="flex items-center gap-3 sm:gap-5">
+                        ' . $photo . '
+                        <div class="min-w-0">
+                            <h1 class="yeb-title">' . self::e($profile['name']) . '</h1>
+                            <p class="mt-1 text-sm">' . self::e($profile['professional_title'] ?: 'Completa tu titular profesional') . '</p>
                         </div>
-
-                        <div class="progress-track"><span style="width:' . $completed . '%"></span></div>
-
-                        <div class="mt-6 flex justify-between text-sm text-slate-500">
-
-                            <span>Tu perfil profesional</span>
-
-                            <a class="font-bold text-[#17457c]" href="?action=profile">Editar perfil</a>
-
-                        </div>
-
-                    </article>
-
-                    <article class="profile-card mt-6 border-t-4 border-t-indigo-600">
-
-                        <h2>Mis aplicaciones</h2>
-
-                        <div class="stats-grid">
-
-                            <div class="rounded-xl border border-blue-200 p-3 bg-blue-50/80"><span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-600"></span><span class="font-semibold text-blue-950">Postulado</span><strong class="text-blue-900">' . ($counts['pending'] + $counts['review']) . '</strong></div>
-
-                            <div class="rounded-xl border border-amber-200 p-3 bg-amber-50/80"><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500"></span><span class="font-semibold text-amber-950">En proceso</span><strong class="text-amber-900">' . $counts['interview'] . '</strong></div>
-
-                            <div class="rounded-xl border border-emerald-200 p-3 bg-emerald-50/80"><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600"></span><span class="font-semibold text-emerald-950">Finalista</span><strong class="text-emerald-900">' . $counts['accepted'] . '</strong></div>
-
-                            <div class="rounded-xl border border-slate-300 p-3 bg-slate-100/90"><span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-500"></span><span class="font-semibold text-slate-800">Finalizadas</span><strong class="text-slate-800">' . $counts['rejected'] . '</strong></div>
-
-                        </div>
-
-                        <a href="?action=applications" class="profile-link flex items-center gap-1">Ver mis aplicaciones ' . self::iconArrowRight('w-4 h-4') . '</a>
-
-                    </article>
-
-                    <article class="profile-card mt-6 border-t-4 border-t-indigo-600">
-
-                        <h2>Accesos rápidos</h2>
-
-                        <div class="quick-links">
-
-                            <a href="?action=profile"><span>Editar hoja de vida</span> ' . self::iconArrowRight('w-4 h-4 text-slate-400') . '</a>
-
-                            <a href="?action=messages"><span>Mensajes con empresas</span> ' . self::iconArrowRight('w-4 h-4 text-slate-400') . '</a>
-
-                            <a href="?action=favorites"><span>Ofertas favoritas</span> ' . self::iconArrowRight('w-4 h-4 text-slate-400') . '</a>
-
-                            <a href="?action=alerts"><span>Configurar alertas</span> ' . self::iconArrowRight('w-4 h-4 text-slate-400') . '</a>
-
-                            <a href="?action=search"><span>Buscar empleos</span> ' . self::iconArrowRight('w-4 h-4 text-slate-400') . '</a>
-
-                        </div>
-
-                    </article>
-
+                        <a class="ml-auto shrink-0 rounded-xl p-2 text-[#17457c] hover:bg-blue-50" href="?action=profile" aria-label="Ver hoja de vida">' . self::iconArrowRight('w-5 h-5') . '</a>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                        <p class="profile-completion">Perfil completado <strong>' . $completed . '%</strong></p>
+                        <a class="font-bold text-[#17457c]" href="?action=profile">Editar perfil</a>
+                    </div>
+                    <div class="progress-track"><span style="width:' . $completed . '%"></span></div>
                 </div>
-
-                <div>
-
-                    <article class="profile-card recommendations border-t-4 border-t-emerald-600">
-
-                        <h2>Descubre estas <strong>ofertas que te pueden interesar</strong></h2>
-
-                        ' . ($recommendations ?: '<p class="p-6 text-slate-500">Aún no hay recomendaciones disponibles.</p>') . '
-
-                    </article>
-
-                    <article class="premium-card mt-6">
-
-                        <h2>Potencia tu búsqueda de empleo</h2>
-
-                        <p>Completa tu perfil y mantén tu hoja de vida actualizada para destacar ante las empresas.</p>
-
-                        <a href="?action=profile">Completar perfil</a>
-
-                    </article>
-
-                </div>
-
+                <img class="panel-art" src="' . self::assetUrl('candidato.svg') . '" alt="">
             </div>
+            <article class="profile-card candidate-stats">
+                <div class="flex flex-wrap justify-between items-center gap-2"><h2>Mis postulaciones</h2><a href="?action=applications" class="profile-link flex items-center gap-1">Ver todas ' . self::iconArrowRight('w-4 h-4') . '</a></div>
+                <div class="stats-grid">
+                    <div class="rounded-xl border border-blue-200 p-3 bg-blue-50/80"><span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-600"></span><span class="font-semibold text-blue-950">Enviadas</span><strong class="text-blue-900">' . ($counts['pending'] + $counts['review']) . '</strong></div>
+                    <div class="rounded-xl border border-amber-200 p-3 bg-amber-50/80"><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500"></span><span class="font-semibold text-amber-950">En proceso</span><strong class="text-amber-900">' . $counts['interview'] . '</strong></div>
+                    <div class="rounded-xl border border-emerald-200 p-3 bg-emerald-50/80"><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600"></span><span class="font-semibold text-emerald-950">Aceptadas</span><strong class="text-emerald-900">' . $counts['accepted'] . '</strong></div>
+                    <div class="rounded-xl border border-slate-300 p-3 bg-slate-100/90"><span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-500"></span><span class="font-semibold text-slate-800">Rechazadas</span><strong class="text-slate-800">' . $counts['rejected'] . '</strong></div>
+                </div>
 
+            </article>
+            <div class="profile-grid candidate-overview">
+                <article class="profile-card recommendations">
+                    <h2>Ofertas recomendadas</h2>
+                    ' . ($recommendations ?: '<p class="p-6 text-slate-500">Aún no hay recomendaciones disponibles.</p>') . '
+                </article>
+                <div class="space-y-5">
+                    <article class="profile-card">
+                        <h2>Accesos rápidos</h2>
+                        <div class="quick-links">
+                            <a href="?action=profile"><span class="inline-flex items-center gap-2">' . self::iconDocument() . ' Editar hoja de vida</span> ' . self::iconArrowRight('w-4 h-4 text-slate-400') . '</a>
+                            <a href="?action=messages"><span class="inline-flex items-center gap-2">' . self::iconChat() . ' Mensajes con empresas</span> ' . self::iconArrowRight('w-4 h-4 text-slate-400') . '</a>
+                            <a href="?action=favorites"><span class="inline-flex items-center gap-2">' . self::iconHeart() . ' Ofertas favoritas</span> ' . self::iconArrowRight('w-4 h-4 text-slate-400') . '</a>
+                            <a href="?action=alerts"><span class="inline-flex items-center gap-2">' . self::iconBell() . ' Configurar alertas</span> ' . self::iconArrowRight('w-4 h-4 text-slate-400') . '</a>
+                            <a href="?action=search"><span class="inline-flex items-center gap-2">' . self::iconSearch() . ' Buscar empleos</span> ' . self::iconArrowRight('w-4 h-4 text-slate-400') . '</a>
+                        </div>
+                    </article>
+                    <article class="premium-card">
+                        <h2>Destaca tu experiencia</h2>
+                        <p>Completa tu perfil y mantén tu hoja de vida actualizada para destacar ante las empresas.</p>
+                        <a href="?action=profile">Completar perfil</a>
+                    </article>
+                </div>
+            </div>
         </section>';
 
     }
