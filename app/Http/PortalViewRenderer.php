@@ -99,9 +99,9 @@ abstract class PortalViewRenderer
 
                 $navLinks = [
 
-                    ['action' => 'dashboard', 'label' => 'Mi área', 'href' => '?action=dashboard'],
+                    ['action' => 'dashboard', 'label' => 'Inicio', 'href' => '?action=dashboard'],
 
-                    ['action' => 'search', 'label' => 'Buscar empleos', 'href' => '?action=search'],
+                    ['action' => 'search', 'label' => 'Empleos', 'href' => '?action=search'],
 
                 ];
 
@@ -109,7 +109,7 @@ abstract class PortalViewRenderer
 
                 $navLinks = [
 
-                    ['action' => 'dashboard', 'label' => 'Resumen', 'href' => '?action=dashboard'],
+                    ['action' => 'dashboard', 'label' => 'Inicio', 'href' => '?action=dashboard'],
 
                     ['action' => 'home', 'label' => 'Ver portal', 'href' => './'],
 
@@ -117,8 +117,8 @@ abstract class PortalViewRenderer
 
             } elseif ($user['role'] === 'admin') {
                 $navLinks = [
-                    ['action' => 'dashboard', 'tab' => 'metrics', 'label' => 'Métricas Graficadas', 'href' => '?action=dashboard&tab=metrics'],
-                    ['action' => 'dashboard', 'tab' => 'audit', 'label' => 'Auditoría', 'href' => '?action=dashboard&tab=audit'],
+                    ['action' => 'dashboard', 'tab' => 'metrics', 'label' => 'Métricas', 'href' => '?action=dashboard&tab=metrics'],
+                    ['action' => 'dashboard', 'tab' => 'audit', 'label' => 'Panel', 'href' => '?action=dashboard&tab=audit'],
                     ['action' => 'home', 'tab' => '', 'label' => 'Ver portal', 'href' => './'],
                 ];
 
@@ -128,9 +128,9 @@ abstract class PortalViewRenderer
 
             if (!empty($navLinks)) {
 
-                $desktopLinksHtml = '<nav class="hidden md:flex shrink-0 items-center gap-1.5 lg:gap-2">';
+                $desktopLinksHtml = '<nav aria-label="Principal" class="hidden lg:flex shrink-0 items-center gap-1.5 lg:gap-2">';
 
-                $mobileLinksHtml = '<div class="flex md:hidden items-center gap-2 overflow-x-auto py-2 border-t border-slate-100 text-xs font-semibold text-slate-600">';
+                $mobileLinksHtml = '<nav aria-label="Principal" class="flex lg:hidden justify-center flex-wrap gap-1.5 pb-1 text-xs font-semibold">';
 
                 foreach ($navLinks as $item) {
 
@@ -150,27 +150,27 @@ abstract class PortalViewRenderer
 
                     $deskClass = $isActive
 
-                        ? 'rounded-xl bg-[#17457c] text-white font-bold px-3.5 py-2 shadow-sm'
+                        ? 'rounded-xl bg-blue-50 text-[#17457c] font-bold px-3.5 py-2'
 
                         : 'rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-semibold px-3.5 py-2 transition';
 
                     $mobClass = $isActive
 
-                        ? 'whitespace-nowrap rounded-lg bg-[#17457c] text-white px-2.5 py-1'
+                        ? 'whitespace-nowrap rounded-lg bg-blue-50 text-[#17457c] font-bold px-3 py-2'
 
-                        : 'whitespace-nowrap rounded-lg bg-slate-100 text-slate-700 px-2.5 py-1';
+                        : 'whitespace-nowrap rounded-lg text-slate-700 hover:bg-slate-100 px-3 py-2';
 
 
 
-                    $desktopLinksHtml .= '<a href="' . $item['href'] . '" class="' . $deskClass . ' text-xs lg:text-sm">' . self::e($item['label']) . '</a>';
+                    $desktopLinksHtml .= '<a href="' . $item['href'] . '"' . ($isActive ? ' aria-current="page"' : '') . ' class="' . $deskClass . ' text-xs lg:text-sm">' . self::e($item['label']) . '</a>';
 
-                    $mobileLinksHtml .= '<a href="' . $item['href'] . '" class="' . $mobClass . '">' . self::e($item['label']) . '</a>';
+                    $mobileLinksHtml .= '<a href="' . $item['href'] . '"' . ($isActive ? ' aria-current="page"' : '') . ' class="' . $mobClass . '">' . self::e($item['label']) . '</a>';
 
                 }
 
                 $desktopLinksHtml .= '</nav>';
 
-                $mobileLinksHtml .= '</div>';
+                $mobileLinksHtml .= '</nav>';
 
             }
 
@@ -202,7 +202,7 @@ abstract class PortalViewRenderer
 
                 $rightNav = '
 
-                <div class="' . ($centerHeaderNav ? 'flex-1 justify-end' : '') . ' flex items-center gap-2.5">
+                <div class="' . ($centerHeaderNav ? 'justify-end' : '') . ' yeb-actions flex items-center gap-2.5">
 
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 border border-amber-300">
 
@@ -234,15 +234,15 @@ abstract class PortalViewRenderer
 
                 $rightNav = '
 
-                <div class="' . ($centerHeaderNav ? 'flex-1 justify-end' : '') . ' flex items-center gap-2.5">
+                <div class="' . ($centerHeaderNav ? 'justify-end' : '') . ' yeb-actions flex items-center gap-2.5">
 
-                    <a href="' . $messagesUrl . '" class="relative flex items-center justify-center h-10 w-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#17457c] border border-blue-200/80 transition shadow-sm" title="Mensajes">
+                    <a href="' . $messagesUrl . '" class="relative flex items-center justify-center h-10 w-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#17457c] border border-blue-200/80 transition shadow-sm" title="Mensajes" aria-label="Mensajes">
 
                         ' . self::iconChat('w-5 h-5 text-[#17457c]') . $chatBadge . '
 
                     </a>
 
-                    <a href="?action=alerts" class="relative flex items-center justify-center h-10 w-10 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 transition shadow-sm" title="Notificaciones">
+                    <a href="?action=alerts" class="relative flex items-center justify-center h-10 w-10 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 transition shadow-sm" title="Notificaciones" aria-label="Notificaciones">
 
                         ' . self::iconBell('w-5 h-5 text-amber-700') .
 
@@ -274,7 +274,7 @@ abstract class PortalViewRenderer
 
             $rightNav = '
 
-            <div class="flex items-center gap-3">
+            <div class="yeb-actions flex items-center gap-3">
 
                 <a href="./#vacantes" class="hidden text-sm font-semibold text-slate-700 hover:text-[#17457c] hover:bg-slate-100 rounded-xl md:inline px-3 py-2 transition">Explorar ofertas</a>
 
@@ -294,13 +294,13 @@ abstract class PortalViewRenderer
 
         $headerHtml = '
 
-        <header class="sticky top-0 z-30 border-t-4 border-t-[#17457c] border-b border-slate-300/90 bg-white/95 backdrop-blur-md shadow-sm">
+        <header class="sticky top-0 z-30 border-b border-slate-300/90 bg-white/95 backdrop-blur-md shadow-sm">
 
-            <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 md:py-3.5 gap-4">
+            <div class="yeb-shell flex items-center justify-between py-3 gap-2 sm:gap-4">
 
-                <div class="' . ($centerHeaderNav ? 'flex-1 min-w-0 ' : '') . 'flex items-center gap-6">
+                <div class="' . ($centerHeaderNav ? 'min-w-0 ' : '') . 'flex items-center gap-6">
 
-                    <a href="./" class="flex items-center gap-2 group">
+                    <a href="./" aria-label="YEB, inicio" class="yeb-brand flex items-center gap-2 group">
 
                         <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#17457c] to-[#0f2d52] text-white shadow-md shadow-blue-900/10">
 
@@ -312,7 +312,7 @@ abstract class PortalViewRenderer
 
                             <span class="display text-xl font-extrabold tracking-tight text-[#17457c] block leading-none">YEB<span class="text-amber-500">.</span></span>
 
-                            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mt-0.5">Youth Employment Bridge</span>
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500 hidden sm:block mt-0.5 whitespace-nowrap">Youth Employment Bridge</span>
 
                         </div>
 
@@ -328,7 +328,7 @@ abstract class PortalViewRenderer
 
             </div>
 
-            ' . ($mobileLinksHtml ? '<div class="px-5 pb-2 max-w-6xl mx-auto">' . $mobileLinksHtml . '</div>' : '') . '
+            ' . ($mobileLinksHtml ? '<div class="yeb-shell pb-2">' . $mobileLinksHtml . '</div>' : '') . '
 
         </header>';
 
@@ -360,14 +360,94 @@ abstract class PortalViewRenderer
 
         .display { font-family: "Fraunces", serif; }
 
+        /* Portada: el paisaje termina en la barra de búsqueda. */
+        body:has(.landing-hero) {
+            background: linear-gradient(#fff, #e8f2fc 23rem, #eef2f7 52rem) no-repeat #eef2f7;
+        }
         .landing-hero {
-
-            background-image: radial-gradient(circle at 15% 25%, rgba(37, 99, 235, 0.25) 0%, transparent 45%), radial-gradient(circle at 85% 75%, rgba(245, 158, 11, 0.15) 0%, transparent 45%), linear-gradient(140deg, #09172a 0%, #0f2b48 55%, #081d33 100%);
-
-            background-position: center;
-
-            background-size: cover;
-
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .landing-hero h1 {
+            font-size: clamp(2.4rem, 4.4vw, 3.75rem);
+            line-height: 1.04;
+            letter-spacing: -.04em;
+            color: #0f233c;
+        }
+        .landing-hero h1 > span { color: #17457c; white-space: nowrap; }
+        .landing-hero img { width: 43%; height: auto; align-self: end; }
+        .landing-hero p { max-width: 32rem; line-height: 1.6; }
+        #landingSearchForm {
+            box-shadow: 0 10px 25px -14px rgba(23,69,124,.32);
+            border: 1px solid #c5d7ed;
+        }
+        .landing-tags a {
+            flex: none;
+            padding: .4rem .8rem;
+            color: #17457c;
+            font-weight: 600;
+            background: rgba(255,255,255,.72);
+            border: 1px solid #ccdbec;
+            border-radius: 2rem;
+        }
+        .landing-tags a:hover { background: #fff; border-color: #7398c4; }
+        .landing-results {
+            display: grid;
+            gap: 1.125rem;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+        }
+        .landing-results :where(.landing-job-card) {
+            border-color: #d4dfeb;
+            container-type: inline-size;
+            overflow-wrap: anywhere;
+        }
+        .landing-results .landing-job-card:hover { border-color: #96b5d6; }
+        .landing-guide {
+            display: grid;
+            gap: 2rem;
+            margin-block: 3rem;
+        }
+        @media (min-width: 900px) {
+            .landing-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .landing-guide h2 {
+            font-size: clamp(1.5rem, 2.3vw, 1.875rem);
+            margin-bottom: 1.25rem;
+        }
+        .landing-step {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            column-gap: 1rem;
+            align-items: start;
+        }
+        .landing-step > :first-child { grid-row: 1 / 3; }
+        .landing-step p { margin-top: .25rem; }
+        .landing-step h3 { font-size: 1rem; }
+        .landing-summary { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: .25rem .875rem; }
+        .landing-summary .company-mark { grid-row: 1 / 3; }
+        .landing-summary .job-meta { grid-column: 2 / 3; }
+        .landing-summary .job-mode { grid-column: 3; grid-row: 1 / 3; }
+        .landing-summary .job-description { grid-column: 1 / -1; }
+        @container (max-width: 24rem) {
+            .landing-summary { grid-template-columns: minmax(0,1fr) auto; }
+            .landing-summary .company-mark { grid-row: 1; justify-self: start; }
+            .landing-summary .job-mode { grid-row: 1; grid-column: 2; }
+            .landing-summary :is(h3, .job-meta) { grid-column: 1 / -1; }
+            .landing-summary h3 { margin-top: .5rem; }
+        }
+        @media (max-width: 767px) {
+            .landing-hero { position: relative; }
+            .landing-hero h1 { font-size: clamp(1.75rem, 6.5vw, 2.5rem); }
+            .landing-hero img { position: absolute; right: 0; bottom: 0; width: 38%; }
+            .landing-hero p { max-width: 61%; font-size: .8125rem; }
+            .landing-tags { overflow-x: auto; padding: .25rem 0; scrollbar-width: none; }
+            .landing-tags a:focus-visible { outline-offset: -2px; }
+        }
+        @media (max-width: 480px) {
+            .landing-hero img { width: 42%; }
+            .landing-hero p { max-width: 57%; }
         }
 
         .filter-pill {
@@ -420,82 +500,58 @@ abstract class PortalViewRenderer
 
         .circle-action:hover { background: #e2e8f0; color: #0f172a; }
 
-        .candidate-page {
-
-            min-height: calc(100vh - 90px);
-
-            background: linear-gradient(180deg, #e8eef6 0%, #dfe7f2 100%);
-            border-radius: 1.5rem;
-            border: 1px solid #cbd5e1;
-
-            padding: 1.75rem clamp(1rem, 3vw, 2.25rem) 3.5rem;
-            margin: 0;
-            max-width: 100%;
-            box-sizing: border-box;
-
-            margin: 0;
-
+        .yeb-shell {
+            width: 100%;
+            max-width: 80rem;
+            padding-inline: clamp(1rem, 3vw, 2rem);
+            margin-inline: auto;
+            min-width: 0;
         }
 
-        .profile-tabs {
+        .yeb-shell .yeb-title, .page-title {
+            font-family: "Fraunces", serif;
+            font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem);
+            line-height: 1.18;
+            letter-spacing: -0.025em;
+            font-weight: 700;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+        }
 
-            display: flex;
-
-            gap: 0.35rem;
-
-            overflow: auto;
-
+        .yeb-card, .profile-card, .application-card, .profile-tabs {
+            border: 1px solid #cbd5e1;
             border-radius: 1rem;
-
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
-
-            padding: 0.35rem;
-
-            margin-bottom: 2rem;
-
+            background: #fff;
+            box-shadow: 0 4px 14px -8px rgba(15, 35, 60, .16);
         }
 
-        .profile-tabs a {
-
-            white-space: nowrap;
-
-            border-radius: 0.75rem;
-
-            padding: 0.65rem 1.25rem;
-
-            color: #64748b;
-
-            font-size: 0.875rem;
-
-            font-weight: 600;
-
-            transition: all 0.15s;
-
+        .yeb-shell :is(a, button, summary, [tabindex]):focus-visible {
+            outline: 2px solid #17457c;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 2px white;
+        }
+        #landingSearchForm > div:has(input:focus) {
+            border-color: #17457c;
+            box-shadow: 0 0 0 3px rgba(23,69,124,.12);
+        }
+        .yeb-actions > a, .yeb-actions button { min-height: 2.5rem; }
+        .yeb-actions > form { flex-shrink: 0; }
+        .yeb-actions > span { font-size: .7rem; line-height: 1.35; }
+        .yeb-actions > span > span { flex: none; }
+        @media (max-width: 639px) {
+            header .yeb-actions { gap: .4rem; }
+            .yeb-actions > a:not([title]), .yeb-actions button {
+                padding-inline: .7rem;
+                font-size: .8rem;
+            }
+        }
+        @media (max-width: 374px) {
+            .yeb-brand > div { display: none; }
         }
 
-        .profile-tabs a:hover { background: #f1f5f9; color: #17457c; }
-
-        .profile-tabs a.active {
-
-            background: #17457c;
-
-            color: #fff;
-
-            box-shadow: 0 2px 8px rgba(23,69,124,0.25);
-
+        @media (max-width: 374px) {
+            #landingSearchForm > div { padding-inline: .5rem; gap: .4rem; }
         }
-
-        /* Pestañas de panel (admin y empresa): mismo comportamiento que el panel del candidato */
-
-        .admin-tabs a, .company-tabs a { color: #64748b; }
-
-        .admin-tabs a:hover, .company-tabs a:hover { background: transparent; color: #1e293b; }
-
-        .admin-tabs a.text-white, .company-tabs a.text-white { color: #fff; }
-
-        .admin-tabs a.text-white:hover, .company-tabs a.text-white:hover { background: #17457c; color: #fff; }
 
         .profile-grid {
 
@@ -503,27 +559,16 @@ abstract class PortalViewRenderer
 
             grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
 
-            gap: 2rem;
-
-            max-width: 1180px;
+            gap: 1.5rem;
+            max-width: 100%;
 
             margin: auto;
 
         }
 
         .profile-card, .premium-card {
-
-            border-radius: 1.25rem;
-
-            background: #fff;
-
-            padding: 1.75rem;
-
-            border: 1px solid #e2e8f0;
-
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.08);
-
+            border-radius: 1rem;
+            padding: clamp(1rem, 2vw, 1.5rem);
         }
 
         .profile-card h1 { font-size: 1.35rem; font-weight: 700; color: #1e293b; }
@@ -772,9 +817,8 @@ abstract class PortalViewRenderer
 
             grid-template-columns: minmax(0, 1.5fr) minmax(250px, 0.5fr);
 
-            gap: 2rem;
-
-            max-width: 1180px;
+            gap: 1.5rem;
+            max-width: 100%;
 
             margin: auto;
 
@@ -782,16 +826,7 @@ abstract class PortalViewRenderer
 
         .page-title {
 
-            max-width: 1180px;
-
             margin: 0 auto 1.25rem;
-
-            font-size: 1.85rem;
-
-            font-weight: 700;
-
-            color: #1e293b;
-
         }
 
         .profile-form {
@@ -818,12 +853,10 @@ abstract class PortalViewRenderer
 
         }
 
-        .profile-form label:nth-last-of-type(3),
-
-        .profile-form label:nth-last-of-type(2),
-
-        .profile-grid > *, .profile-layout > *, .profile-form > * { min-width: 0; max-width: 100%; }
-        .profile-form label:nth-last-of-type(1) { grid-column: 1/-1; }
+        .profile-grid > *, .profile-layout > *, .profile-form > * {
+            min-width: 0;
+            max-width: 100%;
+        }
 
         .profile-form input, .profile-form textarea {
 
@@ -860,7 +893,7 @@ abstract class PortalViewRenderer
 
         .profile-form textarea { min-height: 5.5rem; }
 
-        .application-list { max-width: 900px; margin: auto; }
+        .application-list { min-width: 0; }
 
         .application-card {
 
@@ -873,17 +906,8 @@ abstract class PortalViewRenderer
             gap: 1rem;
 
             margin-bottom: 0.85rem;
-
-            border-radius: 1rem;
-
-            background: #fff;
-
-            padding: 1.25rem 1.5rem;
-
-            border: 1px solid #e2e8f0;
-
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.07);
+            flex-wrap: wrap;
+            padding: 1.25rem;
 
             transition: all 0.15s;
 
@@ -911,7 +935,7 @@ abstract class PortalViewRenderer
 
             .profile-grid, .profile-layout, .company-columns { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 
-            .candidate-page { margin: 0; padding: 1.25rem 1rem 2.5rem; border-radius: 1.25rem; }
+            .application-card > * { min-width: 0; overflow-wrap: anywhere; }
 
             .profile-form { grid-template-columns: minmax(0, 1fr); }
             .profile-form > * { grid-column: 1 / -1 !important; min-width: 0; }
@@ -927,7 +951,7 @@ abstract class PortalViewRenderer
         /* Desplazamiento suave y espacio para el header fijo */
         html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 
-        :where(h1, h2, h3, section, article) { scroll-margin-top: 92px; }
+        @media (max-width: 1023px) { html:has(header nav) { scroll-padding-top: 8rem; } }
 
         /* Selección de texto acorde a la marca */
         ::selection { background: rgba(23, 69, 124, 0.92); color: #fff; }
@@ -1005,11 +1029,6 @@ abstract class PortalViewRenderer
         summary { cursor: pointer; }
 
         summary::-webkit-details-marker { color: #94a3b8; }
-
-        /* Pestañas con desplazamiento cómodo y sin barra visible */
-        .profile-tabs { scroll-behavior: smooth; scrollbar-width: none; }
-
-        .profile-tabs::-webkit-scrollbar { display: none; }
 
         /* Entrada suave del contenido principal */
         @keyframes yeb-page-in {
@@ -1117,12 +1136,14 @@ abstract class PortalViewRenderer
         }
 
         /* Tarjetas de panel: elevación al pasar el cursor */
+        .yeb-card,
         .rounded-2xl.border.bg-white.shadow-sm,
         .rounded-3xl.border.bg-white.shadow-sm {
-            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
         }
 
         @media (hover: hover) {
+            .yeb-card:hover,
             .rounded-2xl.border.bg-white.shadow-sm:hover,
             .rounded-3xl.border.bg-white.shadow-sm:hover {
                 border-color: #cbd5e1;
@@ -1166,6 +1187,7 @@ abstract class PortalViewRenderer
     </style>
 
     ' . self::moduleStylesHtml() . '
+    <link rel="stylesheet" href="' . self::assetUrl('panels.css') . '">
 
 </head>
 
@@ -1175,15 +1197,15 @@ abstract class PortalViewRenderer
 
     ' . $headerHtml . '
 
-    <main id="contenido" class="mx-auto max-w-6xl px-5 md:px-8 flex-1 w-full py-4">
+    <main id="contenido" class="yeb-shell flex-1 py-5 md:py-7">
 
         ' . $content . '
 
     </main>
 
-    <footer class="border-t-4 border-amber-500/80 bg-[#0f233c] text-slate-300 mt-20">
+    <footer class="bg-[#0f233c] text-slate-300 mt-12">
 
-        <div class="mx-auto max-w-6xl px-5 py-12 md:px-8">
+        <div class="yeb-shell py-10">
 
             <div class="grid gap-8 md:grid-cols-4 mb-8 pb-8 border-b border-slate-700/80">
 
@@ -1211,11 +1233,11 @@ abstract class PortalViewRenderer
 
                     <ul class="space-y-2 text-xs text-slate-300">
 
-                        <li><a href="./#vacantes" class="hover:text-[#17457c]">Explorar empleos</a></li>
+                        <li><a href="./#vacantes" class="hover:text-white hover:underline">Explorar empleos</a></li>
 
-                        <li><a href="?action=register" class="hover:text-[#17457c]">Crear perfil</a></li>
+                        <li><a href="?action=register" class="hover:text-white hover:underline">Crear perfil</a></li>
 
-                        <li><a href="?action=login" class="hover:text-[#17457c]">Mis postulaciones</a></li>
+                        <li><a href="?action=login" class="hover:text-white hover:underline">Mis postulaciones</a></li>
 
                     </ul>
 
@@ -1227,11 +1249,11 @@ abstract class PortalViewRenderer
 
                     <ul class="space-y-2 text-xs text-slate-300">
 
-                        <li><a href="?action=register_company" class="hover:text-[#17457c]">Registrar empresa</a></li>
+                        <li><a href="?action=register_company" class="hover:text-white hover:underline">Registrar empresa</a></li>
 
-                        <li><a href="?action=login" class="hover:text-[#17457c]">Publicar vacantes</a></li>
+                        <li><a href="?action=login" class="hover:text-white hover:underline">Publicar vacantes</a></li>
 
-                        <li><a href="?action=login" class="hover:text-[#17457c]">Gestión de candidatos</a></li>
+                        <li><a href="?action=login" class="hover:text-white hover:underline">Gestión de candidatos</a></li>
 
                     </ul>
 
@@ -1327,7 +1349,7 @@ abstract class PortalViewRenderer
 
                 <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-rose-500 mb-4">' . self::iconLock('w-7 h-7') . '</div>
 
-                <h1 class="text-xl font-bold text-slate-900">Acceso restringido</h1>
+                <h1 class="yeb-title">Acceso restringido</h1>
 
                 <p class="mt-2 text-sm text-slate-500">Esta informacion solo se comparte entre la empresa y los candidatos que tienen una postulacion activa.</p>
 
@@ -1355,158 +1377,50 @@ abstract class PortalViewRenderer
 
             return $alerts . '
 
-            <div class="min-h-[calc(100vh-220px)] flex items-center justify-center py-10 px-4">
-
-                <div class="w-full max-w-md">
-
-                    <section class="rounded-3xl border border-slate-200/90 bg-white p-8 sm:p-10 shadow-xl shadow-slate-200/50">
-
-                        <div class="text-center mb-8">
-
-                            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#17457c] to-[#0f2d52] text-white shadow-md shadow-blue-900/20">
-
-                                ' . self::iconLock('w-7 h-7 text-white') . '
+            <div class="access-layout login-layout">
+                <section class="access-card yeb-card">
+                    <div class="access-heading">
+                        <span class="access-icon">' . self::iconLock('w-6 h-6') . '</span>
+                        <h1 class="yeb-title">Iniciar sesión</h1>
+                    </div>
+                    <form method="post" action="?action=login" class="space-y-4" id="loginForm">
+                        <input type="hidden" name="csrf" value="' . self::e($_SESSION['csrf']) . '">
+                        <div>
+                            <label for="loginEmail" class="block text-sm font-semibold text-slate-700 mb-1.5">Correo electrónico</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconMail('w-5 h-5') . '</span>
+                                <input required id="loginEmail" name="email" type="email" placeholder="tu.correo@ejemplo.com" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="loginPassword" class="block text-sm font-semibold text-slate-700">Contraseña</label>
 
                             </div>
-
-                            <h1 class="display text-3xl font-extrabold text-slate-900">Iniciar Sesión</h1>
-
-                            <p class="mt-2 text-sm text-slate-500">Ingresa a tu cuenta de candidato, empresa o administración.</p>
-
-                        </div>
-
-
-
-                        <form method="post" action="?action=login" class="space-y-4" id="loginForm">
-
-                            <input type="hidden" name="csrf" value="' . self::e($_SESSION['csrf']) . '">
-
-                            <div>
-
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Correo Electrónico</label>
-
-                                <div class="relative">
-
-                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconMail('w-5 h-5') . '</span>
-
-                                    <input required id="loginEmail" name="email" type="email" placeholder="tu.correo@ejemplo.com" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
-
-                                </div>
-
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconLock('w-5 h-5') . '</span>
+                                <input required id="loginPassword" name="password" type="password" placeholder="••••••••" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
                             </div>
-
-                            <div>
-
-                                <div class="flex items-center justify-between mb-1.5">
-
-                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Contraseña</label>
-
-                                    <span class="text-xs text-slate-400">Protección SSL</span>
-
-                                </div>
-
-                                <div class="relative">
-
-                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconLock('w-5 h-5') . '</span>
-
-                                    <input required id="loginPassword" name="password" type="password" placeholder="••••••••" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
-
-                                </div>
-
-                            </div>
-
-                            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#17457c] p-3.5 font-bold text-white shadow-md shadow-blue-900/10 transition hover:bg-[#12365f] text-sm">
-
-                                <span>Ingresar al Portal</span> ' . self::iconArrowRight('w-4 h-4') . '
-
-                            </button>
-
-                        </form>
-
-                        <!-- Aviso Legal de Términos y Privacidad -->
-
-                        <div class="mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 text-center">
-
-                            <p class="text-xs text-slate-500 leading-relaxed">
-
-                                Al crear o haber creado una cuenta, aceptas nuestros nuestros <a href="?action=legal" target="_blank" class="font-bold text-[#17457c] underline hover:text-[#0f2d52]">[Términos de uso]</a>, politica de cookies y terminos y condicione.
-
-                            </p>
-
-                            <a href="?action=legal" target="_blank" class="mt-2.5 inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-[#17457c] hover:bg-blue-50/50 hover:border-blue-200 shadow-sm transition">
-
-                                ' . self::iconShield('w-3.5 h-3.5 text-[#17457c]') . ' <span>Ver Políticas Legales y Términos</span>
-
-                            </a>
-
                         </div>
-
-
-
-                        <div class="mt-6 pt-5 border-t border-slate-100">
-
-                            <p class="text-center text-sm text-slate-500">
-
-                                ¿No tienes cuenta todavía?
-
-                                <a href="?action=register" class="font-bold text-[#17457c] hover:underline">Crear cuenta gratis</a>
-
-                            </p>
-
-                        </div>
-
-
-
-                        <!-- Cuentas de demostración -->
-
-                        <div class="mt-6 rounded-2xl border border-blue-100 bg-blue-50/60 p-4">
-
-                            <p class="text-xs font-bold uppercase tracking-wider text-[#17457c] mb-2 flex items-center gap-1.5">
-
-                                ' . self::iconShield('w-3.5 h-3.5') . ' Cuentas Demo de Prueba
-
-                            </p>
-
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center text-xs">
-
-                                <button type="button" onclick="fillLogin(\'ana@yeb.test\', \'password\')" class="rounded-lg bg-white border border-blue-200 p-2 hover:bg-blue-100/50 transition">
-
-                                    <strong class="block text-slate-800">Candidata</strong>
-
-                                    <span class="text-[10px] text-slate-500">ana@yeb</span>
-
-                                </button>
-
-                                <button type="button" onclick="fillLogin(\'menor@yeb.test\', \'password\')" class="rounded-lg bg-amber-50 border border-amber-300 p-2 hover:bg-amber-100 transition shadow-sm">
-
-                                    <strong class="block text-amber-900">Menor de Edad</strong>
-
-                                    <span class="text-[10px] text-amber-700">menor@yeb</span>
-
-                                </button>
-
-                                <button type="button" onclick="fillLogin(\'laura@talentolab.test\', \'password\')" class="rounded-lg bg-white border border-blue-200 p-2 hover:bg-blue-100/50 transition">
-
-                                    <strong class="block text-slate-800">Empresa</strong>
-
-                                    <span class="text-[10px] text-slate-500">laura@lab</span>
-
-                                </button>
-
-                                <button type="button" onclick="fillLogin(\'admin@yeb.test\', \'password\')" class="rounded-lg bg-white border border-blue-200 p-2 hover:bg-blue-100/50 transition">
-
-                                    <strong class="block text-slate-800">Admin</strong>
-
-                                    <span class="text-[10px] text-slate-500">admin@yeb</span>
-
-                                </button>
-
-                            </div>
-
-                            <p class="text-[11px] text-slate-500 mt-2 text-center">Haz clic en una cuenta para rellenar automáticamente las credenciales.</p>
-
-                        </div>
-
+                        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#17457c] p-3.5 font-bold text-white shadow-md shadow-blue-900/10 transition hover:bg-[#12365f] text-sm">
+                            <span>Ingresar al portal</span> ' . self::iconArrowRight('w-4 h-4') . '
+                        </button>
+                    </form>
+                    <div class="mt-5">
+                        <p class="text-center text-sm text-slate-500">
+                            ¿No tienes cuenta todavía?
+                            <a href="?action=register" class="font-bold text-[#17457c] hover:underline">Crear cuenta gratis</a>
+                        </p>
+                    </div>
+                    <!-- Aviso Legal de Términos y Privacidad -->
+                    <div class="access-notice">
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Al crear tu cuenta, aceptas nuestros <a href="?action=legal" target="_blank" class="font-bold text-[#17457c] underline hover:text-[#0f2d52]">Términos de uso</a> y la política de cookies.
+                        </p>
+                        <a href="?action=legal" target="_blank" class="mt-2.5 inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-[#17457c] hover:bg-blue-50/50 hover:border-blue-200 shadow-sm transition">
+                            ' . self::iconShield('w-3.5 h-3.5 text-[#17457c]') . ' <span>Consultar políticas legales</span>
+                        </a>
+                    </div>
                         <script>
 
                         function fillLogin(email, pass) {
@@ -1518,11 +1432,35 @@ abstract class PortalViewRenderer
                         }
 
                         </script>
-
-                    </section>
-
+                </section>
+                <aside class="access-story">
+                    <img src="' . self::assetUrl('valle.svg') . '" alt="" width="560" height="232">
+                <!-- Cuentas de demostración -->
+                <div class="demo-accounts">
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#17457c] mb-2 flex items-center gap-1.5">
+                        ' . self::iconShield('w-3.5 h-3.5') . ' Cuentas de demostración
+                    </p>
+                    <div class="grid grid-cols-2 gap-2 text-center text-xs">
+                        <button type="button" onclick="fillLogin(\'ana@yeb.test\', \'password\')" class="rounded-lg bg-white border border-blue-200 p-2 hover:bg-blue-100/50 transition">
+                            <strong class="block text-slate-800">Candidata</strong>
+                            <span class="text-[10px] text-slate-500">ana@yeb</span>
+                        </button>
+                        <button type="button" onclick="fillLogin(\'menor@yeb.test\', \'password\')" class="rounded-lg bg-amber-50 border border-amber-300 p-2 hover:bg-amber-100 transition shadow-sm">
+                            <strong class="block text-amber-900">Menor de Edad</strong>
+                            <span class="text-[10px] text-amber-700">menor@yeb</span>
+                        </button>
+                        <button type="button" onclick="fillLogin(\'laura@talentolab.test\', \'password\')" class="rounded-lg bg-white border border-blue-200 p-2 hover:bg-blue-100/50 transition">
+                            <strong class="block text-slate-800">Empresa</strong>
+                            <span class="text-[10px] text-slate-500">laura@lab</span>
+                        </button>
+                        <button type="button" onclick="fillLogin(\'admin@yeb.test\', \'password\')" class="rounded-lg bg-white border border-blue-200 p-2 hover:bg-blue-100/50 transition">
+                            <strong class="block text-slate-800">Admin</strong>
+                            <span class="text-[10px] text-slate-500">admin@yeb</span>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2 text-center">Selecciona un perfil para completar los campos.</p>
                 </div>
-
+                </aside>
             </div>';
 
         }
@@ -1543,17 +1481,17 @@ abstract class PortalViewRenderer
 
             $tabs = '
 
-            <div class="mb-6 flex rounded-2xl bg-slate-100 p-1.5 border border-slate-200/80">
+            <div class="account-switch">
 
                 <a href="?action=register" class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-center text-xs font-bold transition ' . (!$isCompany ? 'bg-[#17457c] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900') . '">
 
-                    ' . self::iconUser('w-4 h-4') . ' Soy Candidato
+                    ' . self::iconUser('w-4 h-4') . ' Candidato
 
                 </a>
 
                 <a href="?action=register_company" class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-center text-xs font-bold transition ' . ($isCompany ? 'bg-[#17457c] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900') . '">
 
-                    ' . self::iconBuilding('w-4 h-4') . ' Soy Empresa
+                    ' . self::iconBuilding('w-4 h-4') . ' Empresa
 
                 </a>
 
@@ -1565,18 +1503,19 @@ abstract class PortalViewRenderer
 
                 // Candidato
 
+                $story = '
+                <div class="access-story">
+                    <img src="' . self::assetUrl('candidato.svg') . '" alt="" width="320" height="156">
+                    <div>
+
+                    <h1 class="yeb-title">Crea tu perfil</h1>
+
+                    <p class="mt-2 text-sm text-slate-500">Completa tu hoja de vida y postúlate a vacantes verificadas.</p>
+                    </div>
+                    ' . $tabs . '
+                </div>';
                 $formContent = '
-
-                <div class="text-center mb-6">
-
-                    <h1 class="display text-3xl font-extrabold text-slate-900">Crear Perfil de Candidato</h1>
-
-                    <p class="mt-2 text-sm text-slate-500">Regístrate en menos de dos minutos y empieza a postularte a vacantes verificadas.</p>
-
-                </div>
-
-                ' . $tabs . '
-
+                <h2 class="form-heading">' . self::iconUser('w-5 h-5') . ' Datos personales</h2>
                 <form method="post" action="?action=register" enctype="multipart/form-data" class="space-y-4" id="idScanForm">
 
                     <input type="hidden" name="csrf" value="' . self::e($_SESSION['csrf']) . '">
@@ -1585,7 +1524,7 @@ abstract class PortalViewRenderer
 
                     <div>
 
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nombre Completo</label>
+                        <label for="idScanName" class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre completo</label>
 
                         <div class="relative">
 
@@ -1601,78 +1540,82 @@ abstract class PortalViewRenderer
 
                     ' . IdentityUI::idScanSection($idScan) . '
 
-                    <div>
+                    <div class="paired-fields">
+                        <div>
 
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Número del Documento</label>
+                            <label for="idScanDocument" class="block text-sm font-semibold text-slate-700 mb-1.5">Número del documento</label>
 
-                        <div class="relative">
+                            <div class="relative">
 
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconShield('w-5 h-5') . '</span>
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconShield('w-5 h-5') . '</span>
 
-                            <input required readonly name="cedula" id="idScanDocument" value="' . self::e($old['cedula'] ?? '') . '" inputmode="numeric" placeholder="Se completa con la lectura del documento" class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
+                                <input required readonly name="cedula" id="idScanDocument" value="' . self::e($old['cedula'] ?? '') . '" inputmode="numeric" placeholder="Lectura del documento" class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
 
-                        </div>
+                            </div>
 
-                        <p class="text-[11px] text-slate-400 mt-1">Cédula de ciudadanía o tarjeta de identidad (TI). Se completa con la lectura del reverso.</p>
-
-                    </div>
-
-                    <div>
-
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Fecha de nacimiento</label>
-
-                        <div class="relative">
-
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconCalendar('w-5 h-5') . '</span>
-
-                            <input required readonly name="birth_date" id="idScanBirthDate" type="date" max="' . self::e(date('Y-m-d')) . '" value="' . self::e($old['birth_date'] ?? '') . '" class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
+                            <p class="text-[11px] text-slate-400 mt-1">Cédula de ciudadanía o tarjeta de identidad (TI). Se completa con la lectura del reverso.</p>
 
                         </div>
 
-                        <p class="text-[11px] text-slate-400 mt-1">Se toma del documento que adjuntaste, no se puede editar.</p>
+                        <div>
 
+                            <label for="idScanBirthDate" class="block text-sm font-semibold text-slate-700 mb-1.5">Fecha de nacimiento</label>
+
+                            <div class="relative">
+
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconCalendar('w-5 h-5') . '</span>
+
+                                <input required readonly name="birth_date" id="idScanBirthDate" type="date" max="' . self::e(date('Y-m-d')) . '" value="' . self::e($old['birth_date'] ?? '') . '" class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
+
+                            </div>
+
+                            <p class="text-[11px] text-slate-400 mt-1">Se toma del documento que adjuntaste, no se puede editar.</p>
+
+                        </div>
                     </div>
-
+                    <h2 class="form-heading">' . self::iconLock('w-5 h-5') . ' Acceso a tu cuenta</h2>
                     <div>
 
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Correo Electrónico</label>
+                        <label for="register-email" class="block text-sm font-semibold text-slate-700 mb-1.5">Correo electrónico</label>
 
                         <div class="relative">
 
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconMail('w-5 h-5') . '</span>
 
-                            <input required name="email" type="email" value="' . self::e($old['email'] ?? '') . '" placeholder="ana@ejemplo.com" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
+                            <input required name="email" type="email" value="' . self::e($old['email'] ?? '') . '" placeholder="ana@ejemplo.com" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition" id="register-email">
 
                         </div>
 
                     </div>
 
-                    <div>
+                    <div class="paired-fields">
+                        <div>
 
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Contraseña</label>
+                            <label for="register-password" class="block text-sm font-semibold text-slate-700 mb-1.5">Contraseña</label>
 
-                        <div class="relative">
+                            <div class="relative">
 
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconLock('w-5 h-5') . '</span>
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconLock('w-5 h-5') . '</span>
 
-                            <input required name="password" type="password" placeholder="Mínimo 8 caracteres" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
+                                <input required name="password" type="password" placeholder="Mínimo 8 caracteres" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition" id="register-password">
 
-                        </div>
-
-                    </div>
-
-                    <div>
-
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Confirmar Contraseña</label>
-
-                        <div class="relative">
-
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconLock('w-5 h-5') . '</span>
-
-                            <input required name="password_confirm" type="password" placeholder="Repite tu contraseña" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
+                            </div>
 
                         </div>
 
+                        <div>
+
+                            <label for="register-password_confirm" class="block text-sm font-semibold text-slate-700 mb-1.5">Confirmar contraseña</label>
+
+                            <div class="relative">
+
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconLock('w-5 h-5') . '</span>
+
+                                <input required name="password_confirm" type="password" placeholder="Repite tu contraseña" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition" id="register-password_confirm">
+
+                            </div>
+
+                        </div>
                     </div>
 
                     <div class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900 flex items-start gap-2">
@@ -1705,33 +1648,34 @@ abstract class PortalViewRenderer
 
                 // Empresa
 
-                $formContent = '
+                $story = '
+                <div class="access-story">
+                    <img src="' . self::assetUrl('empresa.svg') . '" alt="" width="320" height="156">
+                    <div>
 
-                <div class="text-center mb-6">
-
-                    <h1 class="display text-3xl font-extrabold text-slate-900">Registrar Empresa</h1>
+                    <h1 class="yeb-title">Registra tu empresa</h1>
 
                     <p class="mt-2 text-sm text-slate-500">Publica ofertas laborales y conecta con el mejor talento joven disponible.</p>
-
-                </div>
-
-                ' . $tabs . '
-
+                    </div>
+                    ' . $tabs . '
+                </div>';
+                $formContent = '
+                <h2 class="form-heading">' . self::iconUser('w-5 h-5') . ' Datos del reclutador</h2>
                 <form method="post" action="?action=register_company" class="space-y-4">
 
                     <input type="hidden" name="csrf" value="' . self::e($_SESSION['csrf']) . '">
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="paired-fields">
 
                         <div>
 
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nombre del Reclutador</label>
+                            <label for="register_company-name" class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre del reclutador</label>
 
                             <div class="relative">
 
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconUser('w-5 h-5') . '</span>
 
-                                <input required name="name" value="' . self::e($old['name'] ?? '') . '" placeholder="Ej: Laura Cardona" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
+                                <input required name="name" value="' . self::e($old['name'] ?? '') . '" placeholder="Ej: Laura Cardona" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition" id="register_company-name">
 
                             </div>
 
@@ -1739,13 +1683,13 @@ abstract class PortalViewRenderer
 
                         <div>
 
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Cédula del Reclutador</label>
+                            <label for="register_company-cedula" class="block text-sm font-semibold text-slate-700 mb-1.5">Cédula del reclutador</label>
 
                             <div class="relative">
 
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconShield('w-5 h-5') . '</span>
 
-                                <input required name="cedula" value="' . self::e($old['cedula'] ?? '') . '" inputmode="numeric" pattern="[0-9.\s]{6,20}" placeholder="Ej: 1.020.203.040" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
+                                <input required name="cedula" value="' . self::e($old['cedula'] ?? '') . '" inputmode="numeric" pattern="[0-9.\s]{6,20}" placeholder="Ej: 1.020.203.040" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition" id="register_company-cedula">
 
                             </div>
 
@@ -1755,57 +1699,28 @@ abstract class PortalViewRenderer
 
                     <div>
 
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Correo Corporativo</label>
+                        <label for="register_company-email" class="block text-sm font-semibold text-slate-700 mb-1.5">Correo corporativo</label>
 
                         <div class="relative">
 
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconMail('w-5 h-5') . '</span>
 
-                            <input required name="email" type="email" value="' . self::e($old['email'] ?? '') . '" placeholder="laura@empresa.com" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
+                            <input required name="email" type="email" value="' . self::e($old['email'] ?? '') . '" placeholder="laura@empresa.com" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition" id="register_company-email">
 
                         </div>
 
                     </div>
 
-                    <div>
-
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Contraseña</label>
-
-                        <div class="relative">
-
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconLock('w-5 h-5') . '</span>
-
-                            <input required name="password" type="password" placeholder="Mínimo 8 caracteres" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
-
-                        </div>
-
-                    </div>
-
-                    <div>
-
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Confirmar Contraseña</label>
-
-                        <div class="relative">
-
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconLock('w-5 h-5') . '</span>
-
-                            <input required name="password_confirm" type="password" placeholder="Repite tu contraseña" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
-
-                        </div>
-
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
+                    <div class="paired-fields">
                         <div>
 
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nombre de la Empresa</label>
+                            <label for="register_company-password" class="block text-sm font-semibold text-slate-700 mb-1.5">Contraseña</label>
 
                             <div class="relative">
 
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconBuilding('w-5 h-5') . '</span>
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconLock('w-5 h-5') . '</span>
 
-                                <input required name="company_name" value="' . self::e($old['company_name'] ?? '') . '" placeholder="Ej: Innova Digital S.A.S." class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
+                                <input required name="password" type="password" placeholder="Mínimo 8 caracteres" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition" id="register_company-password">
 
                             </div>
 
@@ -1813,13 +1728,45 @@ abstract class PortalViewRenderer
 
                         <div>
 
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Ciudad Sede</label>
+                            <label for="register_company-password_confirm" class="block text-sm font-semibold text-slate-700 mb-1.5">Confirmar contraseña</label>
+
+                            <div class="relative">
+
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconLock('w-5 h-5') . '</span>
+
+                                <input required name="password_confirm" type="password" placeholder="Repite tu contraseña" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition" id="register_company-password_confirm">
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <h2 class="form-heading">' . self::iconBuilding('w-5 h-5') . ' Datos de la empresa</h2>
+                    <div class="paired-fields">
+
+                        <div>
+
+                            <label for="register_company-company_name" class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre de la empresa</label>
+
+                            <div class="relative">
+
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconBuilding('w-5 h-5') . '</span>
+
+                                <input required name="company_name" value="' . self::e($old['company_name'] ?? '') . '" placeholder="Ej: Innova Digital S.A.S." class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition" id="register_company-company_name">
+
+                            </div>
+
+                        </div>
+
+                        <div>
+
+                            <label for="register_company-city" class="block text-sm font-semibold text-slate-700 mb-1.5">Ciudad sede</label>
 
                             <div class="relative">
 
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">' . self::iconLocation('w-5 h-5') . '</span>
 
-                                <input required name="city" value="' . self::e($old['city'] ?? '') . '" placeholder="Ej: Bogotá o Medellín" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
+                                <input required name="city" value="' . self::e($old['city'] ?? '') . '" placeholder="Ej: Bogotá o Medellín" class="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition" id="register_company-city">
 
                             </div>
 
@@ -1857,35 +1804,32 @@ abstract class PortalViewRenderer
 
             return $alerts . '
 
-            <div class="min-h-[calc(100vh-220px)] flex items-center justify-center py-10 px-4">
-
-                <div class="w-full max-w-lg">
-
-                    <section class="rounded-3xl border border-slate-200/90 bg-white p-8 sm:p-10 shadow-xl shadow-slate-200/50">
-
-                        ' . $formContent . '
+            <div class="access-layout register-layout">
+                ' . $story . '
+                <section class="access-card yeb-card">
+                    ' . $formContent . '
 
 
 
                         <!-- Aviso Legal de Términos y Privacidad -->
 
-                        <div class="mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 text-center">
+                        <div class="access-notice">
 
                             <p class="text-xs text-slate-500 leading-relaxed">
 
-                                Al crear o haber creado una cuenta, aceptas nuestros nuestros <a href="?action=legal" target="_blank" class="font-bold text-[#17457c] underline hover:text-[#0f2d52]">[Términos de uso]</a>, politica de cookies y terminos y condicione.
+                                Al crear tu cuenta, aceptas nuestros <a href="?action=legal" target="_blank" class="font-bold text-[#17457c] underline hover:text-[#0f2d52]">Términos de uso</a> y la política de cookies.
 
                             </p>
 
                             <a href="?action=legal" target="_blank" class="mt-2.5 inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-[#17457c] hover:bg-blue-50/50 hover:border-blue-200 shadow-sm transition">
 
-                                ' . self::iconShield('w-3.5 h-3.5 text-[#17457c]') . ' <span>Ver Políticas Legales y Términos</span>
+                                ' . self::iconShield('w-3.5 h-3.5 text-[#17457c]') . ' <span>Consultar políticas legales</span>
 
                             </a>
 
                         </div>
 
-                        <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+                        <div class="mt-5 text-center">
 
                             <p class="text-sm text-slate-500">
 
@@ -1897,10 +1841,7 @@ abstract class PortalViewRenderer
 
                         </div>
 
-                    </section>
-
-                </div>
-
+                </section>
             </div>' . self::passwordMatchScript() . $scripts;
 
         }
@@ -2005,7 +1946,7 @@ abstract class PortalViewRenderer
 
             $cards .= '
 
-            <article class="landing-job-card min-w-0 rounded-3xl border border-slate-300/90 border-t-4 border-t-[#17457c] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg flex flex-col justify-between' . $hiddenCardClass . '"
+            <article class="landing-job-card min-w-0 yeb-card p-4 lg:p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg flex flex-col justify-between' . $hiddenCardClass . '"
 
                 data-title="' . self::e((string) ($job['title'] ?? '')) . '"
 
@@ -2019,16 +1960,14 @@ abstract class PortalViewRenderer
 
                 data-location="' . self::e(($job['city'] ?? '') . ' ' . ($job['work_mode'] ?? '')) . '">
 
-                <div class="min-w-0">
+                <div class="landing-summary min-w-0">
 
-                    <div class="flex items-center justify-between gap-3 mb-4">
-
-                        <div class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100 text-[#17457c] font-extrabold text-base border border-blue-100">
+                    <div class="company-mark display flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#17457c] font-bold text-2xl">
 
                             ' . strtoupper(substr($job['company_name'], 0, 1)) . '
 
-                        </div>
-
+                    </div>
+                    <div class="job-mode">
                         ' . $modePill . '
 
                     </div>
@@ -2039,7 +1978,7 @@ abstract class PortalViewRenderer
 
                     </h3>
 
-                    <p class="mt-1 text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+                    <p class="job-meta text-xs font-semibold text-slate-500 flex flex-wrap items-center gap-1.5">
 
                         <span class="min-w-0 break-words text-slate-800">' . self::e($job['company_name']) . '</span>
 
@@ -2049,19 +1988,19 @@ abstract class PortalViewRenderer
 
                     </p>
 
-                    <p class="mt-3.5 break-words text-xs leading-5 text-slate-600 line-clamp-3">' . self::e($job['description']) . '</p>
+                    <p class="job-description mt-3 text-sm leading-6 text-slate-600 line-clamp-2">' . self::e($job['description']) . '</p>
 
                 </div>
 
-                <div class="mt-6 border-t border-slate-100 pt-4">
+                <div class="mt-5 border-t border-slate-100 pt-4">
 
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap gap-3 items-center justify-between">
 
                         <div>
 
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Rango mensual</span>
+                            <span class="block text-xs font-medium text-slate-500">Salario mensual</span>
 
-                            <span class="inline-block mt-0.5 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-extrabold text-emerald-800">' . $salaryDisplay . '</span>
+                            <span class="inline-block mt-0.5 text-sm font-bold text-emerald-700">' . $salaryDisplay . '</span>
 
                         </div>
 
@@ -2079,7 +2018,7 @@ abstract class PortalViewRenderer
 
                             </form>'
 
-                : '<a href="?action=job_detail&id=' . $job['id'] . '" class="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#17457c] border border-[#12365f] px-3.5 py-2 rounded-xl transition hover:bg-[#12365f] shadow-sm">Ver detalle ' . self::iconArrowRight('w-3 h-3') . '</a>') . '
+                : '<a href="?action=job_detail&id=' . $job['id'] . '" class="inline-flex items-center gap-2 text-sm font-bold text-[#17457c] bg-blue-50 px-4 py-2.5 rounded-xl transition hover:bg-[#17457c] hover:text-white shadow-sm">Ver detalle ' . self::iconArrowRight('w-3 h-3') . '</a>') . '
 
                     </div>
 
@@ -2092,9 +2031,9 @@ abstract class PortalViewRenderer
 
 
         if (!$cards) {
-            $cards = '<div class="col-span-full py-16 text-center text-slate-500 text-sm">
+            $cards = '<div class="col-span-full rounded-2xl bg-white px-5 py-10 text-center text-slate-500 text-sm">
                 <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">' . self::iconSearch('w-6 h-6') . '</div>
-                <p class="font-bold text-slate-700 text-base">No se encontraron vacantes con los terminos de busqueda</p>
+                <p class="font-bold text-slate-700 text-base">No se encontraron vacantes con los términos de búsqueda</p>
                 <p class="text-xs text-slate-400 mt-1">Prueba con palabras clave como Barista, Panadero, Desarrollador, Ventas o cambia la ciudad.</p>
                 <a href="./#vacantes" class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#17457c] px-4 py-2 text-xs font-bold text-white hover:bg-[#12365f] transition">Ver todas las vacantes disponibles</a>
             </div>';
@@ -2102,70 +2041,74 @@ abstract class PortalViewRenderer
 
         return $alerts . '
 
-        <!-- HERO SECTION -->
+        <section aria-labelledby="landingTitle">
+            <div class="landing-hero">
+                <div class="pt-1 pb-5 md:pb-6">
+                    <h1 id="landingTitle" class="display font-bold">Tu próximo empleo<br><span>empieza aquí<span class="text-amber-500">.</span></span></h1>
+                    <p class="mt-3 text-slate-600">Vacantes para jóvenes con o sin experiencia.</p>
+                </div>
+                <img src="' . self::assetUrl('valle.svg') . '" width="560" height="232" alt="">
+            </div>
+            <section id="vacantes" aria-labelledby="landingJobsTitle">
+                <div>
+                    <form id="landingSearchForm" class="relative grid gap-2 rounded-2xl bg-white p-2.5 text-left md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto]" method="get" action="./#vacantes">
+                        <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-1">
+                            <span class="text-slate-400">' . self::iconSearch('w-5 h-5') . '</span>
+                            <input id="landingSearchQuery" name="q" value="' . self::e($q) . '" aria-label="Cargo, palabra clave o empresa" placeholder="Cargo o empresa" class="min-w-0 w-full bg-transparent py-2.5 text-slate-900 outline-none text-sm placeholder-slate-500">
+                        </div>
+                        <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-1">
+                            <span class="text-slate-400">' . self::iconLocation('w-5 h-5') . '</span>
+                            <input id="landingSearchLocation" name="location" value="' . self::e($location) . '" aria-label="Ciudad o modalidad" placeholder="Ciudad o modalidad" class="min-w-0 w-full bg-transparent py-2.5 text-slate-900 outline-none text-sm placeholder-slate-500">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#17457c] px-7 py-3 font-bold text-white transition hover:bg-[#12365f] text-sm shadow-md">
+                                ' . self::iconSearch('w-4 h-4') . ' Buscar empleos
+                            </button>
+                            <button type="button" id="landingClearSearch" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs font-bold text-slate-600 hover:bg-slate-100 transition' . ($hasSearch ? '' : ' hidden') . '" title="Limpiar busqueda">✕</button>
+                        </div>
+                    </form>
 
-        <section class="landing-hero relative -mx-5 overflow-hidden px-5 py-16 text-white md:-mx-8 md:px-8 md:py-24 rounded-3xl mt-4 mb-12 shadow-xl">
-
-            <div class="absolute inset-0 bg-gradient-to-r from-[#09172a]/95 via-[#0f2b48]/90 to-[#0d2138]/95"></div>
-
-            <div class="relative mx-auto max-w-5xl text-center">
-
-                <div class="inline-flex items-center gap-2 rounded-full bg-blue-500/10 border border-blue-400/20 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-blue-200 mb-6 backdrop-blur">
-
-                    ' . self::iconSpark('w-3.5 h-3.5 text-amber-400') . ' Plataforma de Empleo Juvenil · Youth Employment Bridge
+                    <!-- Búsquedas populares -->
+                    <div class="landing-tags mt-3 flex md:flex-wrap items-center gap-2 text-xs">
+                        <span class="hidden md:inline text-slate-600 font-semibold mr-1">Búsquedas populares</span>
+                        <a href="./?location=Remote#vacantes" class="transition">Remoto</a>
+                        <a href="./?location=Medellin#vacantes" class="transition">Medellín</a>
+                        <a href="./?location=Bogota#vacantes" class="transition">Bogotá</a>
+                        <a href="./?q=Barista#vacantes" class="transition">Barista</a>
+                        <a href="./?q=Panadero#vacantes" class="transition">Panadero</a>
+                        <a href="./?q=Ventas#vacantes" class="transition">Ventas</a>
+                        <a href="./?q=Desarrollador#vacantes" class="transition">Desarrollador</a>
+                        <a href="./?q=Junior#vacantes" class="transition">Junior</a>
+                    </div>
 
                 </div>
-
-                <h1 class="display text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.15] text-white max-w-4xl mx-auto">
-
-                    El próximo gran paso de tu carrera profesional <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-200">empieza aquí.</span>
-
-                </h1>
-
-                <p class="mt-6 max-w-2xl mx-auto text-base sm:text-lg leading-relaxed text-slate-300">
-
-                    Conectamos a estudiantes, recién egresados y talentos emergentes con empresas que apuestan por la motivación, el aprendizaje y el potencial real.
-
-                </p>
-
-
-
-                                <!-- SEARCH FORM -->
-                <form id="landingSearchForm" class="relative z-10 mt-10 grid gap-3 rounded-2xl bg-white p-3.5 shadow-2xl text-left md:grid-cols-[1.2fr_1fr_auto] max-w-4xl mx-auto" method="get" action="./#vacantes">
-                    <div class="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-1">
-                        <span class="text-slate-400">' . self::iconSearch('w-5 h-5') . '</span>
-                        <input id="landingSearchQuery" name="q" value="' . self::e($q) . '" placeholder="Cargo, palabra clave o empresa (ej: Barista, Panadero, Desarrollador)" class="w-full py-2.5 text-slate-900 outline-none text-sm placeholder-slate-400">
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-5 md:mt-7 mb-4">
+                    <h2 class="display text-2xl sm:text-3xl font-bold text-slate-900" id="landingJobsTitle">Vacantes destacadas</h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="landingJobCount" aria-live="polite" class="text-sm font-semibold text-slate-600">
+                            ' . count($featuredJobs) . ' de ' . count($matchedJobs) . ' vacantes ' . ($hasSearch ? 'encontradas' : 'activas') . '
+                        </span>
+                        ' . ($hasSearch ? '<a href="./#vacantes" class="text-xs font-bold text-[#17457c] hover:underline bg-blue-50 border border-blue-200 px-3 py-1 rounded-full transition">Limpiar filtro</a>' : '') . '
                     </div>
-                    <div class="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-1">
-                        <span class="text-slate-400">' . self::iconLocation('w-5 h-5') . '</span>
-                        <input id="landingSearchLocation" name="location" value="' . self::e($location) . '" placeholder="Ciudad o modalidad (ej: Medellin, Bogota, Remoto)" class="w-full py-2.5 text-slate-900 outline-none text-sm placeholder-slate-400">
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#17457c] px-7 py-3 font-bold text-white transition hover:bg-[#12365f] text-sm shadow-md">
-                            ' . self::iconSearch('w-4 h-4') . ' Buscar Empleos
-                        </button>
-                        <button type="button" id="landingClearSearch" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs font-bold text-slate-600 hover:bg-slate-100 transition' . ($hasSearch ? '' : ' hidden') . '" title="Limpiar busqueda">✕</button>
-                    </div>
-                </form>
-
-<!-- QUICK TAGS -->
-                <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
-                    <span class="text-slate-400 font-semibold">Busquedas populares:</span>
-                    <a href="./?location=Remote#vacantes" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-1 text-white transition">Remoto</a>
-                    <a href="./?location=Medellin#vacantes" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-1 text-white transition">Medellin</a>
-                    <a href="./?location=Bogota#vacantes" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-1 text-white transition">Bogota</a>
-                    <a href="./?q=Barista#vacantes" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-1 text-white transition">Barista</a>
-                    <a href="./?q=Panadero#vacantes" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-1 text-white transition">Panadero</a>
-                    <a href="./?q=Ventas#vacantes" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-1 text-white transition">Ventas</a>
-                    <a href="./?q=Desarrollador#vacantes" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-1 text-white transition">Desarrollador</a>
-                    <a href="./?q=Junior#vacantes" class="rounded-lg bg-white/10 hover:bg-white/20 px-3 py-1 text-white transition">Junior</a>
                 </div>
+                <div class="landing-results text-slate-800">' . $cards . '</div>
+                <div id="landingJobsEmpty" class="col-span-full rounded-2xl bg-white px-5 py-10 text-center text-slate-500 text-sm" style="display:none;">
+                    <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">' . self::iconSearch('w-6 h-6') . '</div>
+                    <p class="font-bold text-slate-700 text-base">No se encontraron vacantes con los términos de búsqueda</p>
+                    <p class="text-xs text-slate-400 mt-1">Prueba con palabras clave como Barista, Panadero, Desarrollador, Ventas o cambia la ciudad.</p>
+                </div>
+                ' . (count($matchedJobs) > 8 ? '
+                <div id="landingViewAllWrap" class="mt-6 text-center">
+                    <a id="landingViewAll" href="?action=search' . ($hasSearch ? '&q=' . rawurlencode($q) . '&location=' . rawurlencode($location) : '') . '" class="inline-flex items-center gap-2 rounded-xl bg-[#17457c] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#12365f] hover:shadow-md">
+                        <span>Ver todas las ' . count($matchedJobs) . ' vacantes en el buscador avanzado</span> ' . self::iconArrowRight('w-4 h-4') . '
+                    </a>
+                </div>' : '') . '
+            </section>
 
-                <!-- 4 HERO HIGHLIGHTS -->
+            <div class="mt-10 rounded-2xl bg-[#0f2b48] p-6">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 text-left">
 
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12 pt-8 border-t border-white/10 text-left">
-
-                    <div class="flex items-center gap-3">
+                    <div class="flex flex-col items-start sm:flex-row sm:items-center gap-2 sm:gap-3">
 
                         <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/10 text-amber-400">' . self::iconCheck('w-5 h-5') . '</div>
 
@@ -2173,13 +2116,13 @@ abstract class PortalViewRenderer
 
                             <p class="text-sm font-bold text-white">100% Verificado</p>
 
-                            <p class="text-xs text-slate-400">Empresas autenticadas</p>
+                            <p class="text-xs text-slate-300">Empresas autenticadas</p>
 
                         </div>
 
                     </div>
 
-                    <div class="flex items-center gap-3">
+                    <div class="flex flex-col items-start sm:flex-row sm:items-center gap-2 sm:gap-3">
 
                         <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/10 text-blue-400">' . self::iconBriefcase('w-5 h-5') . '</div>
 
@@ -2187,13 +2130,13 @@ abstract class PortalViewRenderer
 
                             <p class="text-sm font-bold text-white">Sin Barreras</p>
 
-                            <p class="text-xs text-slate-400">Vacantes de entrada y junior</p>
+                            <p class="text-xs text-slate-300">Vacantes de entrada y junior</p>
 
                         </div>
 
                     </div>
 
-                    <div class="flex items-center gap-3">
+                    <div class="flex flex-col items-start sm:flex-row sm:items-center gap-2 sm:gap-3">
 
                         <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/10 text-emerald-400">' . self::iconClock('w-5 h-5') . '</div>
 
@@ -2201,13 +2144,13 @@ abstract class PortalViewRenderer
 
                             <p class="text-sm font-bold text-white">Proceso Ágil</p>
 
-                            <p class="text-xs text-slate-400">Trazabilidad en tiempo real</p>
+                            <p class="text-xs text-slate-300">Trazabilidad en tiempo real</p>
 
                         </div>
 
                     </div>
 
-                    <div class="flex items-center gap-3">
+                    <div class="flex flex-col items-start sm:flex-row sm:items-center gap-2 sm:gap-3">
 
                         <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/10 text-purple-400">' . self::iconShield('w-5 h-5') . '</div>
 
@@ -2215,7 +2158,7 @@ abstract class PortalViewRenderer
 
                             <p class="text-sm font-bold text-white">Acceso Gratuito</p>
 
-                            <p class="text-xs text-slate-400">Sin costos para candidatos</p>
+                            <p class="text-xs text-slate-300">Sin costos para candidatos</p>
 
                         </div>
 
@@ -2229,158 +2172,100 @@ abstract class PortalViewRenderer
 
 
 
-        <!-- VALUE PROPOSITION (3 PILLARS) -->
+        <div class="landing-guide">
+            <section>
+                <h2 class="display font-bold text-slate-900">¿Qué ofrece YEB?</h2>
+                <div class="grid gap-4">
 
-        <section class="my-8 rounded-3xl bg-white border border-slate-300/90 p-8 md:p-10 shadow-sm">
+                    <article class="landing-step rounded-2xl p-3 transition hover:bg-white hover:shadow-md">
 
-            <div class="text-center max-w-2xl mx-auto mb-10">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-[#17457c] ">
 
-                <span class="text-xs font-bold uppercase tracking-widest text-[#17457c]">Propuesta de Valor</span>
+                            ' . self::iconUser('w-6 h-6') . '
 
-                <h2 class="display text-3xl font-extrabold text-slate-900 mt-1">Diseñado para cerrar la brecha laboral juvenil</h2>
+                        </div>
 
-                <p class="text-sm text-slate-500 mt-2">Construimos una experiencia simple, transparente y enfocada en resultados para ambas partes.</p>
+                        <h3 class="text-lg font-bold text-slate-900">Para candidatos</h3>
 
-            </div>
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Crea tu perfil profesional, adjunta tu hoja de vida y postúlate a oportunidades donde se valora tu talento por encima de años de experiencia.</p>
 
-            <div class="grid gap-6 md:grid-cols-3">
+                    </article>
 
-                <article class="rounded-3xl border border-blue-200/80 border-t-4 border-t-[#17457c] bg-gradient-to-b from-blue-50/50 to-white p-7 shadow-sm transition hover:shadow-md">
+                    <article class="landing-step rounded-2xl p-3 transition hover:bg-white hover:shadow-md">
 
-                    <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#17457c] mb-5">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 ">
 
-                        ' . self::iconUser('w-6 h-6') . '
+                            ' . self::iconBuilding('w-6 h-6') . '
+
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900">Para empresas</h3>
+
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Publica vacantes en minutos, filtra por modalidad y evalúa candidatos calificados con acceso directo a sus hojas de vida.</p>
+
+                    </article>
+
+                    <article class="landing-step rounded-2xl p-3 transition hover:bg-white hover:shadow-md">
+
+                        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ">
+
+                            ' . self::iconShield('w-6 h-6') . '
+
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900">Seguimiento de postulaciones</h3>
+
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Consulta si tu postulación está pendiente, en revisión, en entrevista o en selección.</p>
+
+                    </article>
+
+                </div>
+            </section>
+            <section>
+                <h2 class="display font-bold text-slate-900">Cómo postularte</h2>
+                <div class="yeb-card grid gap-6 p-5 md:p-6">
+
+                    <div class="landing-step">
+
+                        <span class="inline-flex items-center justify-center rounded-2xl bg-blue-600 text-white text-sm font-extrabold h-10 w-10 shadow-sm">01</span>
+
+                        <h3 class="text-lg font-bold text-slate-900">Crea tu perfil digital</h3>
+
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Registra tus datos personales, formación académica, habilidades técnicas y adjunta tu hoja de vida en PDF o Word.</p>
 
                     </div>
 
-                    <h3 class="text-lg font-bold text-slate-900">Para Candidatos Jóvenes</h3>
+                    <div class="landing-step">
 
-                    <p class="mt-2 text-sm text-slate-600 leading-relaxed">Crea tu perfil profesional, adjunta tu hoja de vida y postúlate a oportunidades donde se valora tu talento por encima de años de experiencia.</p>
+                        <span class="inline-flex items-center justify-center rounded-2xl bg-amber-500 text-white text-sm font-extrabold h-10 w-10 shadow-sm">02</span>
 
-                </article>
+                        <h3 class="text-lg font-bold text-slate-900">Postúlate en un clic</h3>
 
-                <article class="rounded-3xl border border-blue-200/80 border-t-4 border-t-[#17457c] bg-gradient-to-b from-blue-50/50 to-white p-7 shadow-sm transition hover:shadow-md">
-
-                    <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 mb-5">
-
-                        ' . self::iconBuilding('w-6 h-6') . '
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Filtra vacantes por modalidad (remoto, híbrido, presencial) y postula directamente a aquellas que se ajusten a tus intereses.</p>
 
                     </div>
 
-                    <h3 class="text-lg font-bold text-slate-900">Para Empresas Contratantes</h3>
+                    <div class="landing-step">
 
-                    <p class="mt-2 text-sm text-slate-600 leading-relaxed">Publica vacantes en minutos, filtra por modalidad y evalúa candidatos calificados con acceso directo a sus hojas de vida.</p>
+                        <span class="inline-flex items-center justify-center rounded-2xl bg-emerald-600 text-white text-sm font-extrabold h-10 w-10 shadow-sm">03</span>
 
-                </article>
+                        <h3 class="text-lg font-bold text-slate-900">Conéctate y avanza</h3>
 
-                <article class="rounded-3xl border border-blue-200/80 border-t-4 border-t-[#17457c] bg-gradient-to-b from-blue-50/50 to-white p-7 shadow-sm transition hover:shadow-md">
-
-                    <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 mb-5">
-
-                        ' . self::iconShield('w-6 h-6') . '
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Recibe notificaciones sobre cambios de estado en tus postulaciones y da el salto hacia tu primera gran oportunidad profesional.</p>
 
                     </div>
 
-                    <h3 class="text-lg font-bold text-slate-900">Seguimiento Transparente</h3>
-
-                    <p class="mt-2 text-sm text-slate-600 leading-relaxed">Sin incertidumbre ni postulaciones perdidas. Conoce el estado exacto de tu proceso (pendiente, en revisión, entrevista o selección).</p>
-
-                </article>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- JOB FEED SECTION -->
-        <section class="my-8 rounded-3xl bg-[#dfe8f3] border border-slate-300/90 p-6 sm:p-8 md:p-10 shadow-inner" id="vacantes">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-widest text-[#17457c]">Explora Oportunidades</span>
-                    <h2 class="display text-3xl font-extrabold text-slate-900 mt-1">Vacantes Destacadas</h2>
-                    ' . ($hasSearch ? '<p class="mt-1 text-sm text-slate-500">Mostrando las 8 mejores coincidencias para tu busqueda.</p>' : '<p class="mt-1 text-sm text-slate-500">Oportunidades laborales para jovenes con o sin experiencia previa.</p>') . '
                 </div>
-                <div class="flex items-center gap-2">
-                    <span id="landingJobCount" class="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-300 px-3.5 py-1.5 text-xs font-bold text-[#17457c] shadow-sm">
-                        ' . count($featuredJobs) . ' de ' . count($matchedJobs) . ' vacantes ' . ($hasSearch ? 'encontradas' : 'activas') . '
-                    </span>
-                    ' . ($hasSearch ? '<a href="./#vacantes" class="text-xs font-bold text-[#17457c] hover:underline bg-blue-50 border border-blue-200 px-3 py-1 rounded-full transition">Limpiar filtro</a>' : '') . '
-                </div>
-            </div>
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">' . $cards . '</div>
-            <div id="landingJobsEmpty" class="col-span-full py-16 text-center text-slate-500 text-sm" style="display:none;">
-                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">' . self::iconSearch('w-6 h-6') . '</div>
-                <p class="font-bold text-slate-700 text-base">No se encontraron vacantes con los terminos de busqueda</p>
-                <p class="text-xs text-slate-400 mt-1">Prueba con palabras clave como Barista, Panadero, Desarrollador, Ventas o cambia la ciudad.</p>
-            </div>
-            ' . (count($matchedJobs) > 8 ? '
-            <div id="landingViewAllWrap" class="mt-10 text-center">
-                <a id="landingViewAll" href="?action=search' . ($hasSearch ? '&q=' . rawurlencode($q) . '&location=' . rawurlencode($location) : '') . '" class="inline-flex items-center gap-2 rounded-2xl bg-[#17457c] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/10 transition hover:bg-[#12365f] hover:shadow-xl">
-                    <span>Ver todas las ' . count($matchedJobs) . ' vacantes en el buscador avanzado</span> ' . self::iconArrowRight('w-4 h-4') . '
-                </a>
-            </div>' : '') . '
-        </section>
-
-        <!-- HOW IT WORKS (3 STEPS) -->
-
-        <section class="my-8 rounded-3xl bg-gradient-to-br from-white via-[#f8fafc] to-amber-50/50 border border-slate-300/90 p-8 md:p-12 shadow-sm">
-
-            <div class="text-center max-w-2xl mx-auto mb-12">
-
-                <span class="text-xs font-bold uppercase tracking-widest text-[#17457c]">Paso a Paso</span>
-
-                <h2 class="display text-3xl font-extrabold text-slate-900 mt-1">¿Cómo funciona la plataforma?</h2>
-
-                <p class="text-sm text-slate-500 mt-2">Un proceso directo y sin fricción pensado para perfiles en inicio de carrera.</p>
-
-            </div>
-
-            <div class="grid gap-8 md:grid-cols-3">
-
-                <div class="rounded-3xl border border-slate-300/90 border-t-4 border-t-[#17457c] bg-white p-7 shadow-sm relative">
-
-                    <span class="inline-flex items-center justify-center rounded-2xl bg-blue-600 text-white text-xl font-extrabold h-12 w-12 mb-4 shadow-sm">01</span>
-
-                    <h3 class="text-lg font-bold text-slate-900">Crea tu perfil digital</h3>
-
-                    <p class="mt-2 text-sm text-slate-600 leading-relaxed">Registra tus datos personales, formación académica, habilidades técnicas y adjunta tu hoja de vida en PDF o Word.</p>
-
-                </div>
-
-                <div class="rounded-3xl border border-slate-300/90 border-t-4 border-t-[#17457c] bg-white p-7 shadow-sm relative">
-
-                    <span class="inline-flex items-center justify-center rounded-2xl bg-amber-500 text-white text-xl font-extrabold h-12 w-12 mb-4 shadow-sm">02</span>
-
-                    <h3 class="text-lg font-bold text-slate-900">Postúlate en un clic</h3>
-
-                    <p class="mt-2 text-sm text-slate-600 leading-relaxed">Filtra vacantes por modalidad (remoto, híbrido, presencial) y postula directamente a aquellas que se ajusten a tus intereses.</p>
-
-                </div>
-
-                <div class="rounded-3xl border border-slate-300/90 border-t-4 border-t-[#17457c] bg-white p-7 shadow-sm relative">
-
-                    <span class="inline-flex items-center justify-center rounded-2xl bg-emerald-600 text-white text-xl font-extrabold h-12 w-12 mb-4 shadow-sm">03</span>
-
-                    <h3 class="text-lg font-bold text-slate-900">Conéctate y avanza</h3>
-
-                    <p class="mt-2 text-sm text-slate-600 leading-relaxed">Recibe notificaciones sobre cambios de estado en tus postulaciones y da el salto hacia tu primera gran oportunidad profesional.</p>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
+            </section>
+        </div>
 
         <!-- DUAL CTA BANNER -->
 
-        <section class="py-12 border-t border-slate-200/80">
+        <section class="mt-12">
 
             <div class="grid gap-6 md:grid-cols-2">
 
-                <div class="rounded-3xl bg-gradient-to-br from-[#102a43] to-[#1e40af] p-8 text-white shadow-md">
+                <div class="rounded-2xl bg-gradient-to-br from-[#102a43] to-[#17457c] p-6 sm:p-8 text-white shadow-sm">
 
                     <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 mb-5">' . self::iconBuilding('w-6 h-6 text-white') . '</div>
 
@@ -2396,7 +2281,7 @@ abstract class PortalViewRenderer
 
                 </div>
 
-                <div class="rounded-3xl border-2 border-emerald-300/90 bg-gradient-to-br from-emerald-50/90 via-teal-50/70 to-blue-50/80 p-8 shadow-md">
+                <div class="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-6 sm:p-8 shadow-sm">
 
                     <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#17457c] mb-5">' . self::iconUser('w-6 h-6') . '</div>
 
@@ -2692,35 +2577,21 @@ abstract class PortalViewRenderer
 
         return '
 
-        <div class="min-h-[calc(100vh-220px)] py-10 px-4 md:px-8 bg-slate-50/50">
+        <div class="legal-layout">
 
-            <div class="max-w-5xl mx-auto">
+            <div class="max-w-6xl mx-auto">
 
                 <!-- Migas / Volver -->
 
-                <div class="mb-6 flex items-center justify-between">
+                <div class="mb-6 flex flex-wrap gap-3 items-center justify-between">
 
                     <a href="./" class="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-[#17457c] transition">
 
-                        ' . self::iconArrowLeft('w-4 h-4') . ' Volver al Portal
+                        ' . self::iconArrowLeft('w-4 h-4') . ' Volver al portal
 
                     </a>
 
-                    <div class="flex items-center gap-2">
 
-                        <a href="?action=register" class="inline-flex items-center gap-1.5 rounded-xl bg-[#17457c] text-white text-xs font-bold px-4 py-2 hover:bg-[#12365f] shadow-sm transition">
-
-                            Crear Cuenta
-
-                        </a>
-
-                        <a href="?action=login" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold px-4 py-2 hover:bg-slate-100 shadow-sm transition">
-
-                            Iniciar Sesión
-
-                        </a>
-
-                    </div>
 
                 </div>
 
@@ -2728,33 +2599,26 @@ abstract class PortalViewRenderer
 
                 <!-- Cabecera Oficial -->
 
-                <div class="rounded-3xl border border-slate-200/90 bg-white p-8 md:p-12 shadow-sm mb-8 text-center relative overflow-hidden">
+                <div class="legal-intro">
+                    <div>
 
-                    <div class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#17457c] border border-blue-200 mb-4">
-
-                        ' . self::iconShield('w-4 h-4 text-[#17457c]') . ' Marco Legal Institucional
-
-                    </div>
-
-                    <h1 class="display text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 leading-tight mb-4">
-
-                        POLÍTICAS LEGALES, TRATAMIENTO DE DATOS PERSONALES Y TÉRMINOS DE USO
-
+                    <h1 class="yeb-title mb-4">
+                        Políticas legales, tratamiento de datos personales y términos de uso
                     </h1>
 
                     <p class="text-base sm:text-lg font-bold text-[#17457c] tracking-wide mb-2">
 
-                        PLATAFORMA YOUTH EMPLOYMENT BRIDGE (YEB)
+                        Plataforma Youth Employment Bridge (YEB)
 
                     </p>
 
-                    <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto">
+                    <p class="text-xs sm:text-sm text-slate-500 max-w-2xl">
 
                         Centro de Tecnología de la Manufactura Avanzada (CTMA) &middot; Servicio Nacional de Aprendizaje (SENA) &middot; Ficha 3223875 &middot; ADSO
 
                     </p>
 
-                    <div class="mt-6 flex flex-wrap justify-center gap-2 text-[11px] font-semibold text-slate-600">
+                    <div class="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold text-slate-600">
 
                         <span class="rounded-lg bg-slate-100 border border-slate-200 px-3 py-1">Ley Estatutaria 1581 de 2012</span>
 
@@ -2772,45 +2636,36 @@ abstract class PortalViewRenderer
 
 
 
-                <!-- Navegación de Secciones Rápidas -->
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
-
-                    <a href="#seccion-1" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-[#17457c] hover:shadow-md transition group">
-
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#17457c] block mb-1">Sección I</span>
-
-                        <strong class="text-sm text-slate-800 group-hover:text-[#17457c] block leading-snug">Tratamiento de Datos Personales</strong>
-
-                        <span class="text-xs text-slate-400 mt-1 block">Ley 1581 / Dec. 1377 / PQRS</span>
-
-                    </a>
-
-                    <a href="#seccion-2" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-[#17457c] hover:shadow-md transition group">
-
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#17457c] block mb-1">Sección II</span>
-
-                        <strong class="text-sm text-slate-800 group-hover:text-[#17457c] block leading-snug">Política de Cookies</strong>
-
-                        <span class="text-xs text-slate-400 mt-1 block">Cookies técnicas, CSRF y control</span>
-
-                    </a>
-
-                    <a href="#seccion-3" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-[#17457c] hover:shadow-md transition group">
-
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#17457c] block mb-1">Sección III</span>
-
-                        <strong class="text-sm text-slate-800 group-hover:text-[#17457c] block leading-snug">Términos y Condiciones</strong>
-
-                        <span class="text-xs text-slate-400 mt-1 block">Gratuidad, roles y Ley 2300</span>
-
-                    </a>
-
+                    <img src="' . self::assetUrl('privacidad.svg') . '" width="320" height="156" alt="">
                 </div>
 
-
-
-                <div class="space-y-8">
+                <div class="legal-reader">
+                    <nav class="legal-index yeb-card" aria-label="Índice de políticas">
+                        <div>
+                            <a class="legal-major" href="#seccion-1">' . self::iconShield('w-4 h-4') . ' Datos personales</a>
+                            <a href="#tema-1-1">1.1 · Responsables y normativa</a>
+                            <a href="#tema-1-2">1.2 · Datos que recopilamos</a>
+                            <a href="#tema-1-3">1.3 · Finalidades del tratamiento</a>
+                            <a href="#tema-1-4">1.4 · Menores de edad</a>
+                            <a href="#tema-1-5">1.5 · Derechos y solicitudes PQRS</a>
+                            <a href="#tema-1-6">1.6 · Seguridad y transferencias</a>
+                        </div>
+                        <div>
+                            <a class="legal-major" href="#seccion-2">' . self::iconEyeOff('w-4 h-4') . ' Cookies</a>
+                            <a href="#tema-2-1">2.1 · Tipos de cookies</a>
+                            <a href="#tema-2-2">2.2 · Consentimiento</a>
+                            <a href="#tema-2-3">2.3 · Control en el navegador</a>
+                        </div>
+                        <div>
+                            <a class="legal-major" href="#seccion-3">' . self::iconDocument('w-4 h-4') . ' Términos de uso</a>
+                            <a href="#tema-3-1">3.1 · Registro y gratuidad</a>
+                            <a href="#tema-3-2">3.2 · Vacantes y moderación</a>
+                            <a href="#tema-3-3">3.3 · Propiedad intelectual</a>
+                            <a href="#tema-3-4">3.4 · Retracto y pagos</a>
+                            <a href="#tema-3-5">3.5 · Contacto comercial</a>
+                        </div>
+                    </nav>
+                    <div class="legal-text space-y-8">
 
                     <!-- ==============================================
 
@@ -2818,7 +2673,7 @@ abstract class PortalViewRenderer
 
                          ============================================== -->
 
-                    <section id="seccion-1" class="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-10 shadow-sm">
+                    <section id="seccion-1" class="yeb-card p-4 sm:p-8 shadow-sm">
 
                         <div class="flex items-center gap-3 border-b border-slate-100 pb-5 mb-6">
 
@@ -2830,11 +2685,10 @@ abstract class PortalViewRenderer
 
                             <div>
 
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#17457c]">Normativa de Privacidad y Hábeas Data</span>
 
                                 <h2 class="display text-2xl md:text-3xl font-extrabold text-slate-900">
 
-                                    1. SECCIÓN I: POLÍTICA DE TRATAMIENTO DE DATOS PERSONALES
+                                    Política de tratamiento de datos personales
 
                                 </h2>
 
@@ -2850,7 +2704,7 @@ abstract class PortalViewRenderer
 
                         <div class="mb-8">
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-1-1" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">1.1</span>
 
@@ -2928,7 +2782,7 @@ abstract class PortalViewRenderer
 
                         <div class="mb-8">
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-1-2" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">1.2</span>
 
@@ -3046,7 +2900,7 @@ abstract class PortalViewRenderer
 
                         <div class="mb-8">
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-1-3" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">1.3</span>
 
@@ -3102,7 +2956,7 @@ abstract class PortalViewRenderer
 
                         <div class="mb-8">
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-1-4" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">1.4</span>
 
@@ -3158,7 +3012,7 @@ abstract class PortalViewRenderer
 
                         <div class="mb-8">
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-1-5" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">1.5</span>
 
@@ -3244,7 +3098,7 @@ abstract class PortalViewRenderer
 
                         <div>
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-1-6" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">1.6</span>
 
@@ -3292,7 +3146,7 @@ abstract class PortalViewRenderer
 
                          ============================================== -->
 
-                    <section id="seccion-2" class="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-10 shadow-sm">
+                    <section id="seccion-2" class="yeb-card p-4 sm:p-8 shadow-sm">
 
                         <div class="flex items-center gap-3 border-b border-slate-100 pb-5 mb-6">
 
@@ -3304,11 +3158,10 @@ abstract class PortalViewRenderer
 
                             <div>
 
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#17457c]">Transparencia Digital y Privacidad Técnica</span>
 
                                 <h2 class="display text-2xl md:text-3xl font-extrabold text-slate-900">
 
-                                    2. SECCIÓN II: POLÍTICA DE COOKIES Y TECNOLOGÍAS DE RASTREO
+                                    Política de cookies y tecnologías de rastreo
 
                                 </h2>
 
@@ -3322,7 +3175,7 @@ abstract class PortalViewRenderer
 
                         <div class="mb-8">
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-2-1" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">2.1</span>
 
@@ -3394,7 +3247,7 @@ abstract class PortalViewRenderer
 
                         <div class="mb-8">
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-2-2" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">2.2</span>
 
@@ -3456,7 +3309,7 @@ abstract class PortalViewRenderer
 
                         <div>
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-2-3" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">2.3</span>
 
@@ -3538,7 +3391,7 @@ abstract class PortalViewRenderer
 
                          ============================================== -->
 
-                    <section id="seccion-3" class="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-10 shadow-sm">
+                    <section id="seccion-3" class="yeb-card p-4 sm:p-8 shadow-sm">
 
                         <div class="flex items-center gap-3 border-b border-slate-100 pb-5 mb-6">
 
@@ -3550,11 +3403,10 @@ abstract class PortalViewRenderer
 
                             <div>
 
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#17457c]">Condiciones Vinculantes del Servicio</span>
 
                                 <h2 class="display text-2xl md:text-3xl font-extrabold text-slate-900">
 
-                                    3. SECCIÓN III: TÉRMINOS Y CONDICIONES DE USO
+                                    Términos y condiciones de uso
 
                                 </h2>
 
@@ -3570,7 +3422,7 @@ abstract class PortalViewRenderer
 
                         <div class="mb-8">
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-3-1" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">3.1</span>
 
@@ -3688,7 +3540,7 @@ abstract class PortalViewRenderer
 
                         <div class="mb-8">
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-3-2" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">3.2</span>
 
@@ -3740,7 +3592,7 @@ abstract class PortalViewRenderer
 
                         <div class="mb-8">
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-3-3" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">3.3</span>
 
@@ -3812,7 +3664,7 @@ abstract class PortalViewRenderer
 
                         <div class="mb-8">
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-3-4" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">3.4</span>
 
@@ -3868,7 +3720,7 @@ abstract class PortalViewRenderer
 
                         <div>
 
-                            <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <h3 id="tema-3-5" class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
 
                                 <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 text-[#17457c] text-xs font-bold">3.5</span>
 
@@ -3936,6 +3788,7 @@ abstract class PortalViewRenderer
 
 
 
+                </div>
                 <!-- Footer Call to Action -->
 
                 <div class="mt-8 rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50 to-indigo-50/50 p-6 sm:p-8 text-center">
@@ -3954,6 +3807,21 @@ abstract class PortalViewRenderer
 
                     </a>
 
+                    <div class="flex flex-wrap justify-center gap-2 mt-5">
+
+                        <a href="?action=register" class="inline-flex items-center gap-1.5 rounded-xl bg-[#17457c] text-white text-xs font-bold px-4 py-2 hover:bg-[#12365f] shadow-sm transition">
+
+                            Crear cuenta
+
+                        </a>
+
+                        <a href="?action=login" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold px-4 py-2 hover:bg-slate-100 shadow-sm transition">
+
+                            Iniciar sesión
+
+                        </a>
+
+                    </div>
                 </div>
 
             </div>
@@ -4064,7 +3932,7 @@ abstract class PortalViewRenderer
     protected static function field(string $name, string $label, string $type = 'text', string $placeholder = ''): string
     {
 
-        $labelHtml = '<label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">' . $label . '</label>';
+        $labelHtml = '<label class="block text-sm font-semibold text-slate-700 mb-1.5">' . $label . '</label>';
 
         if ($type === 'textarea') {
 
@@ -4082,7 +3950,7 @@ abstract class PortalViewRenderer
 
         $value = self::e($value ?? '');
 
-        $labelHtml = '<label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">' . $label . '</label>';
+        $labelHtml = '<label class="block text-sm font-semibold text-slate-700 mb-1.5">' . $label . '</label>';
 
         if ($type === 'textarea') {
 
@@ -4112,7 +3980,7 @@ abstract class PortalViewRenderer
 
             <div class="md:col-span-2">
 
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Contraseña actual</label>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Contraseña actual</label>
 
                 <input required type="password" name="current_password" autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
 
@@ -4120,7 +3988,7 @@ abstract class PortalViewRenderer
 
             <div>
 
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nueva contraseña</label>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nueva contraseña</label>
 
                 <input required type="password" name="new_password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
 
@@ -4128,7 +3996,7 @@ abstract class PortalViewRenderer
 
             <div>
 
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Confirmar nueva contraseña</label>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Confirmar nueva contraseña</label>
 
                 <input required type="password" name="password_confirm" autocomplete="new-password" minlength="8" placeholder="Repite la nueva contraseña" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
 

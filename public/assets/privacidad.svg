@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 156" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d3e7ff"/><stop offset="1" stop-color="#e9f4ff"/></linearGradient>
+    <pattern id="glass" width="12" height="14" patternUnits="userSpaceOnUse"><path d="M2 1h6v9H2z" fill="#d1e8ff"/></pattern>
+    <g id="leaf"><path d="M0 0q-19 40 0 44Q19 40 0 0" fill="#35ad95"/><path d="M0 20v30" stroke="#17457c" stroke-width="2.5" stroke-linecap="round"/></g>
+    <path id="spark" d="M0-9Q1 0 9 0 0 1 0 9-1 0-9 0 0-1 0-9" fill="#f4aa26"/>
+  </defs>
+  <path d="M21 146q0-52 49-55C70 18 151 0 189 45q68-28 77 41 42 5 36 60Z" fill="url(#sky)"/>
+  <circle cx="241" cy="55" r="29" fill="#ffcf69"/>
+  <path d="M24 71a12 12 0 0 1 15-10 15 15 0 0 1 29 2 11 11 0 0 1 14 8zm202 5a9 9 0 0 1 12-7 13 13 0 0 1 24 1q11-3 13 6z" fill="white"/>
+  <path d="M16 146q47-58 94-24l24 11q54-32 73-21 63-28 98 34" fill="#a4c8ed"/>
+  <use href="#spark" x="81" y="36"/><use href="#spark" x="282" y="89"/>
+  <g transform="rotate(-9 145 90)">
+    <rect x="92" y="31" width="100" height="111" rx="9" fill="#17457c"/>
+    <rect x="98" y="38" width="90" height="98" rx="5" fill="white"/>
+    <rect x="119" y="25" width="49" height="19" rx="6" fill="#fbb338"/>
+    <path d="M112 61h43m-43 15h61m-61 15h61m-61 15h36" stroke="#92b7e3" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <rect x="168" y="86" width="71" height="60" rx="10" fill="#2768ad"/>
+  <path d="M183 86V73a20 20 0 0 1 41 0v13" stroke="#17457c" stroke-width="10"/>
+  <circle cx="203" cy="111" r="8" fill="#ffdb85"/>
+  <path d="M203 112v14" stroke="#ffdb85" stroke-width="8" stroke-linecap="round"/>
+  <path d="M15 146q17-26 54-9l27 9zm205 0q55-29 84 0" fill="#218c80"/>
+  <use href="#leaf" transform="translate(44 105) scale(.8)"/><use href="#leaf" x="266" y="94"/>
+  <path d="M9 147h301" stroke="#17457c" stroke-width="3" stroke-linecap="round"/>
+</svg>
