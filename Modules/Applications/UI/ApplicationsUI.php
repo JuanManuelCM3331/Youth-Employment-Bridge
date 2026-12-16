@@ -48,7 +48,7 @@ final class ApplicationsUI extends PortalViewRenderer
 
             $rows .= '
             <tr class="application-row border-t border-slate-100 hover:bg-slate-50/70 transition">
-                <td class="px-4 py-3.5 text-xs text-slate-400 font-mono">#' . $application['id'] . '</td>
+                <td class="px-4 py-3.5 text-xs text-slate-500 font-mono">#' . $application['id'] . '</td>
                 <td class="px-4 py-3.5">
                     <div class="flex items-center gap-3">
                         <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs">' . strtoupper(substr((string) ($application['candidate_name'] ?? '?'), 0, 1)) . '</div>
@@ -73,24 +73,24 @@ final class ApplicationsUI extends PortalViewRenderer
         }
 
         return '
-        <div class="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-100">
+        <div class="yeb-card min-w-0 p-4 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-900">Gestión de Postulaciones</h2>
-                    <p class="text-xs text-slate-500 mt-1">Elimina postulaciones enviadas por los candidatos junto con la conversación asociada.</p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <div class="relative w-full sm:w-72">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">' . self::iconSearch('w-4 h-4') . '</span>
-                        <input id="applicationSearchInput" onkeyup="filterApplicationTable()" type="text" placeholder="Buscar por candidato, vacante o empresa..." class="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c]">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h2 class="text-xl font-bold text-slate-900">Postulaciones</h2>
+                        <span class="inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-600">' . count($applications) . '</span>
                     </div>
-                    <span class="whitespace-nowrap rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700">' . count($applications) . ' postulaciones</span>
+                    <p class="text-sm text-slate-600 mt-1">Al eliminar una postulación, se borra también la conversación asociada.</p>
+                </div>
+                <div class="relative w-full lg:w-80 shrink-0">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">' . self::iconSearch('w-4 h-4') . '</span>
+                    <input id="applicationSearchInput" onkeyup="filterApplicationTable()" type="text" aria-label="Buscar postulaciones" placeholder="Candidato, vacante o empresa" class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2.5 text-sm text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#17457c]">
                 </div>
             </div>
-            <div class="overflow-x-auto rounded-2xl border border-slate-100">
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
                 <table id="applicationTable" class="w-full min-w-[900px] text-left text-sm">
-                    <thead class="bg-slate-50/80 border-b border-slate-200/80">
-                        <tr class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <thead class="bg-slate-50 border-b border-slate-200">
+                        <tr class="text-sm font-semibold leading-5 text-slate-600">
                             <th class="px-4 py-3">ID</th>
                             <th class="px-4 py-3">Candidato</th>
                             <th class="px-4 py-3">Vacante</th>
@@ -171,10 +171,10 @@ final class ApplicationsUI extends PortalViewRenderer
                 : '';
 
             $statusFormHtml = $statusOptions !== ''
-                ? '<form method="post" action="?action=update_application" class="flex items-center gap-2 bg-slate-50 border border-slate-200 p-1.5 rounded-xl">
+                ? '<form method="post" action="?action=update_application" class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 p-1.5 rounded-xl">
                         <input type="hidden" name="csrf" value="' . self::e($_SESSION['csrf']) . '">
                         <input type="hidden" name="application_id" value="' . $item['id'] . '">
-                        <select name="status" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#17457c]">' . $statusOptions . '</select>
+                        <select aria-label="Estado de la postulación" name="status" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#17457c]">' . $statusOptions . '</select>
                         <button class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700 shadow-sm">
                             ' . self::iconCheck('w-3.5 h-3.5') . ' Actualizar
                         </button>
@@ -182,12 +182,12 @@ final class ApplicationsUI extends PortalViewRenderer
                 : '<span class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-500">Estado definitivo (' . ($allStatusLabels[$status] ?? $status) . ')</span>';
 
             $vacancies[$vacancy]['cards'] .= '
-            <article class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-slate-300">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div class="flex items-start gap-4">
+            <article class="px-4 py-5 sm:px-6 transition hover:bg-slate-50/70 [overflow-wrap:anywhere]">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3 min-w-0">
                         <div class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100 text-[#17457c] font-extrabold text-base border border-blue-100">' . strtoupper(substr($item['candidate_name'], 0, 1)) . '</div>
-                        <div>
-                            <div class="flex items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <h4 class="text-base font-bold text-slate-900">' . self::e($item['candidate_name']) . '</h4>
                                 ' . $currentBadge . '
                             </div>
@@ -198,7 +198,7 @@ final class ApplicationsUI extends PortalViewRenderer
                             <div class="mt-2.5 flex flex-wrap items-center gap-2">' . $profileLink . $cv . '</div>
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 self-end md:self-center">
+                    <div class="flex flex-wrap items-center gap-2 lg:justify-end">
                         ' . match ($item['status']) {
                 'interview' => '<a href="?action=chat&application_id=' . $item['id'] . '" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50/80 hover:bg-blue-100 text-[#17457c] px-3.5 py-2 text-xs font-bold transition shadow-sm">' . self::iconChat('w-3.5 h-3.5') . ' Mensajes</a>',
                 'accepted', 'rejected' => '<a href="?action=chat&application_id=' . $item['id'] . '" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 px-3.5 py-2 text-xs font-semibold transition shadow-sm" title="Chat cerrado">' . self::iconChat('w-3.5 h-3.5') . ' Chat cerrado</a>',
@@ -220,37 +220,32 @@ final class ApplicationsUI extends PortalViewRenderer
             }
 
             $sections .= '
-            <section class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
-                <header class="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex items-center gap-3">
+            <section class="overflow-hidden yeb-card">
+                <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 sm:px-6 py-4">
+                    <div class="flex min-w-0 items-center gap-3 [overflow-wrap:anywhere]">
                         <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#17457c] text-white shadow-sm">' . self::iconBriefcase('w-5 h-5') . '</div>
                         <div>
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Vacante</p>
-                            <h3 class="text-base font-bold text-slate-900">' . self::e($vacancy['title']) . '</h3>
+                            <h3 class="text-lg font-bold text-slate-900">' . self::e($vacancy['title']) . '</h3>
                             <p class="text-xs text-slate-500">' . $vacancy['total'] . ' ' . ($vacancy['total'] === 1 ? 'candidato postulado' : 'candidatos postulados') . '</p>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">' . $chips . '</div>
                 </header>
-                <div class="space-y-3 p-4 md:p-5">' . $vacancy['cards'] . '</div>
+                <div class="divide-y divide-slate-200">' . $vacancy['cards'] . '</div>
             </section>';
         }
 
         return '
-        <div class="max-w-5xl mx-auto">
-            <article class="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 mb-6">
-                    <div>
-                        <div class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-0.5 text-xs font-bold text-[#17457c] border border-blue-200 mb-1">' . self::iconUser('w-3.5 h-3.5') . ' Postulantes</div>
-                        <h2 class="text-2xl font-bold text-slate-900">Candidatos por vacante</h2>
-                        <p class="text-xs text-slate-500 mt-1">Cada vacante agrupa únicamente a los candidatos que se postularon a ella. Revisa perfiles, descarga hojas de vida y actualiza el estado de cada postulación.</p>
-                    </div>
+        <div class="max-w-6xl mx-auto">
+            <article>
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <h2 class="text-xl font-bold text-slate-900">Candidatos por vacante</h2>
                     <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                         <span class="rounded-xl bg-[#17457c] px-4 py-2 text-xs font-bold text-white shadow-sm">' . count($vacancies) . ' ' . (count($vacancies) === 1 ? 'vacante' : 'vacantes') . '</span>
                         <span class="rounded-xl bg-slate-100 border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700">' . count($applications) . ' postulaciones</span>
                     </div>
                 </div>
-                <div class="space-y-5">' . ($sections ?: '<div class="py-16 text-center text-sm text-slate-400">Aún no se registran postulaciones para tus vacantes.</div>') . '</div>
+                <div class="space-y-5">' . ($sections ?: '<div class="panel-empty yeb-card px-4 py-10 text-center text-sm text-slate-600">Aún no se registran postulaciones para tus vacantes.</div>') . '</div>
             </article>
         </div>';
     }
@@ -268,12 +263,12 @@ final class ApplicationsUI extends PortalViewRenderer
             };
 
             $rows .= '
-            <article class="application-card border-l-4 border-l-[#17457c] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5">
-                <div>
+            <article class="application-card flex-wrap">
+                <div class="min-w-0 [overflow-wrap:anywhere]">
                     <h2 class="text-base font-bold text-slate-900">' . self::e($item['title']) . '</h2>
                     <p class="text-xs text-slate-500 mt-0.5">' . self::e($item['company_name']) . ' · ' . self::e($item['city']) . '</p>
                 </div>
-                <div class="flex items-center gap-2.5 self-end sm:self-center">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="inline-flex rounded-full border px-3 py-1 text-xs font-bold ' . $statusConfig['class'] . '">' . self::e($statusConfig['label']) . '</span>
                     <a href="?action=company_public_profile&company=' . (int) $item['company_id'] . '" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 px-3.5 py-1.5 text-xs font-bold transition shadow-sm">
                         ' . self::iconBuilding('w-3.5 h-3.5') . ' Ver empresa
@@ -287,6 +282,6 @@ final class ApplicationsUI extends PortalViewRenderer
             </article>';
         }
 
-        return self::alerts($message, $error) . '<section class="candidate-page">' . DashboardUI::candidateNav('applications') . '<h1 class="page-title">Mis aplicaciones</h1><div class="application-list space-y-3">' . ($rows ?: '<div class="profile-card p-8 text-center text-slate-500">Aún no tienes aplicaciones registradas.</div>') . '</div></section>';
+        return self::alerts($message, $error) . '<section class="candidate-page">' . DashboardUI::candidateNav('applications') . '<h1 class="page-title yeb-title">Mis postulaciones</h1><div class="application-list">' . ($rows ?: '<div class="panel-empty profile-card p-8 text-center text-slate-600">Aún no tienes postulaciones registradas.</div>') . '</div></section>';
     }
 }

@@ -75,7 +75,7 @@ final class CompaniesUI extends PortalViewRenderer
 
             <tr class="company-row border-t border-slate-100 hover:bg-slate-50/70 transition">
 
-                <td class="px-4 py-3.5 text-xs text-slate-400 font-mono">#' . $c['id'] . '</td>
+                <td class="px-4 py-3.5 text-xs text-slate-500 font-mono">#' . $c['id'] . '</td>
 
                 <td class="px-4 py-3.5">
 
@@ -101,7 +101,7 @@ final class CompaniesUI extends PortalViewRenderer
 
                     <p>' . self::e($c['contact_email'] ?: 'Sin correo') . '</p>
 
-                    <p class="text-[11px] text-slate-400">' . self::e($c['phone'] ?: '') . '</p>
+                    <p class="text-xs text-slate-500">' . self::e($c['phone'] ?: '') . '</p>
 
                 </td>
 
@@ -145,55 +145,48 @@ final class CompaniesUI extends PortalViewRenderer
 
         return '
 
-        <div class="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm">
+        <div class="yeb-card min-w-0 bg-white p-4 sm:p-6">
 
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-100">
-
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
                 <div>
-
-                    <h2 class="text-2xl font-bold text-slate-900">Gestión de Empresas</h2>
-
-                    <p class="text-xs text-slate-500 mt-1">Supervisa las organizaciones dadas de alta, sus vacantes activas y el personal de reclutamiento.</p>
-
-                </div>
-
-                <div class="flex items-center gap-3">
-
-                    <div class="relative w-full sm:w-72">
-
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">' . self::iconSearch('w-4 h-4') . '</span>
-
-                        <input id="companySearchInput" onkeyup="filterCompanyTable()" type="text" placeholder="Buscar por nombre, sector o ciudad..." class="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c]">
-
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h2 id="companyTableTitle" class="text-xl font-bold text-slate-900">Empresas</h2>
+                        <span class="inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-600">' . count($companies) . '</span>
                     </div>
 
-                    <span class="whitespace-nowrap rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700">' . count($companies) . ' empresas</span>
+                    <p class="text-sm text-slate-600 mt-1">Consulta los datos de contacto, las vacantes y los reclutadores de cada empresa.</p>
 
                 </div>
 
+                <div class="relative w-full lg:w-80 shrink-0">
+
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">' . self::iconSearch('w-4 h-4') . '</span>
+
+                    <input aria-label="Buscar en empresas" id="companySearchInput" onkeyup="filterCompanyTable()" type="text" placeholder="Buscar por nombre, sector o ciudad..." class="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2.5 text-sm text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#17457c]">
+                </div>
             </div>
 
-            <div class="overflow-x-auto rounded-2xl border border-slate-100">
+            <div class="overflow-x-auto rounded-xl border border-slate-200" role="region" aria-labelledby="companyTableTitle" tabindex="0">
 
                 <table id="companyTable" class="w-full min-w-[900px] text-left text-sm">
 
-                    <thead class="bg-slate-50/80 border-b border-slate-200/80">
+                    <thead class="bg-slate-50 border-b border-slate-200">
 
-                        <tr class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        <tr class="text-sm font-semibold leading-5 text-slate-600">
 
-                            <th class="px-4 py-3">ID</th>
+                            <th class="px-4 py-3 whitespace-nowrap">ID</th>
 
-                            <th class="px-4 py-3">Empresa</th>
+                            <th class="px-4 py-3 whitespace-nowrap">Empresa</th>
 
-                            <th class="px-4 py-3">Sector</th>
+                            <th class="px-4 py-3 whitespace-nowrap">Sector</th>
 
-                            <th class="px-4 py-3">Contacto</th>
+                            <th class="px-4 py-3 whitespace-nowrap">Contacto</th>
 
-                            <th class="px-4 py-3">Vacantes</th>
+                            <th class="px-4 py-3 whitespace-nowrap">Vacantes</th>
 
-                            <th class="px-4 py-3">Reclutadores</th>
+                            <th class="px-4 py-3 whitespace-nowrap">Reclutadores</th>
 
-                            <th class="px-4 py-3">Fecha Alta</th>
+                            <th class="px-4 py-3 whitespace-nowrap">Fecha Alta</th>
 
                             <th class="px-4 py-3 text-right">Acción</th>
 
@@ -253,23 +246,18 @@ final class CompaniesUI extends PortalViewRenderer
 
         ];
 
-        $html = '<nav class="profile-tabs company-tabs flex flex-wrap gap-2 p-1.5 rounded-2xl bg-slate-100 mb-8 border border-slate-200/80">';
+        $html = '<aside class="panel-rail"><nav class="profile-tabs company-tabs" aria-label="Área de empresa">';
 
         foreach ($items as $key => $item) {
 
             $isActive = ($key === $active);
 
-            $class = $isActive
-
-                ? 'inline-flex items-center gap-2 rounded-xl bg-[#17457c] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition'
-
-                : 'inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition';
-
-            $html .= '<a class="' . $class . '" href="?action=' . $key . '">' . $item['icon'] . '<span>' . $item['label'] . '</span></a>';
+            $class = $isActive ? 'active' : '';
+            $html .= '<a class="' . $class . '"' . ($isActive ? ' aria-current="page"' : '') . ' href="?action=' . $key . '">' . $item['icon'] . '<span>' . $item['label'] . '</span></a>';
 
         }
 
-        $html .= '</nav>';
+        $html .= '</nav></aside>';
 
         return $html;
 
@@ -300,17 +288,17 @@ final class CompaniesUI extends PortalViewRenderer
         $hasLogo = !empty($company['profile_photo_bytes']) || (!empty($company['profile_photo_path']) && !str_starts_with((string) $company['profile_photo_path'], 'db://') && is_file($company['profile_photo_path']));
         $profilePhoto = $hasLogo
 
-            ? '<img src="?action=download_profile_photo&type=company&id=' . $companyId . '" alt="Logo" class="company-logo h-20 w-20 rounded-2xl object-cover border-2 border-slate-200 shadow-sm">'
+            ? '<img src="?action=download_profile_photo&type=company&id=' . $companyId . '" alt="Logo" class="company-logo shrink-0 h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover border-2 border-slate-200 shadow-sm">'
 
-            : '<div class="company-logo company-logo-empty h-20 w-20 rounded-2xl flex items-center justify-center bg-gradient-to-br from-[#17457c] to-[#0f2d52] text-white font-extrabold text-2xl shadow-sm border border-blue-900/20">' . strtoupper(substr($company['name'], 0, 1)) . '</div>';
+            : '<div class="company-logo company-logo-empty shrink-0 h-16 w-16 sm:h-20 sm:w-20 rounded-2xl flex items-center justify-center bg-gradient-to-br from-[#17457c] to-[#0f2d52] text-white font-extrabold text-2xl shadow-sm border border-blue-900/20">' . strtoupper(substr($company['name'], 0, 1)) . '</div>';
 
 
 
         $headerBanner = '
 
-        <div class="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="panel-intro company-intro">
 
-            <div class="flex items-center gap-5">
+            <div class="company-identity flex items-center gap-4 min-w-0 [overflow-wrap:anywhere]">
 
                 ' . $profilePhoto . '
 
@@ -318,21 +306,16 @@ final class CompaniesUI extends PortalViewRenderer
 
                     <div class="flex flex-wrap items-center gap-2 mb-1.5">
 
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-0.5 text-xs font-bold text-[#17457c] border border-blue-200">
-
-                            ' . self::iconBuilding('w-3.5 h-3.5') . ' Panel Corporativo
-
-                        </span>
 
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200">
 
-                            ' . self::iconCheck('w-3.5 h-3.5') . ' Empresa Verificada
+                            ' . self::iconCheck('w-3.5 h-3.5') . ' Empresa verificada
 
                         </span>
 
                     </div>
 
-                    <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900">' . self::e($company['name']) . '</h1>
+                    <h1 class="yeb-title [overflow-wrap:anywhere]">' . self::e($company['name']) . '</h1>
 
                     <p class="text-sm text-slate-500 mt-1 flex flex-wrap items-center gap-2">
 
@@ -348,9 +331,9 @@ final class CompaniesUI extends PortalViewRenderer
 
             </div>
 
-            <div class="flex items-center gap-3">
-
-                <a href="?action=company_jobs#crear" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
+            <img class="panel-art" src="' . self::assetUrl('empresa.svg') . '" alt="">
+            <div class="company-action">
+                <a href="?action=company_jobs#crear" class="inline-flex w-full md:w-auto justify-center whitespace-nowrap items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
 
                     ' . self::iconPlus('w-4 h-4') . ' Publicar vacante
 
@@ -394,70 +377,30 @@ final class CompaniesUI extends PortalViewRenderer
 
             $cards = '
 
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="panel-metrics">
 
-                <div class="rounded-2xl border border-slate-300/90 border-t-4 border-t-[#17457c] bg-white p-5 shadow-sm transition hover:shadow-md">
-
-                    <div class="flex items-center justify-between">
-
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Vacantes Activas</span>
-
-                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">' . self::iconBriefcase('w-5 h-5') . '</div>
-
-                    </div>
-
-                    <p class="mt-3 text-3xl font-extrabold text-slate-900">' . $published . '</p>
-
-                    <span class="mt-1 block text-xs font-semibold text-emerald-600">Publicadas en el portal</span>
-
+                <div class="yeb-card transition hover:shadow-md">
+                    <span class="metric-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">' . self::iconBriefcase('w-5 h-5') . '</span>
+                    <strong>' . $published . '</strong>
+                    <span class="metric-label">Vacantes activas</span>
                 </div>
 
-                <div class="rounded-2xl border border-slate-300/90 border-t-4 border-t-[#17457c] bg-white p-5 shadow-sm transition hover:shadow-md">
-
-                    <div class="flex items-center justify-between">
-
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total de Vacantes</span>
-
-                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">' . self::iconDocument('w-5 h-5') . '</div>
-
-                    </div>
-
-                    <p class="mt-3 text-3xl font-extrabold text-slate-900">' . count($jobList) . '</p>
-
-                    <span class="mt-1 block text-xs font-medium text-slate-500">Historial completo</span>
-
+                <div class="yeb-card transition hover:shadow-md">
+                    <span class="metric-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">' . self::iconDocument('w-5 h-5') . '</span>
+                    <strong>' . count($jobList) . '</strong>
+                    <span class="metric-label">Total de vacantes</span>
                 </div>
 
-                <div class="rounded-2xl border border-slate-300/90 border-t-4 border-t-[#17457c] bg-white p-5 shadow-sm transition hover:shadow-md">
-
-                    <div class="flex items-center justify-between">
-
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Por Evaluar</span>
-
-                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">' . self::iconClock('w-5 h-5') . '</div>
-
-                    </div>
-
-                    <p class="mt-3 text-3xl font-extrabold text-slate-900">' . $pending . '</p>
-
-                    <span class="mt-1 block text-xs font-semibold text-amber-600">Candidatos pendientes</span>
-
+                <div class="yeb-card transition hover:shadow-md">
+                    <span class="metric-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">' . self::iconClock('w-5 h-5') . '</span>
+                    <strong>' . $pending . '</strong>
+                    <span class="metric-label">Candidatos por evaluar</span>
                 </div>
 
-                <div class="rounded-2xl border border-slate-300/90 border-t-4 border-t-[#17457c] bg-white p-5 shadow-sm transition hover:shadow-md">
-
-                    <div class="flex items-center justify-between">
-
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Postulaciones</span>
-
-                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-600">' . self::iconUser('w-5 h-5') . '</div>
-
-                    </div>
-
-                    <p class="mt-3 text-3xl font-extrabold text-slate-900">' . count($applicationList) . '</p>
-
-                    <span class="mt-1 block text-xs font-medium text-slate-500">Postulaciones recibidas</span>
-
+                <div class="yeb-card transition hover:shadow-md">
+                    <span class="metric-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">' . self::iconUser('w-5 h-5') . '</span>
+                    <strong>' . count($applicationList) . '</strong>
+                    <span class="metric-label">Postulaciones</span>
                 </div>
 
             </div>';
@@ -486,11 +429,11 @@ final class CompaniesUI extends PortalViewRenderer
 
                 $recent .= '
 
-                <a class="flex items-center justify-between border-b border-slate-100 p-4 hover:bg-slate-50/80 transition rounded-xl" href="?action=company_applications">
+                <a class="flex flex-wrap items-center justify-between gap-3 py-4 sm:px-3 [overflow-wrap:anywhere] hover:bg-slate-50/80 transition rounded-xl" href="?action=company_applications">
 
                     <div class="flex items-center gap-3">
 
-                        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 font-bold text-xs">' . strtoupper(substr($item['candidate_name'], 0, 1)) . '</div>
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 font-bold text-xs">' . strtoupper(substr($item['candidate_name'], 0, 1)) . '</div>
 
                         <div>
 
@@ -512,17 +455,17 @@ final class CompaniesUI extends PortalViewRenderer
 
             $content .= $cards . '
 
-            <div class="grid lg:grid-cols-[1.3fr_0.7fr] gap-6">
+            <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(17rem,34%)] gap-5">
 
-                <article class="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm">
+                <article class="yeb-card min-w-0 bg-white p-4 sm:p-6">
 
-                    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-2">
+                    <div class="flex flex-wrap gap-3 items-center justify-between pb-4 border-b border-slate-200 mb-2">
 
                         <div>
 
-                            <h2 class="text-lg font-bold text-slate-900">Actividad Reciente</h2>
+                            <h2 class="text-lg font-bold text-slate-900">' . self::iconUser('w-5 h-5 inline text-[#17457c]') . ' Postulaciones recientes</h2>
 
-                            <p class="text-xs text-slate-500 mt-0.5">Últimos candidatos postulados a tus ofertas laborales</p>
+
 
                         </div>
 
@@ -534,19 +477,19 @@ final class CompaniesUI extends PortalViewRenderer
 
                     </div>
 
-                    <div class="divide-y divide-slate-100">' . ($recent ?: '<div class="py-10 text-center text-sm text-slate-400">Aún no has recibido postulaciones. Publica una vacante para recibir perfiles.</div>') . '</div>
+                    <div class="divide-y divide-slate-100">' . ($recent ?: '<div class="panel-empty py-10 text-center text-sm text-slate-600">Aún no has recibido postulaciones. Publica una vacante para recibir perfiles.</div>') . '</div>
 
                 </article>
 
                 <div class="space-y-6">
 
-                    <article class="rounded-3xl bg-gradient-to-br from-[#102a43] to-[#1e40af] p-6 text-white shadow-sm">
+                    <article class="rounded-2xl bg-gradient-to-br from-blue-50 to-white border border-blue-200 p-5 sm:p-6 text-slate-900 shadow-sm">
 
-                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 mb-4">' . self::iconBriefcase('w-6 h-6 text-white') . '</div>
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 mb-3">' . self::iconBriefcase('w-5 h-5 text-[#17457c]') . '</div>
 
-                        <h2 class="text-xl font-bold">Publica una nueva vacante</h2>
+                        <h2 class="text-xl font-bold">Amplía tu equipo</h2>
 
-                        <p class="mt-2 text-sm text-white/80 leading-relaxed">Conecta con jóvenes calificados, revisa hojas de vida y gestiona el proceso de selección en un solo panel.</p>
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Describe el cargo, la modalidad y el salario para atraer a los candidatos adecuados.</p>
 
                         <a href="?action=company_jobs#crear" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-extrabold text-slate-950 transition hover:bg-amber-300 shadow-sm">
 
@@ -556,7 +499,7 @@ final class CompaniesUI extends PortalViewRenderer
 
                     </article>
 
-                    <article class="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm">
+                    <article class="yeb-card min-w-0 bg-white p-4 sm:p-6">
 
                         <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
 
@@ -596,23 +539,18 @@ final class CompaniesUI extends PortalViewRenderer
 
         <div class="max-w-4xl mx-auto">
 
-            <article class="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm">
+            <article class="yeb-card min-w-0 bg-white p-4 sm:p-6">
 
-                <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-100 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-5 [overflow-wrap:anywhere]">
 
                     <div>
 
-                        <h2 class="text-2xl font-bold text-slate-900">Información Corporativa</h2>
+                        <h2 class="text-xl font-bold text-slate-900">Información corporativa</h2>
 
-                        <p class="text-sm text-slate-500 mt-1">Mantén actualizados los datos institucionales que verán los candidatos postulantes.</p>
+                        <p class="text-sm text-slate-500 mt-1">Estos datos se muestran a los candidatos que se postulen a tus vacantes.</p>
 
                     </div>
 
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
-
-                        ' . self::iconCheck('w-3.5 h-3.5') . ' Perfil Corporativo Verificado
-
-                    </span>
 
                 </div>
 
@@ -638,9 +576,9 @@ final class CompaniesUI extends PortalViewRenderer
 
                         <div>
 
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Logo o imagen corporativa</label>
+                            <label for="company-photo" class="block text-sm font-semibold text-slate-700 mb-1.5">Logo o imagen corporativa</label>
 
-                            <input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-[#17457c] hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1.5 bg-slate-50/50">
+                            <input id="company-photo" type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp" class="w-full min-w-0 text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-[#17457c] hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1.5 bg-slate-50/50">
 
                         </div>
 
@@ -654,7 +592,7 @@ final class CompaniesUI extends PortalViewRenderer
 
                     <div class="pt-4 border-t border-slate-100 flex justify-end">
 
-                        <button class="inline-flex items-center gap-2 rounded-xl bg-[#17457c] px-7 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#12365f]">
+                        <button class="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-[#17457c] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#12365f]">
 
                             ' . self::iconCheck('w-4 h-4') . ' Guardar perfil corporativo
 
@@ -668,13 +606,13 @@ final class CompaniesUI extends PortalViewRenderer
 
 
 
-            <article class="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm mt-6">
+            <article class="yeb-card min-w-0 bg-white p-4 sm:p-6 mt-6">
 
-                <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-100 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-5 [overflow-wrap:anywhere]">
 
                     <div>
 
-                        <h2 class="text-2xl font-bold text-slate-900">Seguridad de la cuenta</h2>
+                        <h2 class="text-xl font-bold text-slate-900">Seguridad de la cuenta</h2>
 
                         <p class="text-sm text-slate-500 mt-1">Actualiza la contraseña con la que tu equipo de reclutamiento ingresa al portal.</p>
 
@@ -713,9 +651,9 @@ final class CompaniesUI extends PortalViewRenderer
         $hasLogo = !empty($company['profile_photo_bytes']) || (!empty($company['profile_photo_path']) && !str_starts_with((string) $company['profile_photo_path'], 'db://') && is_file($company['profile_photo_path']));
         $logo = $hasLogo
 
-            ? '<img src="?action=download_profile_photo&type=company&id=' . (int) $company['id'] . '" alt="Logo de la empresa" class="h-20 w-20 rounded-2xl object-cover border-2 border-slate-200 shadow-sm">'
+            ? '<img src="?action=download_profile_photo&type=company&id=' . (int) $company['id'] . '" alt="Logo de la empresa" class="shrink-0 h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover border-2 border-slate-200 shadow-sm">'
 
-            : '<div class="h-20 w-20 rounded-2xl flex items-center justify-center bg-gradient-to-br from-[#17457c] to-[#0f2d52] text-white font-extrabold text-2xl shadow-sm border border-blue-900/20">' . strtoupper(substr((string) $company['name'], 0, 1)) . '</div>';
+            : '<div class="shrink-0 h-16 w-16 sm:h-20 sm:w-20 rounded-2xl flex items-center justify-center bg-gradient-to-br from-[#17457c] to-[#0f2d52] text-white font-extrabold text-2xl shadow-sm border border-blue-900/20">' . strtoupper(substr((string) $company['name'], 0, 1)) . '</div>';
 
 
 
@@ -723,9 +661,9 @@ final class CompaniesUI extends PortalViewRenderer
 
             . self::publicFact('Ciudad', $company['city'] ?? null)
 
-            . self::publicFact('Tamano del equipo', $company['size'] ?? null)
+            . self::publicFact('Tamaño del equipo', $company['size'] ?? null)
 
-            . self::publicFact('Telefono', $company['phone'] ?? null)
+            . self::publicFact('Teléfono', $company['phone'] ?? null)
 
             . self::publicFact('Correo de contacto', $company['contact_email'] ?? null);
 
@@ -745,9 +683,9 @@ final class CompaniesUI extends PortalViewRenderer
 
             <a href="?action=applications" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#17457c] mb-5 transition">' . self::iconArrowLeft('w-3.5 h-3.5') . ' Volver a mis aplicaciones</a>
 
-            <article class="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm">
+            <article class="yeb-card min-w-0 bg-white p-4 sm:p-6">
 
-                <div class="flex flex-col md:flex-row md:items-center gap-5 pb-6 border-b border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-slate-200 [overflow-wrap:anywhere]">
 
                     ' . $logo . '
 
@@ -761,7 +699,7 @@ final class CompaniesUI extends PortalViewRenderer
 
                         </div>
 
-                        <h1 class="text-2xl font-extrabold text-slate-900">' . self::e($company['name']) . '</h1>
+                        <h1 class="yeb-title [overflow-wrap:anywhere]">' . self::e($company['name']) . '</h1>
 
                         <p class="text-sm text-slate-500 mt-1">' . self::e($company['city']) . '</p>
 
@@ -769,7 +707,7 @@ final class CompaniesUI extends PortalViewRenderer
 
                 </div>
 
-                <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">' . $facts . '</div>
+                <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 [overflow-wrap:anywhere]">' . $facts . '</div>
 
                 ' . ($website ? '<div class="mt-5">' . $website . '</div>' : '') . '
 
@@ -777,7 +715,7 @@ final class CompaniesUI extends PortalViewRenderer
 
             ' . self::publicSection('Sobre la empresa', $company['description'] ?? null) . '
 
-            <p class="mt-6 flex items-start gap-2 text-xs text-slate-400">' . self::iconShield('w-4 h-4') . ' Los datos de la cuenta de la empresa son privados y no se comparten con los candidatos.</p>
+            <p class="mt-6 flex items-start gap-2 text-xs text-slate-500">' . self::iconShield('w-4 h-4') . ' Los datos de la cuenta de la empresa son privados y no se comparten con los candidatos.</p>
 
         </div>';
 

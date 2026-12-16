@@ -42,69 +42,69 @@ final class IdentityUI extends PortalViewRenderer
 
         $metricCards = '
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="grid min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
 
-            <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:shadow-md">
+            <div class="yeb-card flex flex-col min-w-0 bg-white p-4 xl:p-5 transition hover:shadow-md">
 
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col-reverse items-start sm:flex-row sm:items-center justify-between gap-2 min-h-10 mb-auto [overflow-wrap:anywhere]">
 
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Menores</span>
+                    <span class="text-sm font-semibold leading-5 text-slate-600">Total de menores</span>
 
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">' . self::iconUser('w-5 h-5') . '</div>
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">' . self::iconUser('w-5 h-5') . '</div>
 
                 </div>
 
-                <p class="mt-3 text-3xl font-extrabold text-slate-900">' . $total . '</p>
+                <p class="mt-2 text-3xl font-extrabold tabular-nums text-slate-900">' . $total . '</p>
 
                 <span class="mt-1 block text-xs font-medium text-slate-500">Aspirantes de 16 y 17 años</span>
 
             </div>
 
-            <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:shadow-md">
+            <div class="yeb-card flex flex-col min-w-0 bg-white p-4 xl:p-5 transition hover:shadow-md">
 
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col-reverse items-start sm:flex-row sm:items-center justify-between gap-2 min-h-10 mb-auto [overflow-wrap:anywhere]">
 
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Bloqueados / Pendientes</span>
+                    <span class="text-sm font-semibold leading-5 text-slate-600">Bloqueados</span>
 
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50 text-rose-600">' . self::iconLock('w-5 h-5') . '</div>
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">' . self::iconLock('w-5 h-5') . '</div>
 
                 </div>
 
-                <p class="mt-3 text-3xl font-extrabold text-slate-900">' . $blockedCount . '</p>
+                <p class="mt-2 text-3xl font-extrabold tabular-nums text-slate-900">' . $blockedCount . '</p>
 
                 <span class="mt-1 block text-xs font-medium text-slate-500">Requieren validación o desbloqueo</span>
 
             </div>
 
-            <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:shadow-md">
+            <div class="yeb-card flex flex-col min-w-0 bg-white p-4 xl:p-5 transition hover:shadow-md">
 
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col-reverse items-start sm:flex-row sm:items-center justify-between gap-2 min-h-10 mb-auto [overflow-wrap:anywhere]">
 
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Con Documentos Radicados</span>
+                    <span class="text-sm font-semibold leading-5 text-slate-600">Con documentos</span>
 
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">' . self::iconDocument('w-5 h-5') . '</div>
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">' . self::iconDocument('w-5 h-5') . '</div>
 
                 </div>
 
-                <p class="mt-3 text-3xl font-extrabold text-slate-900">' . $withDocsCount . '</p>
+                <p class="mt-2 text-3xl font-extrabold tabular-nums text-slate-900">' . $withDocsCount . '</p>
 
                 <span class="mt-1 block text-xs font-medium text-slate-500">Los 3 archivos adjuntos</span>
 
             </div>
 
-            <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:shadow-md">
+            <div class="yeb-card flex flex-col min-w-0 bg-white p-4 xl:p-5 transition hover:shadow-md">
 
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col-reverse items-start sm:flex-row sm:items-center justify-between gap-2 min-h-10 mb-auto [overflow-wrap:anywhere]">
 
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Habilitados</span>
+                    <span class="text-sm font-semibold leading-5 text-slate-600">Habilitados</span>
 
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">' . self::iconCheck('w-5 h-5') . '</div>
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">' . self::iconCheck('w-5 h-5') . '</div>
 
                 </div>
 
-                <p class="mt-3 text-3xl font-extrabold text-slate-900">' . $unblockedCount . '</p>
+                <p class="mt-2 text-3xl font-extrabold tabular-nums text-slate-900">' . $unblockedCount . '</p>
 
-                <span class="mt-1 block text-xs font-medium text-slate-500">Bloqueo retirado por admin</span>
+                <span class="mt-1 block text-xs font-medium text-slate-500">Pueden usar el portal</span>
 
             </div>
 
@@ -140,7 +140,7 @@ final class IdentityUI extends PortalViewRenderer
 
             } else {
 
-                $docsHtml .= '<div class="text-[11px] text-slate-400 mb-1">❌ Registro Civil (Pendiente)</div>';
+                $docsHtml .= '<div class="text-xs text-slate-500 mb-1">❌ Registro Civil (Pendiente)</div>';
 
             }
 
@@ -152,7 +152,7 @@ final class IdentityUI extends PortalViewRenderer
 
             } else {
 
-                $docsHtml .= '<div class="text-[11px] text-slate-400 mb-1">❌ Cédula Padres (Pendiente)</div>';
+                $docsHtml .= '<div class="text-xs text-slate-500 mb-1">❌ Cédula Padres (Pendiente)</div>';
 
             }
 
@@ -164,7 +164,7 @@ final class IdentityUI extends PortalViewRenderer
 
             } else {
 
-                $docsHtml .= '<div class="text-[11px] text-slate-400">❌ Carta Autorización (Pendiente)</div>';
+                $docsHtml .= '<div class="text-xs text-slate-500">❌ Carta Autorización (Pendiente)</div>';
 
             }
 
@@ -218,7 +218,7 @@ final class IdentityUI extends PortalViewRenderer
 
             if (!empty($m['birth_date'])) {
 
-                $ageDisplay .= ' <span class="text-[11px] text-slate-400 block font-mono">(' . self::e($m['birth_date']) . ')</span>';
+                $ageDisplay .= ' <span class="text-xs text-slate-500 block font-mono">(' . self::e($m['birth_date']) . ')</span>';
 
             }
 
@@ -228,7 +228,7 @@ final class IdentityUI extends PortalViewRenderer
 
             <tr class="minor-row border-t border-slate-100 hover:bg-slate-50/70 transition">
 
-                <td class="px-4 py-3.5 text-xs text-slate-400 font-mono">#' . $m['id'] . '</td>
+                <td class="px-4 py-3.5 text-xs text-slate-500 font-mono">#' . $m['id'] . '</td>
 
                 <td class="px-4 py-3.5">
 
@@ -242,7 +242,7 @@ final class IdentityUI extends PortalViewRenderer
 
                             <p class="text-xs text-slate-500">' . self::e($m['email']) . '</p>
 
-                            <p class="text-[11px] text-slate-400 font-mono">Doc: ' . self::e($m['cedula'] ?? '—') . '</p>
+                            <p class="text-xs text-slate-500 font-mono">Doc: ' . self::e($m['cedula'] ?? '—') . '</p>
 
                         </div>
 
@@ -282,59 +282,46 @@ final class IdentityUI extends PortalViewRenderer
 
         return $metricCards . '
 
-        <div class="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm">
+        <div class="yeb-card min-w-0 bg-white p-4 sm:p-6">
 
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
                 <div>
-
-                    <div class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-0.5 text-xs font-bold text-amber-800 border border-amber-200 mb-1">
-
-                        ' . self::iconShield('w-3.5 h-3.5') . ' Módulo Legal de Menores
-
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h2 id="minorTableTitle" class="text-xl font-bold text-slate-900">Aspirantes de 16 y 17 años</h2>
+                        <span class="inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-600">' . count($minors) . '</span>
                     </div>
 
-                    <h2 class="text-xl font-bold text-slate-900">Aspirantes Menores de Edad (16 - 17 años)</h2>
-
-                    <p class="text-xs text-slate-500 mt-0.5">Supervisión y control de documentación exigida por ley. Puedes consultar los 3 documentos radicados y quitar el bloqueo para permitir la interacción del usuario.</p>
+                    <p class="text-sm text-slate-600 mt-1">Revisa los tres documentos antes de habilitar una cuenta.</p>
 
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="relative w-full lg:w-80 shrink-0">
 
-                    <div class="relative w-full sm:w-72">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">' . self::iconSearch('w-4 h-4') . '</span>
 
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">' . self::iconSearch('w-4 h-4') . '</span>
-
-                        <input id="minorSearchInput" onkeyup="filterMinorTable()" type="text" placeholder="Filtro rápido..." class="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c]">
-
-                    </div>
-
-                    <span class="whitespace-nowrap rounded-xl bg-slate-100 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">' . count($minors) . ' aspirantes</span>
-
+                    <input aria-label="Buscar en aspirantes de 16 y 17 años" id="minorSearchInput" onkeyup="filterMinorTable()" type="text" placeholder="Filtro rápido..." class="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2.5 text-sm text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#17457c]">
                 </div>
-
             </div>
 
-            <div class="overflow-x-auto rounded-2xl border border-slate-100">
+            <div class="overflow-x-auto rounded-xl border border-slate-200" role="region" aria-labelledby="minorTableTitle" tabindex="0">
 
                 <table id="minorTable" class="w-full min-w-[950px] text-left text-sm">
 
-                    <thead class="bg-slate-50/80 border-b border-slate-200/80">
+                    <thead class="bg-slate-50 border-b border-slate-200">
 
-                        <tr class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        <tr class="text-sm font-semibold leading-5 text-slate-600">
 
-                            <th class="px-4 py-3">ID</th>
+                            <th class="px-4 py-3 whitespace-nowrap">ID</th>
 
-                            <th class="px-4 py-3">Aspirante</th>
+                            <th class="px-4 py-3 whitespace-nowrap">Aspirante</th>
 
-                            <th class="px-4 py-3">Edad</th>
+                            <th class="px-4 py-3 whitespace-nowrap">Edad</th>
 
-                            <th class="px-4 py-3">Documentos Obligatorios</th>
+                            <th class="px-4 py-3 whitespace-nowrap">Documentos Obligatorios</th>
 
-                            <th class="px-4 py-3">Estado Bloqueo</th>
+                            <th class="px-4 py-3 whitespace-nowrap">Estado Bloqueo</th>
 
-                            <th class="px-4 py-3">Fecha Alta</th>
+                            <th class="px-4 py-3 whitespace-nowrap">Fecha Alta</th>
 
                             <th class="px-4 py-3 text-right">Acción</th>
 
@@ -413,11 +400,6 @@ final class IdentityUI extends PortalViewRenderer
 
                     <div>
 
-                        <div class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-300 mb-1">
-
-                            Documentación Radicada
-
-                        </div>
 
                         <h2 class="text-lg font-bold text-slate-900">Tus 3 documentos han sido enviados con éxito</h2>
 
@@ -445,11 +427,11 @@ final class IdentityUI extends PortalViewRenderer
 
             $docsListHtml = '
 
-            <div class="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="yeb-card mb-6 bg-white p-4 sm:p-6">
 
                 <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
 
-                    ' . self::iconDocument('w-5 h-5 text-[#17457c]') . ' Documentos Adjuntados en tu Solicitud
+                    ' . self::iconDocument('w-5 h-5 text-[#17457c]') . ' Documentos enviados
 
                 </h3>
 
@@ -457,7 +439,7 @@ final class IdentityUI extends PortalViewRenderer
 
                     <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
 
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1">1. Registro Civil</span>
+                        <span class="text-sm font-semibold leading-5 text-slate-600 block mb-1">1. Registro Civil</span>
 
                         <p class="text-sm font-semibold text-slate-800 truncate" title="' . self::e($docs['civil_registry_name']) . '">' . self::e($docs['civil_registry_name']) . '</p>
 
@@ -471,7 +453,7 @@ final class IdentityUI extends PortalViewRenderer
 
                     <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
 
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1">2. Documento de Padres</span>
+                        <span class="text-sm font-semibold leading-5 text-slate-600 block mb-1">2. Documento de Padres</span>
 
                         <p class="text-sm font-semibold text-slate-800 truncate" title="' . self::e($docs['parent_id_name']) . '">' . self::e($docs['parent_id_name']) . '</p>
 
@@ -485,7 +467,7 @@ final class IdentityUI extends PortalViewRenderer
 
                     <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
 
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1">3. Carta de Autorización</span>
+                        <span class="text-sm font-semibold leading-5 text-slate-600 block mb-1">3. Carta de Autorización</span>
 
                         <p class="text-sm font-semibold text-slate-800 truncate" title="' . self::e($docs['authorization_letter_name']) . '">' . self::e($docs['authorization_letter_name']) . '</p>
 
@@ -523,7 +505,7 @@ final class IdentityUI extends PortalViewRenderer
 
         $uploadForm = '
 
-        <div class="rounded-3xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-sm">
+        <div class="yeb-card min-w-0 bg-white p-4 sm:p-6">
 
             <div class="mb-6">
 
@@ -539,9 +521,9 @@ final class IdentityUI extends PortalViewRenderer
 
 
 
-                <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50 hover:bg-slate-50 transition">
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/50 hover:bg-slate-50 transition">
 
-                    <label class="block text-sm font-bold text-slate-900 mb-1">
+                    <label for="minor_civil_registry" class="block text-sm font-bold text-slate-900 mb-1">
 
                         1. Copia legible del Registro Civil de Nacimiento del menor de edad <span class="text-rose-500">*</span>
 
@@ -549,7 +531,7 @@ final class IdentityUI extends PortalViewRenderer
 
                     <p class="text-xs text-slate-500 mb-3">Documento oficial que acredita tu parentesco y edad. Formato admitido: PDF, JPG, PNG (máximo 10 MB).</p>
 
-                    <input type="file" name="minor_civil_registry" accept=".pdf,.jpg,.jpeg,.png" required
+                    <input id="minor_civil_registry" type="file" name="minor_civil_registry" accept=".pdf,.jpg,.jpeg,.png" required
 
                         class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#17457c] file:text-white hover:file:bg-[#12365f] cursor-pointer">
 
@@ -557,9 +539,9 @@ final class IdentityUI extends PortalViewRenderer
 
 
 
-                <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50 hover:bg-slate-50 transition">
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/50 hover:bg-slate-50 transition">
 
-                    <label class="block text-sm font-bold text-slate-900 mb-1">
+                    <label for="minor_parent_id" class="block text-sm font-bold text-slate-900 mb-1">
 
                         2. Documento de identidad (Cédula de ciudadanía) de los padres o representantes legales <span class="text-rose-500">*</span>
 
@@ -567,7 +549,7 @@ final class IdentityUI extends PortalViewRenderer
 
                     <p class="text-xs text-slate-500 mb-3">Copia legible por ambas caras de la cédula del padre, madre o tutor legal. Formato admitido: PDF, JPG, PNG (máximo 10 MB).</p>
 
-                    <input type="file" name="minor_parent_id" accept=".pdf,.jpg,.jpeg,.png" required
+                    <input id="minor_parent_id" type="file" name="minor_parent_id" accept=".pdf,.jpg,.jpeg,.png" required
 
                         class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#17457c] file:text-white hover:file:bg-[#12365f] cursor-pointer">
 
@@ -575,9 +557,9 @@ final class IdentityUI extends PortalViewRenderer
 
 
 
-                <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50 hover:bg-slate-50 transition">
+                <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/50 hover:bg-slate-50 transition">
 
-                    <label class="block text-sm font-bold text-slate-900 mb-1">
+                    <label for="minor_authorization" class="block text-sm font-bold text-slate-900 mb-1">
 
                         3. Carta de autorización o formato específico firmado y autenticado según el trámite requerido <span class="text-rose-500">*</span>
 
@@ -585,7 +567,7 @@ final class IdentityUI extends PortalViewRenderer
 
                     <p class="text-xs text-slate-500 mb-3">Documento debidamente firmado y autenticado ante notaría o autoridad competente que autoriza la vinculación del menor. Formato admitido: PDF, DOC, DOCX, JPG, PNG (máximo 10 MB).</p>
 
-                    <input type="file" name="minor_authorization" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required
+                    <input id="minor_authorization" type="file" name="minor_authorization" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required
 
                         class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#17457c] file:text-white hover:file:bg-[#12365f] cursor-pointer">
 
@@ -623,7 +605,7 @@ final class IdentityUI extends PortalViewRenderer
 
             ' . $alerts . '
 
-            <div class="mb-8 rounded-3xl border border-amber-200 bg-amber-50/60 p-6 md:p-8 shadow-sm">
+            <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50/60 p-4 sm:p-6 shadow-sm [overflow-wrap:anywhere]">
 
                 <div class="flex flex-col sm:flex-row items-start gap-4">
 
@@ -635,13 +617,8 @@ final class IdentityUI extends PortalViewRenderer
 
                     <div class="flex-1">
 
-                        <div class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-amber-800 border border-amber-300 mb-2">
 
-                            ' . self::iconShield('w-3.5 h-3.5') . ' Cuenta en Verificación Legal Obligatoria
-
-                        </div>
-
-                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Validación de Menor de Edad (16 - 17 años)</h1>
+                        <h1 class="yeb-title [overflow-wrap:anywhere]">Validación de cuenta (16 y 17 años)</h1>
 
                         <p class="mt-2 text-sm text-slate-600 leading-relaxed">
 
@@ -761,13 +738,13 @@ final class IdentityUI extends PortalViewRenderer
 
             <button type="button" id="idScanStop" hidden class="mt-2 text-xs font-semibold text-rose-600 hover:underline">Detener la cámara</button>
 
-            <div class="mt-3 flex items-start gap-3">
+            <div class="mt-3 flex flex-col min-[480px]:flex-row items-start gap-3 [overflow-wrap:anywhere]">
 
                 <img id="idScanPreview" alt="Vista previa del reverso" class="hidden h-24 w-36 flex-shrink-0 rounded-xl border border-slate-200 object-cover">
 
                 <div class="min-w-0 flex-1">
 
-                    <div id="idScanSummary" class="rounded-xl border border-slate-200 bg-white px-3 py-1"></div>
+                    <div id="idScanSummary" class="empty:hidden rounded-xl border border-slate-200 bg-white px-3 py-1"></div>
 
                     <p id="idScanStatus" class="text-xs font-semibold mt-2 text-slate-500"></p>
 
@@ -775,7 +752,7 @@ final class IdentityUI extends PortalViewRenderer
 
             </div>
 
-            <p class="mt-3 text-[11px] leading-4 text-slate-400">
+            <p class="mt-3 text-xs leading-5 text-slate-500">
 
                 Solo se aceptan imágenes JPG, PNG o WEBP de hasta ' . round($idScan->maxSize / 1048576) . ' MB.
 

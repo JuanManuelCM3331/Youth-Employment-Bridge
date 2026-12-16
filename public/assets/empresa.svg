@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 156" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d3e7ff"/><stop offset="1" stop-color="#e9f4ff"/></linearGradient>
+    <pattern id="glass" width="12" height="14" patternUnits="userSpaceOnUse"><path d="M2 1h6v9H2z" fill="#d1e8ff"/></pattern>
+    <g id="leaf"><path d="M0 0q-19 40 0 44Q19 40 0 0" fill="#35ad95"/><path d="M0 20v30" stroke="#17457c" stroke-width="2.5" stroke-linecap="round"/></g>
+    <path id="spark" d="M0-9Q1 0 9 0 0 1 0 9-1 0-9 0 0-1 0-9" fill="#f4aa26"/>
+  </defs>
+  <path d="M21 146q0-52 49-55C70 18 151 0 189 45q68-28 77 41 42 5 36 60Z" fill="url(#sky)"/>
+  <circle cx="241" cy="55" r="29" fill="#ffcf69"/>
+  <path d="M24 71a12 12 0 0 1 15-10 15 15 0 0 1 29 2 11 11 0 0 1 14 8zm202 5a9 9 0 0 1 12-7 13 13 0 0 1 24 1q11-3 13 6z" fill="white"/>
+  <path d="M16 146q47-58 94-24l24 11q54-32 73-21 63-28 98 34" fill="#a4c8ed"/>
+  <use href="#spark" x="81" y="36"/><use href="#spark" x="282" y="89"/>
+  <path d="M84 146V69l46-17v94z" fill="#5798d1"/>
+  <path d="M92 77h30v69H92z" fill="url(#glass)"/>
+  <path d="M115 146V46l52-19 30 14v105z" fill="#17457c"/>
+  <path d="M115 146V46l52-19v119" fill="#3374b4"/>
+  <path d="M123 53h37v92h-37z" fill="url(#glass)"/>
+  <path d="M177 49v91m9-87v84" stroke="#5196cb" stroke-width="4"/>
+  <path d="M199 146V89l42 9v48" fill="#3576b5"/>
+  <path d="M206 104h27v42h-27z" fill="url(#glass)"/>
+  <path d="M72 145V95h15v50" fill="#ffb938"/>
+  <rect x="144" y="86" width="85" height="59" rx="9" fill="#f5a623"/>
+  <path d="M169 87v-8q0-6 6-6h21q6 0 6 6v8" stroke="#0f2b48" stroke-width="6"/>
+  <path d="M144 96q0-10 10-10h65q10 0 10 10v13q-42 19-85 0z" fill="#ffd271"/>
+  <rect x="180" y="112" width="13" height="14" rx="3" fill="#17457c"/>
+  <path d="m83 23 9 3 5 8m-1-1 3-11 10-5" stroke="#17457c" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M15 146q17-26 54-9l27 9zm205 0q55-29 84 0" fill="#218c80"/>
+  <use href="#leaf" transform="translate(44 105) scale(.8)"/><use href="#leaf" x="266" y="94"/>
+  <path d="M9 147h301" stroke="#17457c" stroke-width="3" stroke-linecap="round"/>
+</svg>
