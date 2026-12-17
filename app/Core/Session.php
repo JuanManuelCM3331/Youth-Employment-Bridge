@@ -20,6 +20,8 @@ final class Session
         $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
         $isHttps = ($https !== '' && strtolower((string) $https) !== 'off') || $forwardedProto === 'https';
 
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
         session_set_cookie_params([
             'lifetime' => 0,
             'path' => '/',
@@ -29,5 +31,14 @@ final class Session
         ]);
 
         session_start();
+    }
+
+    public static function verifyCsrf(array $form, array $server, ?array $json = null): void
+    {
+        $token = $_SESSION['csrf'] ?? null;
+        $candidate = $form['csrf'] ?? $server['HTTP_X_CSRF_TOKEN'] ?? $json['csrf'] ?? null;
+        if (!is_string($token) || $token === '' || !is_string($candidate) || !hash_equals($token, $candidate)) {
+            throw new \RuntimeException('La sesión del formulario expiró. Recarga la página.');
+        }
     }
 }

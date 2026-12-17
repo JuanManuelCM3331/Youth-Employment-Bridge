@@ -24,7 +24,7 @@ Options -Indexes
 </FilesMatch>
 
 # Bloquear archivos sensibles de configuracion, SQL, dependencias y documentacion en la raiz
-<FilesMatch "(?i)^(composer\.(json|lock)|dockerfile|docker-compose\.ya?ml|readme\.md|changelog\.md|license)$|\.(sql|env|log|bak|ini|sh|ya?ml)$">
+<FilesMatch "(?i)^(composer\.(json|lock)|phpunit\.xml(\.dist)?|dockerfile|docker-compose\.ya?ml|readme\.md|changelog\.md|license)$|\.(sql|env|log|bak|ini|sh|ya?ml)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -36,6 +36,7 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteRule ^(?:vendor|tests)(?:/|$) - [F,L,NC]
 
     # Forzar redireccion de HTTP a HTTPS en dominios publicos (excluyendo localhost/127.0.0.1 para XAMPP/Docker)
     RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]

@@ -2,6 +2,7 @@
 
 namespace App\Http;
 
+use App\Core\DemoLogin;
 use Modules\Identity\Dto\IdScanConfig;
 use Modules\Identity\UI\IdentityUI;
 
@@ -1362,6 +1363,44 @@ abstract class PortalViewRenderer
     }
 
 
+    private static function demoLoginControls(): string
+    {
+        $profiles = DemoLogin::profiles();
+        if (!$profiles) {
+            return '';
+        }
+
+        $labels = ['candidate' => 'Candidata', 'minor' => 'Menor de Edad', 'company' => 'Empresa', 'admin' => 'Admin'];
+        $buttons = '';
+        foreach ($profiles as $key => $email) {
+            $minor = $key === 'minor';
+            $colors = $minor
+                ? 'bg-amber-50 border-amber-300 hover:bg-amber-100 shadow-sm'
+                : 'bg-white border-blue-200 hover:bg-blue-100/50';
+            $buttons .= '
+                <button type="button" data-email="' . self::e($email) . '" onclick="fillLogin(this.dataset.email)"
+                        class="rounded-lg border p-2 transition ' . $colors . '">
+                    <strong class="block ' . ($minor ? 'text-amber-900' : 'text-slate-800') . '">' . $labels[$key] . '</strong>
+                    <span class="text-[10px] ' . ($minor ? 'text-amber-700' : 'text-slate-500') . '">' . self::e($email) . '</span>
+                </button>';
+        }
+
+        return '
+            <div class="demo-accounts">
+                <p class="text-xs font-bold uppercase tracking-wider text-[#17457c] mb-2 flex items-center gap-1.5">
+                    ' . self::iconShield('w-3.5 h-3.5') . ' Cuentas de demostración
+                </p>
+                <div class="grid grid-cols-2 gap-2 text-center text-xs">' . $buttons . '</div>
+                <p class="text-[11px] text-slate-500 mt-2 text-center">Selecciona un perfil para completar los campos.</p>
+            </div>
+            <script>
+                function fillLogin(email, pass = "password") {
+                    document.getElementById("loginEmail").value = email;
+                    document.getElementById("loginPassword").value = pass;
+                }
+            </script>';
+    }
+
     public static function home(array $jobs, ?array $user, string $action, ?string $message, ?string $error, ?IdScanConfig $idScan = null): string
     {
 
@@ -1421,45 +1460,10 @@ abstract class PortalViewRenderer
                             ' . self::iconShield('w-3.5 h-3.5 text-[#17457c]') . ' <span>Consultar políticas legales</span>
                         </a>
                     </div>
-                        <script>
-
-                        function fillLogin(email, pass) {
-
-                            document.getElementById("loginEmail").value = email;
-
-                            document.getElementById("loginPassword").value = pass;
-
-                        }
-
-                        </script>
                 </section>
                 <aside class="access-story">
                     <img src="' . self::assetUrl('valle.svg') . '" alt="" width="560" height="232">
-                <!-- Cuentas de demostración -->
-                <div class="demo-accounts">
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#17457c] mb-2 flex items-center gap-1.5">
-                        ' . self::iconShield('w-3.5 h-3.5') . ' Cuentas de demostración
-                    </p>
-                    <div class="grid grid-cols-2 gap-2 text-center text-xs">
-                        <button type="button" onclick="fillLogin(\'ana@yeb.test\', \'password\')" class="rounded-lg bg-white border border-blue-200 p-2 hover:bg-blue-100/50 transition">
-                            <strong class="block text-slate-800">Candidata</strong>
-                            <span class="text-[10px] text-slate-500">ana@yeb</span>
-                        </button>
-                        <button type="button" onclick="fillLogin(\'menor@yeb.test\', \'password\')" class="rounded-lg bg-amber-50 border border-amber-300 p-2 hover:bg-amber-100 transition shadow-sm">
-                            <strong class="block text-amber-900">Menor de Edad</strong>
-                            <span class="text-[10px] text-amber-700">menor@yeb</span>
-                        </button>
-                        <button type="button" onclick="fillLogin(\'laura@talentolab.test\', \'password\')" class="rounded-lg bg-white border border-blue-200 p-2 hover:bg-blue-100/50 transition">
-                            <strong class="block text-slate-800">Empresa</strong>
-                            <span class="text-[10px] text-slate-500">laura@lab</span>
-                        </button>
-                        <button type="button" onclick="fillLogin(\'admin@yeb.test\', \'password\')" class="rounded-lg bg-white border border-blue-200 p-2 hover:bg-blue-100/50 transition">
-                            <strong class="block text-slate-800">Admin</strong>
-                            <span class="text-[10px] text-slate-500">admin@yeb</span>
-                        </button>
-                    </div>
-                    <p class="text-[11px] text-slate-500 mt-2 text-center">Selecciona un perfil para completar los campos.</p>
-                </div>
+                    ' . self::demoLoginControls() . '
                 </aside>
             </div>';
 

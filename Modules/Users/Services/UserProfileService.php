@@ -3,6 +3,7 @@
 namespace Modules\Users\Services;
 
 use Modules\Auditoria\Services\AuditService;
+use Modules\Identity\Services\DocumentAccess;
 use Modules\Users\Repositories\UserRepository;
 
 final class UserProfileService
@@ -44,10 +45,7 @@ final class UserProfileService
             'El candidato subió o reemplazó su hoja de vida.',
             'success',
             $userId,
-            [
-                'original_name' => $cv['original_name'],
-                'size' => $cv['size'],
-            ]
+            ['size' => $cv['size']]
         );
     }
 
@@ -83,26 +81,23 @@ final class UserProfileService
 
     public function cvForDownload(?array $user, int $candidateId): array
     {
-        if (!$user || $candidateId < 1) {
+        if ((int) ($user['id'] ?? 0) < 1 || $candidateId < 1 || ($user['status'] ?? 'active') !== 'active'
+            || !empty($user['minor_blocked'])) {
             throw new \RuntimeException('Acceso no autorizado.', 403);
         }
 
-        $candidate = $this->repository->findCandidateForDownload(
-            $candidateId,
-            (int) ($user['company_id'] ?? 0)
-        );
+        $companyId = null;
+        if (($user['role'] ?? '') === 'recruiter') {
+            $companyId = (int) ($user['company_id'] ?? 0);
+            if ($companyId < 1) {
+                throw new \RuntimeException('Hoja de vida no disponible.', 404);
+            }
+        } else {
+            DocumentAccess::requireOwnerOrAdmin($user, $candidateId);
+        }
 
-        $allowed = $candidate
-            && (
-                $user['role'] === 'admin'
-                || (int) $user['id'] === $candidateId
-                || (
-                    $user['role'] === 'recruiter'
-                    && !empty($candidate['related_company'])
-                )
-            );
-
-        if (!$allowed) {
+        $candidate = $this->repository->findCandidateForDownload($candidateId, $companyId);
+        if (!$candidate) {
             throw new \RuntimeException('Hoja de vida no disponible.', 404);
         }
 

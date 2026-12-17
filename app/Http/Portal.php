@@ -2,6 +2,8 @@
 
 namespace App\Http;
 
+use App\Core\DemoLogin;
+use App\Core\Session;
 use Modules\Applications\Controllers\ApplicationsController;
 use Modules\Applications\Repositories\ApplicationRepository;
 use Modules\Applications\Services\ApplicationService;
@@ -69,16 +71,20 @@ final class Portal
         unset($_SESSION['flash_error'], $_SESSION['flash_message']);
 
         if ($user && isset($user['id'])) {
-            $userSync = \App\Core\Database::connection()->prepare('SELECT is_minor, minor_blocked, status FROM users WHERE id = :id');
+            $userSync = \App\Core\Database::connection()->prepare(
+                'SELECT email, role, company_id, is_minor, minor_blocked, status FROM users WHERE id = :id'
+            );
             $userSync->execute(['id' => $user['id']]);
             $userRow = $userSync->fetch(\PDO::FETCH_ASSOC);
-            if ($userRow) {
+            if ($userRow && DemoLogin::allowsAccount((string) $userRow['email'])) {
+                // Los permisos sobre documentos y conversaciones dependen de la empresa y el rol vigentes.
+                $user['email'] = $userRow['email'];
+                $user['role'] = $userRow['role'];
+                $user['company_id'] = $userRow['company_id'] !== null ? (int) $userRow['company_id'] : null;
                 $user['is_minor'] = (int) $userRow['is_minor'];
                 $user['minor_blocked'] = (int) $userRow['minor_blocked'];
                 $user['status'] = (string) $userRow['status'];
-                $_SESSION['user']['is_minor'] = $user['is_minor'];
-                $_SESSION['user']['minor_blocked'] = $user['minor_blocked'];
-                $_SESSION['user']['status'] = $user['status'];
+                $_SESSION['user'] = $user;
                 if ($user['status'] === 'suspended') {
                     (new AuditService())->log('session_revoked', 'Auth', 'Sesión cerrada automáticamente porque la cuenta fue suspendida.', 'failed', (int) $user['id']);
                     $_SESSION = [];
@@ -133,7 +139,7 @@ final class Portal
             $idScanStorage,
             $minorDocService
         ));
-        $idScans = new IdScanController($idScanStorage, new IdScanRepository());
+        $idScans = new IdScanController($idScanStorage, new IdScanRepository(), $audit);
         $chatRepository = new ChatRepository();
         $chatService = new ChatService($chatRepository, $notificationService, $audit);
         $chatController = new ChatController($chatService);
@@ -152,10 +158,7 @@ final class Portal
 
         try {
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                $csrfCandidate = (string) ($_POST['csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($jsonBody['csrf'] ?? '')));
-                if (!hash_equals($_SESSION['csrf'], $csrfCandidate)) {
-                    throw new \RuntimeException('La sesión del formulario expiró. Recarga la página.');
-                }
+                Session::verifyCsrf($_POST, $_SERVER, $jsonBody);
             }
 
             if ($user && (int) ($user['is_minor'] ?? 0) === 1 && (int) ($user['minor_blocked'] ?? 0) === 1) {
@@ -431,11 +434,8 @@ final class Portal
                     throw new \RuntimeException('Debes iniciar sesión para descargar documentos.');
                 }
                 $targetUserId = (int) ($_GET['user_id'] ?? $user['id']);
-                if ($user['role'] !== 'admin' && (int) $user['id'] !== $targetUserId) {
-                    throw new \RuntimeException('No tienes permisos para descargar este documento.');
-                }
                 $docType = (string) ($_GET['type'] ?? '');
-                $doc = $minorDocService->getDocumentForDownload($targetUserId, $docType);
+                $doc = $minorDocService->getDocumentForDownload($targetUserId, $docType, $user);
                 $safeDocName = MinorDocumentService::sanitizeFilename((string) ($doc['name'] ?? 'documento'));
                 header('Content-Type: ' . $doc['mime']);
                 header('Content-Disposition: attachment; filename="' . $safeDocName . '"');

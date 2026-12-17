@@ -2,7 +2,9 @@
 
 namespace Modules\Identity\Controllers;
 
+use Modules\Auditoria\Services\AuditService;
 use Modules\Identity\Repositories\IdScanRepository;
+use Modules\Identity\Services\DocumentAccess;
 use Modules\Identity\Services\IdScanStorage;
 use RuntimeException;
 
@@ -10,7 +12,8 @@ final class IdScanController
 {
     public function __construct(
         private IdScanStorage $storage,
-        private IdScanRepository $scans
+        private IdScanRepository $scans,
+        private AuditService $audit = new AuditService()
     ) {
     }
 
@@ -26,9 +29,7 @@ final class IdScanController
             throw new RuntimeException('Debes iniciar sesión para consultar tu documento.');
         }
 
-        if ((int) $user['id'] !== $ownerId && $user['role'] !== 'admin') {
-            throw new RuntimeException('No tienes permisos para consultar ese documento.');
-        }
+        DocumentAccess::requireOwnerOrAdmin($user, $ownerId);
 
         $record = $this->scans->findByUser($ownerId);
 
@@ -37,6 +38,14 @@ final class IdScanController
         }
 
         $file = $this->storage->read((string) $record['id_scan_path']);
+        $this->audit->log(
+            'id_scan_viewed',
+            'Identity',
+            'Consulta autorizada del documento de identidad.',
+            'success',
+            (int) $user['id'],
+            ['target_user_id' => $ownerId]
+        );
 
         header('Content-Type: ' . $file['mime']);
         header('Content-Length: ' . filesize($file['path']));
