@@ -2,6 +2,8 @@
 
 namespace App\Http;
 
+use App\Core\DemoLogin;
+use App\Core\Session;
 use Modules\Applications\Controllers\ApplicationsController;
 use Modules\Applications\Repositories\ApplicationRepository;
 use Modules\Applications\Services\ApplicationService;
@@ -69,16 +71,20 @@ final class Portal
         unset($_SESSION['flash_error'], $_SESSION['flash_message']);
 
         if ($user && isset($user['id'])) {
-            $userSync = \App\Core\Database::connection()->prepare('SELECT is_minor, minor_blocked, status FROM users WHERE id = :id');
+            $userSync = \App\Core\Database::connection()->prepare(
+                'SELECT email, role, company_id, is_minor, minor_blocked, status FROM users WHERE id = :id'
+            );
             $userSync->execute(['id' => $user['id']]);
             $userRow = $userSync->fetch(\PDO::FETCH_ASSOC);
-            if ($userRow) {
+            if ($userRow && DemoLogin::allowsAccount((string) $userRow['email'])) {
+                // Los permisos sobre documentos y conversaciones dependen de la empresa y el rol vigentes.
+                $user['email'] = $userRow['email'];
+                $user['role'] = $userRow['role'];
+                $user['company_id'] = $userRow['company_id'] !== null ? (int) $userRow['company_id'] : null;
                 $user['is_minor'] = (int) $userRow['is_minor'];
                 $user['minor_blocked'] = (int) $userRow['minor_blocked'];
                 $user['status'] = (string) $userRow['status'];
-                $_SESSION['user']['is_minor'] = $user['is_minor'];
-                $_SESSION['user']['minor_blocked'] = $user['minor_blocked'];
-                $_SESSION['user']['status'] = $user['status'];
+                $_SESSION['user'] = $user;
                 if ($user['status'] === 'suspended') {
                     (new AuditService())->log('session_revoked', 'Auth', 'Sesión cerrada automáticamente porque la cuenta fue suspendida.', 'failed', (int) $user['id']);
                     $_SESSION = [];
@@ -133,7 +139,7 @@ final class Portal
             $idScanStorage,
             $minorDocService
         ));
-        $idScans = new IdScanController($idScanStorage, new IdScanRepository());
+        $idScans = new IdScanController($idScanStorage, new IdScanRepository(), $audit);
         $chatRepository = new ChatRepository();
         $chatService = new ChatService($chatRepository, $notificationService, $audit);
         $chatController = new ChatController($chatService);
@@ -152,10 +158,7 @@ final class Portal
 
         try {
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                $csrfCandidate = (string) ($_POST['csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($jsonBody['csrf'] ?? '')));
-                if (!hash_equals($_SESSION['csrf'], $csrfCandidate)) {
-                    throw new \RuntimeException('La sesión del formulario expiró. Recarga la página.');
-                }
+                Session::verifyCsrf($_POST, $_SERVER, $jsonBody);
             }
 
             if ($user && (int) ($user['is_minor'] ?? 0) === 1 && (int) ($user['minor_blocked'] ?? 0) === 1) {
@@ -191,7 +194,7 @@ final class Portal
             } elseif ($action === 'upload_cv' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'candidate');
                 $userController->uploadCv($user['id'], $_FILES['cv'] ?? []);
-                self::redirect('./?action=profile', 'Hoja de vida guardada correctamente.');
+                self::finishAction('./?action=profile', 'Hoja de vida guardada correctamente.');
             } elseif ($action === 'save_profile' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!$user || !in_array($user['role'], ['candidate', 'recruiter'], true)) {
                     throw new \RuntimeException('No tienes permisos para editar este perfil.');
@@ -220,7 +223,7 @@ final class Portal
                     $user = $_SESSION['user'];
                 }
 
-                self::redirect('./?action=' . ($user['role'] === 'candidate' ? 'profile' : 'company_profile'), 'Perfil actualizado correctamente.');
+                self::finishAction('./?action=' . ($user['role'] === 'candidate' ? 'profile' : 'company_profile'), 'Perfil actualizado correctamente.');
             } elseif ($action === 'change_password' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!$user || !in_array($user['role'], ['candidate', 'recruiter'], true)) {
                     throw new \RuntimeException('No tienes permisos para cambiar la contraseña.');
@@ -233,7 +236,7 @@ final class Portal
                     (string) ($_POST['password_confirm'] ?? '')
                 );
 
-                self::redirect(
+                self::finishAction(
                     './?action=' . ($user['role'] === 'candidate' ? 'profile' : 'company_profile'),
                     'Contraseña actualizada correctamente.'
                 );
@@ -266,7 +269,7 @@ final class Portal
                 self::role($user, 'recruiter');
                 $jobId = $jobsController->create($user['company_id'], $_POST);
                 $audit->log('job_created', 'Jobs', 'La empresa creó una vacante.', 'success', $user['id'], ['job_id' => $jobId]);
-                self::redirect('./?action=company_jobs', 'Vacante creada correctamente.');
+                self::finishAction('./?action=company_jobs', 'Vacante creada correctamente.');
             } elseif ($action === 'apply' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'candidate');
                 $jobId = (int) ($_POST['job_id'] ?? 0);
@@ -274,7 +277,7 @@ final class Portal
                 $audit->log('application_created', 'Applications', 'El candidato envió una postulación.', 'success', $user['id'], ['job_id' => $jobId]);
                 $job = $jobsController->find($jobId);
                 $jobTitle = $job['title'] ?? 'la vacante';
-                $notificationsController->create(
+                $notificationId = $notificationsController->create(
                     $user['id'],
                     'Tu postulación a "' . $jobTitle . '" ha sido enviada correctamente.',
                     'Postulación enviada',
@@ -291,19 +294,23 @@ final class Portal
                         );
                     }
                 }
-                self::redirect(self::safeReturn($_POST['return_to'] ?? ''), 'Postulación enviada correctamente.');
+                self::finishAction(self::safeReturn($_POST['return_to'] ?? ''), 'Postulación enviada correctamente.', compact('notificationId'));
             } elseif ($action === 'toggle_saved_job' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'candidate');
                 $jobId = (int) ($_POST['job_id'] ?? 0);
-                $searchController->toggleSaved($user['id'], $jobId);
+                $saved = $searchController->toggleSaved($user['id'], $jobId);
                 $audit->log('job_saved_toggled', 'Search', 'El candidato actualizó una vacante guardada.', 'success', $user['id'], ['job_id' => $jobId]);
-                self::redirect(self::safeReturn($_POST['return_to'] ?? ''), 'Favoritos actualizados.');
+                self::finishAction(
+                    self::safeReturn($_POST['return_to'] ?? ''),
+                    $saved ? 'Vacante guardada en favoritos.' : 'Vacante retirada de favoritos.',
+                    compact('saved')
+                );
             } elseif ($action === 'hide_job' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'candidate');
                 $jobId = (int) ($_POST['job_id'] ?? 0);
                 $searchController->hide($user['id'], $jobId);
                 $audit->log('job_hidden', 'Search', 'El candidato ocultó una vacante.', 'success', $user['id'], ['job_id' => $jobId]);
-                self::redirect(self::safeReturn($_POST['return_to'] ?? ''), 'Vacante ocultada.');
+                self::finishAction(self::safeReturn($_POST['return_to'] ?? ''), 'Vacante ocultada.');
             } elseif ($action === 'update_application' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'recruiter');
                 $applicationId = (int) ($_POST['application_id'] ?? 0);
@@ -334,7 +341,7 @@ final class Portal
                         './?action=applications'
                     );
                 }
-                self::redirect('./?action=company_applications', 'Estado actualizado.');
+                self::finishAction('./?action=company_applications', 'Estado actualizado.');
             } elseif ($action === 'register_company' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $auth->registerCompany(
                     $_POST['name'] ?? '',
@@ -352,18 +359,18 @@ final class Portal
                 $jobId = (int) ($_POST['job_id'] ?? 0);
                 $jobsController->update($jobId, $user['company_id'], $_POST);
                 $audit->log('job_updated', 'Jobs', 'La empresa actualizó una vacante.', 'success', $user['id'], ['job_id' => $jobId]);
-                self::redirect('./?action=company_jobs', 'Vacante actualizada correctamente.');
+                self::finishAction('./?action=company_jobs', 'Vacante actualizada correctamente.');
             } elseif ($action === 'close_job' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'recruiter');
                 $jobId = (int) ($_POST['job_id'] ?? 0);
                 $jobsController->close($jobId, $user['company_id']);
                 $audit->log('job_closed', 'Jobs', 'La empresa cerró una vacante.', 'success', $user['id'], ['job_id' => $jobId]);
-                self::redirect('./?action=company_jobs', 'Vacante cerrada.');
+                self::finishAction('./?action=company_jobs', 'Vacante cerrada.');
             } elseif ($action === 'delete_cv' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'candidate');
                 $userController->deleteCv($user['id']);
                 $audit->log('cv_deleted', 'Users', 'El candidato eliminó su hoja de vida.', 'success', $user['id']);
-                self::redirect('./?action=profile', 'Hoja de vida eliminada.');
+                self::finishAction('./?action=profile', 'Hoja de vida eliminada.');
             } elseif ($action === 'push_subscribe' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!$user) {
                     http_response_code(401);
@@ -421,21 +428,18 @@ final class Portal
             } elseif ($action === 'mark_notification_read' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!$user) throw new \RuntimeException('Acceso no autorizado.');
                 $notificationsController->markAsRead((int) ($_POST['notification_id'] ?? 0), $user['id']);
-                self::redirect('./?action=alerts', 'Notificación marcada como leída.');
+                self::finishAction('./?action=alerts', 'Notificación marcada como leída.');
             } elseif ($action === 'mark_all_notifications_read' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!$user) throw new \RuntimeException('Acceso no autorizado.');
                 $notificationsController->markAllAsRead($user['id']);
-                self::redirect('./?action=alerts', 'Todas las notificaciones marcadas como leídas.');
+                self::finishAction('./?action=alerts', 'Todas las notificaciones marcadas como leídas.');
             } elseif ($action === 'download_minor_doc' && $_SERVER['REQUEST_METHOD'] === 'GET') {
                 if (!$user) {
                     throw new \RuntimeException('Debes iniciar sesión para descargar documentos.');
                 }
                 $targetUserId = (int) ($_GET['user_id'] ?? $user['id']);
-                if ($user['role'] !== 'admin' && (int) $user['id'] !== $targetUserId) {
-                    throw new \RuntimeException('No tienes permisos para descargar este documento.');
-                }
                 $docType = (string) ($_GET['type'] ?? '');
-                $doc = $minorDocService->getDocumentForDownload($targetUserId, $docType);
+                $doc = $minorDocService->getDocumentForDownload($targetUserId, $docType, $user);
                 $safeDocName = MinorDocumentService::sanitizeFilename((string) ($doc['name'] ?? 'documento'));
                 header('Content-Type: ' . $doc['mime']);
                 header('Content-Disposition: attachment; filename="' . $safeDocName . '"');
@@ -456,63 +460,66 @@ final class Portal
                     throw new \RuntimeException('No tienes permisos para realizar esta acción.');
                 }
                 $minorDocService->storeDocuments((int) $user['id'], $_FILES);
-                self::redirect('./?action=dashboard', 'Documentos cargados exitosamente. Tu documentación ha quedado radicada y se encuentra en revisión.');
+                self::finishAction('./?action=dashboard', 'Documentos cargados exitosamente. Tu documentación ha quedado radicada y se encuentra en revisión.');
             } elseif ($action === 'admin_unblock_minor' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'admin');
                 $targetId = (int) ($_POST['user_id'] ?? 0);
                 $dashboardController->unblockMinor($user['id'], $targetId);
-                self::redirect('./?action=dashboard&tab=minors', 'El bloqueo del aspirante menor de edad ha sido retirado exitosamente.');
+                self::finishAction('./?action=dashboard&tab=minors', 'El bloqueo del aspirante menor de edad ha sido retirado exitosamente.');
             } elseif ($action === 'admin_block_minor' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'admin');
                 $targetId = (int) ($_POST['user_id'] ?? 0);
                 $dashboardController->blockMinor($user['id'], $targetId);
-                self::redirect('./?action=dashboard&tab=minors', 'El usuario menor de edad ha sido bloqueado.');
+                self::finishAction('./?action=dashboard&tab=minors', 'El usuario menor de edad ha sido bloqueado.');
             } elseif ($action === 'admin_delete_user' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'admin');
                 $targetId = (int) ($_POST['user_id'] ?? 0);
                 $dashboardController->deleteUser($user['id'], $targetId);
-                self::redirect('./?action=dashboard&tab=users', 'Usuario eliminado correctamente.');
+                self::finishAction('./?action=dashboard&tab=users', 'Usuario eliminado correctamente.');
             } elseif ($action === 'admin_suspend_user' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'admin');
                 $targetId = (int) ($_POST['user_id'] ?? 0);
                 $dashboardController->suspendUser($user['id'], $targetId);
-                self::redirect('./?action=dashboard&tab=users', 'Usuario suspendido correctamente.');
+                self::finishAction('./?action=dashboard&tab=users', 'Usuario suspendido correctamente.');
             } elseif ($action === 'admin_activate_user' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'admin');
                 $targetId = (int) ($_POST['user_id'] ?? 0);
                 $dashboardController->activateUser($user['id'], $targetId);
-                self::redirect('./?action=dashboard&tab=users', 'Usuario activado correctamente.');
+                self::finishAction('./?action=dashboard&tab=users', 'Usuario activado correctamente.');
             } elseif ($action === 'admin_delete_company' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'admin');
                 $companyId = (int) ($_POST['company_id'] ?? 0);
                 $dashboardController->deleteCompany($user['id'], $companyId);
-                self::redirect('./?action=dashboard&tab=companies', 'Empresa eliminada correctamente.');
+                self::finishAction('./?action=dashboard&tab=companies', 'Empresa eliminada correctamente.');
             } elseif ($action === 'admin_delete_job' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'admin');
                 $jobId = (int) ($_POST['job_id'] ?? 0);
                 $dashboardController->deleteJob($user['id'], $jobId);
-                self::redirect('./?action=dashboard&tab=jobs', 'Vacante eliminada correctamente.');
+                self::finishAction('./?action=dashboard&tab=jobs', 'Vacante eliminada correctamente.');
             } elseif ($action === 'admin_delete_application' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'admin');
                 $applicationId = (int) ($_POST['application_id'] ?? 0);
                 $dashboardController->deleteApplication($user['id'], $applicationId);
-                self::redirect('./?action=dashboard&tab=applications', 'Postulación eliminada correctamente.');
+                self::finishAction('./?action=dashboard&tab=applications', 'Postulación eliminada correctamente.');
             } elseif ($action === 'admin_create_admin' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 self::role($user, 'admin');
                 $dashboardController->createAdmin($user['id'], $_POST);
-                self::redirect('./?action=dashboard&tab=create_admin', 'Usuario administrador creado exitosamente.');
+                self::finishAction('./?action=dashboard&tab=create_admin', 'Usuario administrador creado exitosamente.');
             } elseif ($action === 'send_message' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!$user) {
                     throw new \RuntimeException('Debes iniciar sesión para enviar mensajes.');
                 }
                 $applicationId = (int) ($_POST['application_id'] ?? 0);
                 $chatController->send($applicationId, $user, (string) ($_POST['message'] ?? ''));
-                self::redirect('./?action=chat&application_id=' . $applicationId, 'Mensaje enviado.');
+                self::finishAction('./?action=chat&application_id=' . $applicationId, 'Mensaje enviado.');
             }
         } catch (Throwable $exception) {
             $error = self::resolveUserErrorMessage($exception);
             if ($user) {
-                $audit->log('action_error', 'System', 'Acción rechazada: ' . substr($exception->getMessage(), 0, 180), 'error', $user['id'], ['action' => $action, 'type' => $exception::class]);
+                $audit->log('action_error', 'System', 'Acción rechazada.', 'error', $user['id'], ['type' => $exception::class]);
+            }
+            if (self::wantsActionFeedback()) {
+                self::actionFeedback(false, $error);
             }
         }
 
@@ -686,7 +693,32 @@ final class Portal
     /**
      * Envía al usuario a otra vista del portal con un aviso opcional.
      */
-    private static function redirect(string $location, ?string $message = null, ?string $error = null): void
+    private static function wantsActionFeedback(): bool
+    {
+        return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+            && ($_SERVER['HTTP_X_YEB_ACTION'] ?? '') === 'inline'
+            && !in_array($_GET['action'] ?? '', ['login', 'logout', 'register', 'register_company'], true);
+    }
+
+    private static function actionFeedback(bool $success, string $message, array $details = []): never
+    {
+        http_response_code($success ? 200 : 422);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(compact('success', 'message') + $details, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
+    }
+
+    private static function finishAction(string $fallback, string $message, array $details = []): never
+    {
+        if (self::wantsActionFeedback()) {
+            self::actionFeedback(true, $message, $details);
+        }
+        // Envíos HTML sin JavaScript conservan el flujo POST/Redirect/GET.
+        self::redirect($fallback, $message);
+    }
+
+    private static function redirect(string $location, ?string $message = null, ?string $error = null): never
     {
         if ($message !== null) $_SESSION['flash_message'] = $message;
         if ($error !== null) $_SESSION['flash_error'] = $error;

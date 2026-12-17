@@ -191,7 +191,7 @@ final class SearchUI extends PortalViewRenderer
 
                     </div>
 
-                    <span class="flex-shrink-0 rounded-lg p-1.5 ' . ($isSaved ? 'bg-rose-50 border border-rose-200' : 'bg-slate-50 border border-slate-200/70') . '">' . self::iconHeart($isSaved, 'w-4 h-4') . '</span>
+                    <span data-favorite-icon class="flex-shrink-0 rounded-lg p-1.5 ' . ($isSaved ? 'bg-rose-50 border border-rose-200' : 'bg-slate-50 border border-slate-200/70') . '">' . self::iconHeart($isSaved, 'w-4 h-4') . '</span>
 
                 </div>
 
@@ -270,6 +270,7 @@ final class SearchUI extends PortalViewRenderer
             <div class="job-actions">
                 <form method="post" action="?action=apply">
                     <input type="hidden" name="csrf" value="' . self::e($_SESSION['csrf']) . '">
+                    <input type="hidden" name="return_to" id="detailApplyReturnTo" value="' . self::e('?action=search' . self::buildSearchQuery($filters, (int) $selected['id'])) . '">
                     <input type="hidden" name="job_id" id="detailApplyJobId" value="' . (int) $selected['id'] . '">
                     <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
                         ' . self::iconCheck('w-4 h-4') . ' Aplicar a la vacante
@@ -285,7 +286,7 @@ final class SearchUI extends PortalViewRenderer
                     </button>
                 </form>
 
-                <button type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/90 hover:bg-sky-100 text-sky-800 px-3.5 py-2.5 text-xs font-bold transition shadow-sm" title="Copiar enlace" onclick="navigator.clipboard?.writeText(window.location.href);alert(\'Enlace copiado al portapapeles\');return false">
+                <button type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/90 hover:bg-sky-100 text-sky-800 px-3.5 py-2.5 text-xs font-bold transition shadow-sm" title="Copiar enlace" data-copy-link>
                     ' . self::iconShare('w-4 h-4 text-sky-700') . ' <span>Compartir</span>
                 </button>
 
@@ -487,6 +488,37 @@ final class SearchUI extends PortalViewRenderer
                 return params.toString();
             }
 
+            function updateFavorite(card) {
+                var saved = card.dataset.saved === "1";
+                var icon = card.querySelector("[data-favorite-icon]");
+                icon.className = "flex-shrink-0 rounded-lg p-1.5 border " +
+                    (saved ? "bg-rose-50 border-rose-200" : "bg-slate-50 border-slate-200/70");
+                var heart = icon.querySelector("svg");
+                heart.style.color = saved ? "#f43f5e" : "#94a3b8";
+                heart.style.fill = saved ? "currentColor" : "none";
+                heart.style.stroke = "currentColor";
+                if (!card.classList.contains("is-selected")) return;
+                var button = document.getElementById("detailSaveJobId").form.querySelector("button");
+                button.setAttribute("aria-pressed", String(saved));
+                button.title = saved ? "Quitar de favoritos" : "Guardar en favoritos";
+                button.querySelector("svg").replaceWith(heart.cloneNode(true));
+            }
+
+            document.addEventListener("yeb:action", function (event) {
+                var action = event.detail.action;
+                var card = cards.find(function (item) { return item.dataset.jobId === event.detail.jobId; });
+                if (!card) return;
+                if (action === "toggle_saved_job") {
+                    card.dataset.saved = event.detail.saved ? "1" : "0";
+                    updateFavorite(card);
+                } else if (action === "hide_job") {
+                    cards.splice(cards.indexOf(card), 1);
+                    card.remove();
+                    filterCandidateJobs();
+                    syncCandidateUrl();
+                }
+            });
+
             function selectJobCardInPlace(card, pushHistory) {
                 if (!card) return;
                 var jobId = card.getAttribute("data-job-id") || "";
@@ -535,6 +567,9 @@ final class SearchUI extends PortalViewRenderer
 
                 var applyId = document.getElementById("detailApplyJobId");
                 if (applyId) applyId.value = jobId;
+                var applyRet = document.getElementById("detailApplyReturnTo");
+                if (applyRet) applyRet.value = returnUrl;
+                updateFavorite(card);
 
                 var saveId = document.getElementById("detailSaveJobId");
                 if (saveId) saveId.value = jobId;
@@ -655,10 +690,17 @@ final class SearchUI extends PortalViewRenderer
                     }
                 });
 
-                if (!selectedStillVisible && firstVisible) {
-                    selectJobCardInPlace(firstVisible, false);
+                if (firstVisible) {
+                    var active = selectedStillVisible ? document.querySelector(".job-result-card.is-selected") : firstVisible;
+                    selectJobCardInPlace(active, false);
                 }
 
+                var detail = document.getElementById("searchJobDetail");
+                if (detail) detail.style.display = visibleCount ? "" : "none";
+                ["detailPrevBtn", "detailNextBtn"].forEach(function (id) {
+                    var button = document.getElementById(id);
+                    if (button) button.style.display = visibleCount > 1 ? "" : "none";
+                });
                 if (countLabel) {
                     countLabel.textContent = String(visibleCount);
                 }
@@ -673,7 +715,7 @@ final class SearchUI extends PortalViewRenderer
             function syncCandidateUrl() {
                 var query = buildQuery();
                 var active = document.querySelector(".job-result-card.is-selected");
-                var job = (active && active.getAttribute("data-job-id")) || new URLSearchParams(window.location.search).get("job") || "";
+                var job = active ? active.dataset.jobId : "";
                 var target = "?action=search";
                 if (query !== "") {
                     target += "&" + query;

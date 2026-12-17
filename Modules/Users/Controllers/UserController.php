@@ -41,6 +41,8 @@ final class UserController
     {
         $file = $this->users->cvForDownload($user, $candidateId);
 
+        header('Cache-Control: private, no-store');
+        header('X-Content-Type-Options: nosniff');
         header('Content-Type: ' . $file['mime']);
         header(
             'Content-Disposition: attachment; filename="'

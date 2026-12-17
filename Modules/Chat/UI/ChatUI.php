@@ -609,7 +609,7 @@ final class ChatUI extends PortalViewRenderer
 
                                 if (input.value.trim() !== "") {
 
-                                    form.submit();
+                                    form.requestSubmit();
 
                                 }
 

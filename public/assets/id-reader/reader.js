@@ -225,10 +225,10 @@ function fixPdf417Fields(aligned, data) {
   return data;
 }
 
-const isPlausibleId = (data) => {
+const isPlausibleId = (data, requireBirthDate) => {
   if (!data || !data.documentInfo) return false;
   if (!looksLikeDocument(data.documentInfo.documentNumber)) return false;
-  if (!isIsoDate(data.birthDateISO)) return false;
+  if (requireBirthDate && !isIsoDate(data.birthDateISO)) return false;
 
   return !!(data.firstName || data.lastName);
 };
@@ -240,7 +240,7 @@ const isPlausibleId = (data) => {
  * numérico, fecha imposible o sin nombres), para que el lector pueda
  * recurrir a la zona MRZ.
  */
-export function parseCedula(raw) {
+export function parseCedula(raw, { requireBirthDate = true } = {}) {
   if (typeof raw !== 'string' || !raw) return null;
 
   for (const candidate of pdf417Candidates(raw)) {
@@ -248,7 +248,7 @@ export function parseCedula(raw) {
     if (!data) continue;
 
     const fixed = fixPdf417Fields(candidate, data);
-    if (isPlausibleId(fixed)) return fixed;
+    if (isPlausibleId(fixed, requireBirthDate)) return fixed;
   }
 
   return null;
@@ -257,7 +257,7 @@ export function parseCedula(raw) {
 /**
  * Respaldo: leer los caracteres inferiores (MRZ) con OCR.
  */
-async function readMrz(blob, onStatus) {
+async function readMrz(blob, onStatus, requireBirthDate) {
   const url = URL.createObjectURL(blob);
   const img = await loadImage(url);
   URL.revokeObjectURL(url);
@@ -279,7 +279,7 @@ async function readMrz(blob, onStatus) {
     const lines = extractMrzLines(text);
     if (!lines) continue;
     const r = parseTD1(lines);
-    if (r.checks.birth && r.checks.document) return r;
+    if ((!requireBirthDate || r.checks.birth) && r.checks.document) return r;
     best = best || r;
   }
   if (best) return best;
@@ -306,7 +306,7 @@ function cropBottom(img, frac) {
  *
  * @returns {Promise<{data: object, blob: Blob, raw: string}>}
  */
-export async function readDocument(file, onStatus = () => {}) {
+export async function readDocument(file, onStatus = () => {}, { requireBirthDate = true } = {}) {
   const blob = await normalizeImage(file);
 
   onStatus('Leyendo el código de barras del documento…');
@@ -315,7 +315,7 @@ export async function readDocument(file, onStatus = () => {}) {
 
   if (result) {
     const raw = result.getText();
-    const data = parseCedula(raw);
+    const data = parseCedula(raw, { requireBirthDate });
 
     if (data) {
       return { data, blob, raw };
@@ -328,7 +328,7 @@ export async function readDocument(file, onStatus = () => {}) {
     onStatus('No se leyó el código de barras. Probando con los caracteres inferiores…');
   }
 
-  const mrz = await readMrz(blob, onStatus);
+  const mrz = await readMrz(blob, onStatus, requireBirthDate);
 
   return { data: mrz.data, blob, raw: mrz.text };
 }

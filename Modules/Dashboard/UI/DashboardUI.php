@@ -164,7 +164,7 @@ final class DashboardUI extends PortalViewRenderer
 
 
 
-            return $html . $adminHeader . $tabContent . '</section>';
+            return $html . $adminHeader . '<div id="admin-tab-content">' . $tabContent . '</div></section>';
 
         }
 

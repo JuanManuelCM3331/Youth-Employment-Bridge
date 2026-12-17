@@ -2,6 +2,7 @@
 
 namespace Modules\Auth\Services;
 
+use App\Core\DemoLogin;
 use InvalidArgumentException;
 use Modules\Auditoria\Services\AuditService;
 use Modules\Auth\Repositories\AuthRepository;
@@ -58,7 +59,7 @@ final class AuthService
             );
         }
 
-        if (!$user || !password_verify($password, $user['password'])) {
+        if (!$user || !DemoLogin::allowsAccount($user['email']) || !password_verify($password, $user['password'])) {
             $this->audit->log(
                 'login_failed',
                 'Auth',
@@ -177,7 +178,7 @@ final class AuthService
 
         $this->assertPasswordConfirmation($password, $passwordConfirm);
 
-        if ($this->users->findByEmail($normalizedEmail)) {
+        if (!DemoLogin::allowsAccount($normalizedEmail) || $this->users->findByEmail($normalizedEmail)) {
             throw new InvalidArgumentException(
                 'El correo electrónico ya está registrado.'
             );
@@ -239,7 +240,7 @@ final class AuthService
             'Registro de candidato creado.' . ($isMinor ? ' (Aspirante menor de edad)' : ''),
             'success',
             $userId,
-            ['email' => $normalizedEmail, 'cedula' => $this->mask($document), 'is_minor' => $isMinor]
+            ['role' => 'candidate']
         );
 
         return true;
@@ -320,7 +321,7 @@ final class AuthService
             throw new InvalidArgumentException('La ciudad es obligatoria.');
         }
 
-        if ($this->users->findByEmail($normalizedEmail)) {
+        if (!DemoLogin::allowsAccount($normalizedEmail) || $this->users->findByEmail($normalizedEmail)) {
             throw new InvalidArgumentException(
                 'El correo electrónico ya está registrado.'
             );
@@ -361,9 +362,7 @@ final class AuthService
             'success',
             $userId,
             [
-                'email' => $normalizedEmail,
                 'company_id' => $companyId,
-                'cedula' => $this->mask($document),
             ]
         );
 
@@ -487,10 +486,10 @@ final class AuthService
             $this->audit->log(
                 'id_scan_validation_failed',
                 'Auth',
-                'Validación del documento rechazada: ' . substr($exception->getMessage(), 0, 150),
+                'Validación del documento rechazada.',
                 'failed',
                 null,
-                ['cedula' => $this->mask($document), 'role' => 'candidate']
+                ['role' => 'candidate']
             );
 
             throw $exception;
@@ -509,10 +508,8 @@ final class AuthService
             'success',
             null,
             [
-                'cedula' => $this->mask($record->documentNumber),
                 'role' => 'candidate',
                 'source' => $record->source,
-                'age' => $record->age(),
             ]
         );
 

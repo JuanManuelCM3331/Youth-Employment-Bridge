@@ -2,6 +2,7 @@
 
 namespace App\Http;
 
+use App\Core\DemoLogin;
 use Modules\Identity\Dto\IdScanConfig;
 use Modules\Identity\UI\IdentityUI;
 
@@ -214,7 +215,7 @@ abstract class PortalViewRenderer
 
                     <div class="hidden sm:flex flex-col text-right leading-tight">
 
-                        <span class="font-bold text-sm text-slate-900 max-w-[140px] truncate">' . self::e($user['name']) . '</span>
+                        <span data-account-name class="font-bold text-sm text-slate-900 max-w-[140px] truncate">' . self::e($user['name']) . '</span>
 
                         <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Verificación pendiente</span>
 
@@ -252,7 +253,7 @@ abstract class PortalViewRenderer
 
                     <div class="hidden sm:flex flex-col text-right leading-tight">
 
-                        <span class="font-bold text-sm text-slate-900 max-w-[140px] truncate">' . self::e($user['name']) . '</span>
+                        <span data-account-name class="font-bold text-sm text-slate-900 max-w-[140px] truncate">' . self::e($user['name']) . '</span>
 
                         <span class="text-[10px] font-bold uppercase tracking-wider text-[#17457c]">' . $roleLabel . '</span>
 
@@ -1187,7 +1188,7 @@ abstract class PortalViewRenderer
     </style>
 
     ' . self::moduleStylesHtml() . '
-    <link rel="stylesheet" href="' . self::assetUrl('panels.css') . '">
+    <link rel="stylesheet" href="' . self::assetUrl('panels.css?v=2') . '">
 
 </head>
 
@@ -1291,7 +1292,8 @@ abstract class PortalViewRenderer
 
     <div id="yeb-push-toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <script src="' . self::assetUrl('push-notifications.js') . '"></script>
+    <script src="' . self::assetUrl('portal-actions.js') . '"></script>
+    <script src="' . self::assetUrl('push-notifications.js?v=2') . '"></script>
 
     <button type="button" id="yeb-to-top" class="yeb-to-top" aria-label="Volver arriba" title="Volver arriba">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>
@@ -1362,6 +1364,44 @@ abstract class PortalViewRenderer
     }
 
 
+    private static function demoLoginControls(): string
+    {
+        $profiles = DemoLogin::profiles();
+        if (!$profiles) {
+            return '';
+        }
+
+        $labels = ['candidate' => 'Candidata', 'minor' => 'Menor de Edad', 'company' => 'Empresa', 'admin' => 'Admin'];
+        $buttons = '';
+        foreach ($profiles as $key => $email) {
+            $minor = $key === 'minor';
+            $colors = $minor
+                ? 'bg-amber-50 border-amber-300 hover:bg-amber-100 shadow-sm'
+                : 'bg-white border-blue-200 hover:bg-blue-100/50';
+            $buttons .= '
+                <button type="button" data-email="' . self::e($email) . '" onclick="fillLogin(this.dataset.email)"
+                        class="rounded-lg border p-2 transition ' . $colors . '">
+                    <strong class="block ' . ($minor ? 'text-amber-900' : 'text-slate-800') . '">' . $labels[$key] . '</strong>
+                    <span class="text-[10px] ' . ($minor ? 'text-amber-700' : 'text-slate-500') . '">' . self::e($email) . '</span>
+                </button>';
+        }
+
+        return '
+            <div class="demo-accounts">
+                <p class="text-xs font-bold uppercase tracking-wider text-[#17457c] mb-2 flex items-center gap-1.5">
+                    ' . self::iconShield('w-3.5 h-3.5') . ' Cuentas de demostración
+                </p>
+                <div class="grid grid-cols-2 gap-2 text-center text-xs">' . $buttons . '</div>
+                <p class="text-[11px] text-slate-500 mt-2 text-center">Selecciona un perfil para completar los campos.</p>
+            </div>
+            <script>
+                function fillLogin(email, pass = "password") {
+                    document.getElementById("loginEmail").value = email;
+                    document.getElementById("loginPassword").value = pass;
+                }
+            </script>';
+    }
+
     public static function home(array $jobs, ?array $user, string $action, ?string $message, ?string $error, ?IdScanConfig $idScan = null): string
     {
 
@@ -1421,45 +1461,10 @@ abstract class PortalViewRenderer
                             ' . self::iconShield('w-3.5 h-3.5 text-[#17457c]') . ' <span>Consultar políticas legales</span>
                         </a>
                     </div>
-                        <script>
-
-                        function fillLogin(email, pass) {
-
-                            document.getElementById("loginEmail").value = email;
-
-                            document.getElementById("loginPassword").value = pass;
-
-                        }
-
-                        </script>
                 </section>
                 <aside class="access-story">
                     <img src="' . self::assetUrl('valle.svg') . '" alt="" width="560" height="232">
-                <!-- Cuentas de demostración -->
-                <div class="demo-accounts">
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#17457c] mb-2 flex items-center gap-1.5">
-                        ' . self::iconShield('w-3.5 h-3.5') . ' Cuentas de demostración
-                    </p>
-                    <div class="grid grid-cols-2 gap-2 text-center text-xs">
-                        <button type="button" onclick="fillLogin(\'ana@yeb.test\', \'password\')" class="rounded-lg bg-white border border-blue-200 p-2 hover:bg-blue-100/50 transition">
-                            <strong class="block text-slate-800">Candidata</strong>
-                            <span class="text-[10px] text-slate-500">ana@yeb</span>
-                        </button>
-                        <button type="button" onclick="fillLogin(\'menor@yeb.test\', \'password\')" class="rounded-lg bg-amber-50 border border-amber-300 p-2 hover:bg-amber-100 transition shadow-sm">
-                            <strong class="block text-amber-900">Menor de Edad</strong>
-                            <span class="text-[10px] text-amber-700">menor@yeb</span>
-                        </button>
-                        <button type="button" onclick="fillLogin(\'laura@talentolab.test\', \'password\')" class="rounded-lg bg-white border border-blue-200 p-2 hover:bg-blue-100/50 transition">
-                            <strong class="block text-slate-800">Empresa</strong>
-                            <span class="text-[10px] text-slate-500">laura@lab</span>
-                        </button>
-                        <button type="button" onclick="fillLogin(\'admin@yeb.test\', \'password\')" class="rounded-lg bg-white border border-blue-200 p-2 hover:bg-blue-100/50 transition">
-                            <strong class="block text-slate-800">Admin</strong>
-                            <span class="text-[10px] text-slate-500">admin@yeb</span>
-                        </button>
-                    </div>
-                    <p class="text-[11px] text-slate-500 mt-2 text-center">Selecciona un perfil para completar los campos.</p>
-                </div>
+                    ' . self::demoLoginControls() . '
                 </aside>
             </div>';
 
@@ -1475,7 +1480,7 @@ abstract class PortalViewRenderer
 
             $old = $_SESSION['old_input'] ?? [];
 
-            $scripts = '';
+            $scripts = IdentityUI::idScanScript();
 
 
 
@@ -1522,6 +1527,8 @@ abstract class PortalViewRenderer
 
                     <input type="hidden" name="id_scan" id="idScan" value="' . self::e($old['id_scan'] ?? '') . '">
 
+                    ' . IdentityUI::idScanSection($idScan) . '
+
                     <div>
 
                         <label for="idScanName" class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre completo</label>
@@ -1534,11 +1541,7 @@ abstract class PortalViewRenderer
 
                         </div>
 
-                        <p class="text-[11px] text-slate-400 mt-1">Se completa con el nombre del documento que escaneaste; si el lector se equivocó puedes corregirlo.</p>
-
                     </div>
-
-                    ' . IdentityUI::idScanSection($idScan) . '
 
                     <div class="paired-fields">
                         <div>
@@ -1553,8 +1556,6 @@ abstract class PortalViewRenderer
 
                             </div>
 
-                            <p class="text-[11px] text-slate-400 mt-1">Cédula de ciudadanía o tarjeta de identidad (TI). Se completa con la lectura del reverso.</p>
-
                         </div>
 
                         <div>
@@ -1568,8 +1569,6 @@ abstract class PortalViewRenderer
                                 <input required readonly name="birth_date" id="idScanBirthDate" type="date" max="' . self::e(date('Y-m-d')) . '" value="' . self::e($old['birth_date'] ?? '') . '" class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
 
                             </div>
-
-                            <p class="text-[11px] text-slate-400 mt-1">Se toma del documento que adjuntaste, no se puede editar.</p>
 
                         </div>
                     </div>
@@ -1618,14 +1617,6 @@ abstract class PortalViewRenderer
                         </div>
                     </div>
 
-                    <div class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900 flex items-start gap-2">
-
-                        ' . self::iconShield('w-4 h-4 text-blue-700 flex-shrink-0 mt-0.5') . '
-
-                        <span><strong>Verificación asistida en navegador:</strong> leemos el código PDF417/MRZ de tu cédula o tarjeta de identidad para autocompletar el registro y confirmar que tienes ' . self::e($idScan->ageRangeLabel()) . '.</span>
-
-                    </div>
-
                     <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 flex items-start gap-2">
 
                         ' . self::iconCheck('w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5') . '
@@ -1642,7 +1633,6 @@ abstract class PortalViewRenderer
 
                 </form>';
 
-                $scripts = IdentityUI::idScanScript();
 
             } else {
 
@@ -1661,9 +1651,11 @@ abstract class PortalViewRenderer
                 </div>';
                 $formContent = '
                 <h2 class="form-heading">' . self::iconUser('w-5 h-5') . ' Datos del reclutador</h2>
-                <form method="post" action="?action=register_company" class="space-y-4">
+                <form method="post" action="?action=register_company" class="space-y-4" id="idScanForm" data-scan-mode="recruiter">
 
                     <input type="hidden" name="csrf" value="' . self::e($_SESSION['csrf']) . '">
+
+                    ' . IdentityUI::idScanSection($idScan, true) . '
 
                     <div class="paired-fields">
 
@@ -1771,14 +1763,6 @@ abstract class PortalViewRenderer
                             </div>
 
                         </div>
-
-                    </div>
-
-                    <div class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900 flex items-start gap-2">
-
-                        ' . self::iconShield('w-4 h-4 text-blue-700 flex-shrink-0 mt-0.5') . '
-
-                        <span>La cédula del reclutador se registra solo como dato de la empresa y no puede repetirse en otra cuenta de empresa.</span>
 
                     </div>
 

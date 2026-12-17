@@ -18,24 +18,39 @@ final class ChatService
     ) {
     }
 
+    private function canUseChat(array $user): bool
+    {
+        if ((int) ($user['id'] ?? 0) < 1 || ($user['status'] ?? 'active') !== 'active'
+            || !empty($user['minor_blocked'])) {
+            return false;
+        }
+
+        return match ($user['role'] ?? '') {
+            'candidate', 'admin' => true,
+            'recruiter' => (int) ($user['company_id'] ?? 0) > 0,
+            default => false,
+        };
+    }
+
     public function getApplication(int $applicationId, array $user): array
     {
+        if (!$this->canUseChat($user)) {
+            throw new RuntimeException('Acceso no autorizado.', 403);
+        }
+
         $application = $this->repository->findApplication($applicationId);
         if (!$application) {
             throw new InvalidArgumentException('Postulación no encontrada.');
         }
 
-        $userRole = $user['role'] ?? '';
-        if ($userRole === 'candidate' && (int) $application['candidate_id'] !== (int) $user['id']) {
-            throw new RuntimeException('No tienes permiso para acceder a esta conversación.');
-        }
-
-        if ($userRole === 'recruiter' && (int) $application['company_id'] !== (int) ($user['company_id'] ?? 0)) {
-            throw new RuntimeException('No tienes permiso para acceder a esta conversación.');
-        }
-
-        if (!in_array($userRole, ['candidate', 'recruiter', 'admin'], true)) {
-            throw new RuntimeException('Acceso no autorizado.');
+        $allowed = match ($user['role']) {
+            'candidate' => (int) $application['candidate_id'] === (int) $user['id'],
+            'recruiter' => (int) $application['company_id'] === (int) $user['company_id'],
+            'admin' => true,
+            default => false,
+        };
+        if (!$allowed) {
+            throw new RuntimeException('No tienes permiso para acceder a esta conversación.', 403);
         }
 
         return $application;
@@ -59,6 +74,9 @@ final class ChatService
         if (in_array($status, ['pending', 'review'], true)) {
             $label = $status === 'pending' ? 'pendiente' : 'en revisión';
             throw new DomainException("El chat no está habilitado para postulaciones en estado {$label}. Solo se abre cuando el candidato pasa a estado de entrevista.");
+        }
+        if (!in_array($status, ['interview', 'accepted', 'rejected'], true)) {
+            throw new DomainException('El chat no está habilitado para esta postulación.');
         }
 
         $this->repository->markAsRead($applicationId, (int) $user['id']);
@@ -142,6 +160,10 @@ final class ChatService
 
     public function conversations(array $user): array
     {
+        if (!$this->canUseChat($user)) {
+            return [];
+        }
+
         $role = $user['role'] ?? '';
         if ($role === 'candidate') {
             return $this->repository->getConversationsForCandidate((int) $user['id']);
@@ -154,6 +176,6 @@ final class ChatService
 
     public function unreadCount(array $user): int
     {
-        return $this->repository->unreadCountForUser($user);
+        return $this->canUseChat($user) ? $this->repository->unreadCountForUser($user) : 0;
     }
 }

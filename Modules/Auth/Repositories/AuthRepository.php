@@ -3,6 +3,7 @@
 namespace Modules\Auth\Repositories;
 
 use App\Core\Database;
+use Modules\Auditoria\Services\AuditService;
 
 final class AuthRepository
 {
@@ -57,7 +58,8 @@ final class AuthRepository
     {
         $sql = "SELECT COUNT(*) FROM audit_logs
                 WHERE action = 'login_failed' AND status = 'failed'
-                  AND JSON_UNQUOTE(JSON_EXTRACT(payload, '$.email')) = :email
+                  AND (JSON_UNQUOTE(JSON_EXTRACT(payload, '$.login_key')) = :login_key
+                       OR JSON_UNQUOTE(JSON_EXTRACT(payload, '$.email')) = :email)
                   AND created_at >= DATE_SUB(NOW(), INTERVAL " . max(1, $windowMinutes) . ' MINUTE)';
 
         if ($since !== null) {
@@ -65,7 +67,8 @@ final class AuthRepository
         }
 
         $statement = Database::connection()->prepare($sql);
-        $params = ['email' => $email];
+        // Compatibilidad con los intentos registrados antes de la seudonimización.
+        $params = ['email' => $email, 'login_key' => AuditService::loginKey($email)];
 
         if ($since !== null) {
             $params['since'] = $since;
@@ -83,7 +86,8 @@ final class AuthRepository
     {
         $sql = "SELECT MAX(created_at) FROM audit_logs
                 WHERE action = 'login_failed' AND status = 'failed'
-                  AND JSON_UNQUOTE(JSON_EXTRACT(payload, '$.email')) = :email
+                  AND (JSON_UNQUOTE(JSON_EXTRACT(payload, '$.login_key')) = :login_key
+                       OR JSON_UNQUOTE(JSON_EXTRACT(payload, '$.email')) = :email)
                   AND created_at >= DATE_SUB(NOW(), INTERVAL " . max(1, $windowMinutes) . ' MINUTE)';
 
         if ($since !== null) {
@@ -91,7 +95,7 @@ final class AuthRepository
         }
 
         $statement = Database::connection()->prepare($sql);
-        $params = ['email' => $email];
+        $params = ['email' => $email, 'login_key' => AuditService::loginKey($email)];
         if ($since !== null) {
             $params['since'] = $since;
         }

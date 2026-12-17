@@ -3,6 +3,7 @@
 namespace Modules\Dashboard\Services;
 
 use App\Core\Database;
+use App\Core\DemoLogin;
 use InvalidArgumentException;
 use Modules\Auditoria\Services\AuditService;
 use Modules\Dashboard\Repositories\DashboardRepository;
@@ -58,10 +59,10 @@ final class DashboardService
         $this->audit->log(
             'minor_unblocked',
             'Users',
-            "El administrador retiró el bloqueo al usuario menor de edad: {$user['name']} ({$user['email']}).",
+            "El administrador retiró el bloqueo al usuario #{$targetUserId}.",
             'success',
             $adminId,
-            ['unblocked_user_id' => $targetUserId, 'email' => $user['email']]
+            ['unblocked_user_id' => $targetUserId]
         );
     }
 
@@ -77,10 +78,10 @@ final class DashboardService
         $this->audit->log(
             'minor_blocked',
             'Users',
-            "El administrador activó el bloqueo al usuario menor de edad: {$user['name']} ({$user['email']}).",
+            "El administrador activó el bloqueo al usuario #{$targetUserId}.",
             'success',
             $adminId,
-            ['blocked_user_id' => $targetUserId, 'email' => $user['email']]
+            ['blocked_user_id' => $targetUserId]
         );
     }
 
@@ -115,7 +116,7 @@ final class DashboardService
         $this->audit->log(
             'application_deleted',
             'Applications',
-            "El administrador eliminó la postulación #{$applicationId} de {$application['candidate_name']} a la vacante {$application['job_title']}.",
+            "El administrador eliminó la postulación #{$applicationId}.",
             'success',
             $adminId,
             [
@@ -146,10 +147,10 @@ final class DashboardService
         $this->audit->log(
             'user_deleted',
             'Users',
-            "El administrador eliminó al usuario: {$user['name']} ({$user['email']}, Rol: {$user['role']}).",
+            "El administrador eliminó al usuario #{$targetUserId}.",
             'success',
             $adminId,
-            ['deleted_user_id' => $targetUserId, 'email' => $user['email'], 'role' => $user['role']]
+            ['deleted_user_id' => $targetUserId, 'role' => $user['role']]
         );
     }
 
@@ -173,10 +174,10 @@ final class DashboardService
         $this->audit->log(
             'user_suspended',
             'Users',
-            "El administrador suspendió al usuario: {$user['name']} ({$user['email']}, Rol: {$user['role']}).",
+            "El administrador suspendió al usuario #{$targetUserId}.",
             'success',
             $adminId,
-            ['suspended_user_id' => $targetUserId, 'email' => $user['email'], 'role' => $user['role']]
+            ['suspended_user_id' => $targetUserId, 'role' => $user['role']]
         );
     }
 
@@ -192,10 +193,10 @@ final class DashboardService
         $this->audit->log(
             'user_activated',
             'Users',
-            "El administrador activó al usuario: {$user['name']} ({$user['email']}, Rol: {$user['role']}).",
+            "El administrador activó al usuario #{$targetUserId}.",
             'success',
             $adminId,
-            ['activated_user_id' => $targetUserId, 'email' => $user['email'], 'role' => $user['role']]
+            ['activated_user_id' => $targetUserId, 'role' => $user['role']]
         );
     }
 
@@ -236,7 +237,7 @@ final class DashboardService
             throw new InvalidArgumentException('La contraseña debe contener al menos 8 caracteres.');
         }
 
-        if ($this->repository->emailExists($email)) {
+        if (!DemoLogin::allowsAccount($email) || $this->repository->emailExists($email)) {
             throw new RuntimeException('Ya existe una cuenta registrada con este correo electrónico.');
         }
 
@@ -246,10 +247,10 @@ final class DashboardService
         $this->audit->log(
             'admin_created',
             'Auth',
-            "Se creó un nuevo usuario administrador: {$name} ({$email}).",
+            "Se creó la cuenta de administración #{$newAdminId}.",
             'success',
             $adminId,
-            ['new_admin_id' => $newAdminId, 'email' => $email]
+            ['new_admin_id' => $newAdminId]
         );
 
         return $newAdminId;

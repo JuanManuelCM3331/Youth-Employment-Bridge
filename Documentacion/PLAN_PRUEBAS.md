@@ -243,10 +243,16 @@ Cobertura: los 25 HU del portal y los 18 Issues del módulo analítico/NoSQL tie
 
 ## 8. Resumen de casos
 
-El inventario contiene **108 casos únicos**. Para reflejar el progreso posterior del repositorio, se cruzaron sus referencias con los Issues de HU-001 a HU-025 y del módulo analítico/NoSQL (#01 a #17), con corte al 04/12/2026. La columna de estado marca los casos asociados a issues cerrados como **Pasa (supuesto de seguimiento)**; los issues abiertos quedan pendientes.
+El inventario de la sección 6 contiene **111 casos únicos**, incluidos CP-058, CP-058B y CP-058C. Este es el desglose de la evidencia histórica del 04/12/2026.
 
-- **Aprobados según el supuesto de seguimiento:** 106 casos vinculados a issues cerrados.
-- **Pendientes:** 2 casos vinculados a issues abiertos: CP-031 (HU-019, Issue #33) y CP-033B (HU-024, Issue #38).
-- **Porcentaje de avance según ese supuesto:** 106/108 (98,1%).
-- **Criterio de conteo:** se asume que el cierre de cada issue significa que sus casos relacionados se ejecutaron con éxito. Esta cifra es una estimación basada en el estado de GitHub, no un recuento independiente de ejecuciones de PHPUnit, pytest, notebooks o CI. Las etiquetas y evidencias de cada issue pueden consultarse en GitHub.
-- **Automatizados documentados:** 5 en PHP (`ChatTest.php`) y 40 diseñados en scripts / notebooks / `pytest` para analítica y NoSQL.
+| Ámbito | Resultado con fecha | Solo cierre de ticket | Pendiente | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Portal | 0 | 58 | 2 | 60 |
+| Analítica y NoSQL | 48 | 3 | 0 | 51 |
+| Total | 48 | 61 | 2 | 111 |
+
+El cierre de una incidencia no demuestra que el caso haya sido ejecutado. Las filas históricas con «supuesto de seguimiento» requieren verificación independiente. Hay 34 casos web de prioridad alta en esta situación. CP-031 y CP-033B permanecen pendientes.
+
+## 9. Evidencia de regresión
+
+La [guía de pruebas locales](PruebasUnitTest.md) describe la suite ejecutable y sus límites. Los resultados de PHPUnit y pytest se registran por ejecución. Para aprobar un caso completo debe constar su identificador, versión, fecha, entorno, resultado observado y responsable. Una prueba parcial de un servicio no acredita un recorrido completo en navegador.

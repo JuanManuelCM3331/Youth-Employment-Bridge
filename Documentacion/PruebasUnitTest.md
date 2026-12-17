@@ -1,112 +1,39 @@
-## Ejecución de pruebas unitarias con PHPUnit
+# Pruebas de regresión de YEB
 
-Este proyecto utiliza **Composer** para administrar las dependencias de PHP y **PHPUnit** para ejecutar las pruebas unitarias.
+## Portal
 
-### 1. Requisitos previos
-
-Antes de ejecutar las pruebas, es necesario tener instalado:
-
-- **PHP**, compatible con la versión requerida por el proyecto.
-- **Composer**, para instalar las dependencias de PHP.
-- **Git**, para clonar el repositorio.
-
-Si las pruebas requieren conexión a la base de datos, también será necesario configurar e iniciar el servicio correspondiente, como MySQL en XAMPP.
-
-### 2. Clonar el repositorio
-
-Si todavía no tienes el proyecto en tu equipo, ejecuta:
-
-```bash
-git clone URL_DEL_REPOSITORIO
-cd Youth-Employment-Bridge
-```
-
-Reemplaza `URL_DEL_REPOSITORIO` por la URL real del repositorio.
-
-### 3. Instalar las dependencias
-
-Si acabas de clonar el proyecto y no tienes las dependencias instaladas, ejecuta desde la carpeta raíz:
-
-```bash
-composer install
-```
-
-Este comando lee los archivos `composer.json` y `composer.lock` e instala las dependencias necesarias, incluyendo PHPUnit si está declarado como dependencia de desarrollo.
-
-**Importante:** no es necesario instalar PHPUnit manualmente si ya está incluido en las dependencias del proyecto. Tampoco se debe subir la carpeta `vendor/` al repositorio; Composer se encarga de generarla localmente.
-
-Si Composer no está instalado, primero debes instalarlo desde su página oficial: https://getcomposer.org/download/
-
-Si PHP o Composer no se reconocen desde la terminal, verifica que estén instalados y agregados a la variable de entorno `PATH`.
-
-### 4. Verificar la instalación
-
-Comprueba que PHPUnit esté disponible:
+Se necesita PHP 8.2 o posterior con PDO, PDO MySQL, Fileinfo y las extensiones de desarrollo de PHPUnit, entre ellas DOM y mbstring. Las pruebas usan PDO SQLite en memoria. Desde la raíz del repositorio, en PowerShell con PHP y Composer en el PATH, ejecuta los siguientes comandos.
 
 ```powershell
-.\vendor\bin\phpunit --version
+composer validate --strict
+composer install --no-interaction
+composer check-platform-reqs
+composer test
 ```
 
-Si el comando muestra la versión de PHPUnit, la instalación está lista.
-
-### 5. Ejecutar las pruebas unitarias
-
-Para ejecutar todas las pruebas de la carpeta `tests`:
+Para obtener un informe por ejecución, utiliza el siguiente comando. Guarda el XML fuera del directorio público y evita publicar trazas con información personal.
 
 ```powershell
-.\vendor\bin\phpunit tests
+php vendor/bin/phpunit --log-junit "$env:TEMP\yeb-phpunit.xml"
 ```
 
-Para ejecutar un archivo específico:
+| Suite | Alcance |
+| --- | --- |
+| DemoLoginTest | Cuatro perfiles de desarrollo en XAMPP local, opción de desactivación, formulario público y política sobre cuentas de prueba. |
+| PortalInteractionTest | Escáner y campos de registro por rol, exclusión de la imagen del reclutador y respuestas en la vista actual para acciones del portal. |
+| PortalSecurityTest | Configuración HTTPS de la cookie, campos y validación CSRF, metadatos de auditoría, cuenta propia y esquema de producción. Cubre partes de CP-037, CP-006 y CP-023. |
+| DocumentAccessTest | CV del titular, reclutador relacionado y administrador, revocación al retirar la postulación, tres tipos de soporte de menores y auditoría. CP-009 y CP-009B en la capa de servicio. |
+| ChatTest | Participantes y roles, conversación activa, historial de procesos cerrados y estados previos a entrevista. CP-032, CP-032B y CP-032C en la capa de servicio. |
+| RecruitmentTest | Publicación, edición y cierre de vacantes, postulaciones duplicadas, empresas, favoritos y confirmaciones que conservan las alertas sin leer. Cubre partes de CP-011, CP-012, CP-016 a CP-018, CP-020 y CP-021. |
+
+SQLite sustituye al servidor solo durante las pruebas. La suite no importa las semillas ni utiliza datos del hosting. Para comprobar el despliegue se requiere una instancia de ensayo independiente con el mismo motor SQL, una sesión HTTPS y cuentas sintéticas. Verificar las consultas propias de MySQL, la ventana de intentos de acceso, las cargas y descargas por HTTP, la navegación y los permisos de cada rol antes de cerrar los casos del plan.
+
+## Analítica sin servicios externos
+
+En Windows, desde la raíz y con el entorno de analítica preparado según la guía de ese módulo, se pueden ejecutar las comprobaciones locales sin iniciar MongoDB.
 
 ```powershell
-.\vendor\bin\phpunit tests/CedulaTest.php
+analytics\.venv\Scripts\python.exe -m pytest -q analytics/tests -k "recovery_offline or analytics_safeguards or mongo_settings or typed_request_validation or payload_hash_is_deterministic"
 ```
 
-```powershell
-.\vendor\bin\phpunit tests/ChatTest.php
-```
-
-```powershell
-.\vendor\bin\phpunit tests/IdScanTest.php
-```
-
-Para ejecutar un método específico, reemplaza `nombreDelMetodo` por el nombre real del método de prueba:
-
-```powershell
-.\vendor\bin\phpunit tests/ChatTest.php --filter nombreDelMetodo
-```
-
-### 6. Interpretar los resultados
-
-- **OK:** las pruebas ejecutadas finalizaron correctamente.
-- **FAILURES:** una o más pruebas se ejecutaron, pero sus resultados no fueron los esperados.
-- **ERRORS:** ocurrió un error durante la ejecución, por ejemplo, una dependencia faltante o un problema de configuración.
-
-### 7. Si las pruebas no se ejecutan
-
-Si acabas de clonar el repositorio o no existe la carpeta `vendor/`, ejecuta:
-
-```powershell
-composer install
-```
-
-Si sigue apareciendo un error, comprueba que:
-
-- PHP y Composer estén disponibles desde la terminal.
-- Las dependencias estén declaradas correctamente en `composer.json`.
-- Exista el archivo `composer.lock` y esté actualizado con las dependencias del proyecto.
-- La configuración de la base de datos sea correcta, si las pruebas la necesitan.
-- Los servicios requeridos estén iniciados, cuando corresponda.
-
-Si modificas las dependencias del proyecto, actualiza los archivos de Composer según corresponda y comparte los cambios de `composer.json` y `composer.lock` en el repositorio.
-
-### 8. Ejecutar las pruebas en futuras sesiones
-
-Una vez instaladas las dependencias, no necesitas reinstalarlas cada vez que cierres la terminal o reinicies el equipo. Solo debes abrir una terminal en la carpeta raíz del proyecto y ejecutar:
-
-```powershell
-.\vendor\bin\phpunit tests
-```
-
-Solo será necesario ejecutar nuevamente `composer install` si falta la carpeta `vendor/` o si necesitas instalar las dependencias declaradas en el proyecto.
+El conjunto verifica los artefactos sintéticos, tipos BSON/EJSON y controles de agregación. Las pruebas de integración y el ensayo completo de restauración corresponden al laboratorio aislado.

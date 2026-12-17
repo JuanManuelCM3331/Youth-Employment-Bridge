@@ -195,12 +195,7 @@ final class MinorDocumentService
             'El aspirante menor de edad cargó los 3 documentos de autorización legal.',
             'success',
             $userId,
-            [
-                'document_id' => $docId,
-                'civil_registry' => $regData['name'],
-                'parent_id' => $parentData['name'],
-                'authorization_letter' => $authData['name'],
-            ]
+            ['document_id' => $docId]
         );
 
         return [
@@ -273,34 +268,34 @@ final class MinorDocumentService
     /**
      * Prepara la descarga de un documento de menor de edad.
      */
-    public function getDocumentForDownload(int $userId, string $type): array
+    public function getDocumentForDownload(int $userId, string $type, ?array $actor): array
     {
-        $docs = $this->getDocumentsByUserId($userId);
-        if (!$docs) {
+        DocumentAccess::requireOwnerOrAdmin($actor, $userId);
+        // Solo se leen los campos del soporte solicitado. El prefijo sale de una lista cerrada.
+        $column = match ($type) {
+            'civil_registry', 'minor_civil_registry' => 'civil_registry',
+            'parent_id', 'minor_parent_id' => 'parent_id',
+            'authorization_letter', 'minor_authorization' => 'authorization_letter',
+            default => throw new InvalidArgumentException('Tipo de documento no válido.'),
+        };
+        $stmt = $this->db->prepare(
+            "SELECT id, {$column}_path AS doc_path, {$column}_name AS doc_name,
+                    {$column}_mime AS doc_mime, {$column}_data AS doc_data
+             FROM user_minor_documents WHERE user_id = :user_id ORDER BY id DESC LIMIT 1"
+        );
+        $stmt->execute(['user_id' => $userId]);
+        $doc = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$doc) {
             throw new RuntimeException('No se encontraron documentos registrados para este usuario.');
         }
 
-        $columnMap = [
-            'civil_registry' => ['path' => 'civil_registry_path', 'name' => 'civil_registry_name', 'mime' => 'civil_registry_mime', 'data' => 'civil_registry_data'],
-            'minor_civil_registry' => ['path' => 'civil_registry_path', 'name' => 'civil_registry_name', 'mime' => 'civil_registry_mime', 'data' => 'civil_registry_data'],
-            'parent_id' => ['path' => 'parent_id_path', 'name' => 'parent_id_name', 'mime' => 'parent_id_mime', 'data' => 'parent_id_data'],
-            'minor_parent_id' => ['path' => 'parent_id_path', 'name' => 'parent_id_name', 'mime' => 'parent_id_mime', 'data' => 'parent_id_data'],
-            'authorization_letter' => ['path' => 'authorization_letter_path', 'name' => 'authorization_letter_name', 'mime' => 'authorization_letter_mime', 'data' => 'authorization_letter_data'],
-            'minor_authorization' => ['path' => 'authorization_letter_path', 'name' => 'authorization_letter_name', 'mime' => 'authorization_letter_mime', 'data' => 'authorization_letter_data'],
-        ];
-
-        if (!isset($columnMap[$type])) {
-            throw new InvalidArgumentException('Tipo de documento no válido.');
-        }
-
-        $mapping = $columnMap[$type];
-        $path = (string) ($docs[$mapping['path']] ?? '');
-        $name = self::sanitizeFilename((string) ($docs[$mapping['name']] ?? 'documento'));
-        $mime = (string) ($docs[$mapping['mime']] ?? 'application/octet-stream');
+        $path = (string) ($doc['doc_path'] ?? '');
+        $name = self::sanitizeFilename((string) ($doc['doc_name'] ?? 'documento'));
+        $mime = (string) ($doc['doc_mime'] ?? 'application/octet-stream');
         if (!isset(self::ALLOWED_MIME_MAP[$mime])) {
             $mime = 'application/octet-stream';
         }
-        $data = $docs[$mapping['data']] ?? null;
+        $data = $doc['doc_data'];
 
         $hasData = is_string($data) && $data !== '';
         $hasFile = $path !== '' && !str_starts_with($path, 'db://') && is_file($path);
@@ -308,6 +303,15 @@ final class MinorDocumentService
         if (!$hasData && !$hasFile) {
             throw new RuntimeException('El archivo físico del documento no se encuentra disponible.');
         }
+
+        $this->audit->log(
+            'minor_document_downloaded',
+            'Identity',
+            'Descarga autorizada de un soporte de menor de edad.',
+            'success',
+            (int) $actor['id'],
+            ['document_id' => (int) $doc['id'], 'target_user_id' => $userId, 'type' => $column]
+        );
 
         return [
             'data' => $hasData ? $data : null,
@@ -322,7 +326,7 @@ final class MinorDocumentService
      */
     public function unblockMinor(int $adminId, int $userId): void
     {
-        $stmt = $this->db->prepare('SELECT id, name, email FROM users WHERE id = :id');
+        $stmt = $this->db->prepare('SELECT id FROM users WHERE id = :id');
         $stmt->execute(['id' => $userId]);
         $targetUser = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -341,10 +345,10 @@ final class MinorDocumentService
         $this->audit->log(
             'minor_unblocked',
             'Users',
-            "El administrador retiró el bloqueo al aspirante menor de edad: {$targetUser['name']} ({$targetUser['email']}).",
+            'El administrador retiró el bloqueo al aspirante menor de edad.',
             'success',
             $adminId,
-            ['target_user_id' => $userId, 'email' => $targetUser['email']]
+            ['target_user_id' => $userId]
         );
     }
 
@@ -353,7 +357,7 @@ final class MinorDocumentService
      */
     public function blockMinor(int $adminId, int $userId): void
     {
-        $stmt = $this->db->prepare('SELECT id, name, email FROM users WHERE id = :id');
+        $stmt = $this->db->prepare('SELECT id FROM users WHERE id = :id');
         $stmt->execute(['id' => $userId]);
         $targetUser = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -367,10 +371,10 @@ final class MinorDocumentService
         $this->audit->log(
             'minor_blocked',
             'Users',
-            "El administrador reactivó el bloqueo al aspirante menor de edad: {$targetUser['name']} ({$targetUser['email']}).",
+            'El administrador reactivó el bloqueo al aspirante menor de edad.',
             'success',
             $adminId,
-            ['target_user_id' => $userId, 'email' => $targetUser['email']]
+            ['target_user_id' => $userId]
         );
     }
 }

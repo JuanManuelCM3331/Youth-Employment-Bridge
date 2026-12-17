@@ -352,7 +352,7 @@ final class UsersUI extends PortalViewRenderer
 
 
 
-                <article class="yeb-card min-w-0 bg-white p-4 sm:p-6">
+                <article id="admin-accounts" class="yeb-card min-w-0 bg-white p-4 sm:p-6">
 
                     <div class="flex flex-wrap gap-2 items-center justify-between pb-3 border-b border-slate-100 mb-3">
 
@@ -450,7 +450,7 @@ final class UsersUI extends PortalViewRenderer
             <h1 class="page-title yeb-title">Hoja de vida</h1>
             <div class="profile-layout cv-layout items-start">
                 <article class="profile-card profile-identity">
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 min-w-0">' . $photo . '<div class="min-w-0 break-words">
+                    <div id="profile-summary" class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 min-w-0">' . $photo . '<div class="min-w-0 break-words">
                         <h2>' . self::e($profile['name']) . '</h2>
                         <p>' . self::e($profile['location'] ?: 'Agrega tu ubicación') . '</p>
                         <p>' . self::e($profile['phone'] ?: 'Agrega tu teléfono') . '</p>
@@ -460,7 +460,7 @@ final class UsersUI extends PortalViewRenderer
                 <aside class="side-card min-w-0 space-y-6">
                     <article class="profile-card">
                         <h2>Documentos adjuntos</h2>
-                        <div class="mt-4 min-w-0">' . $cv . $idScan . '</div>
+                        <div id="profile-documents" class="mt-4 min-w-0">' . $cv . $idScan . '</div>
                         <form method="post" action="?action=upload_cv" enctype="multipart/form-data" class="mt-5 flex flex-col gap-3 min-w-0">
                             <input type="hidden" name="csrf" value="' . self::e($_SESSION['csrf']) . '">
                             <input aria-label="Archivo de hoja de vida" required type="file" name="cv" accept=".pdf,.doc,.docx" class="min-w-0 w-full max-w-full rounded-xl border border-slate-200 p-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-emerald-700 hover:file:bg-emerald-100">

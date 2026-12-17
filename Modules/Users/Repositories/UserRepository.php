@@ -61,26 +61,27 @@ final class UserRepository
         return $oldPath;
     }
 
-    public function findCandidateForDownload(int $candidateId, int $companyId): ?array
+    /** El titular y la administración se validan en el servicio. Para una empresa se exige la postulación en la misma consulta. */
+    public function findCandidateForDownload(int $candidateId, ?int $companyId): ?array
     {
         $statement = Database::connection()->prepare(
-            'SELECT users.id, users.role, users.company_id,
-                    users.cv_path, users.cv_original_name, users.cv_mime, users.cv_data,
-                    EXISTS(
+            'SELECT users.cv_path, users.cv_original_name, users.cv_mime, users.cv_data
+             FROM users
+             WHERE users.id = :candidate
+               AND users.role = "candidate"
+               AND (:company_scope IS NULL OR EXISTS (
                         SELECT 1
                         FROM applications a
                         JOIN jobs j ON j.id = a.job_id
                         WHERE a.user_id = users.id
                           AND j.company_id = :company
-                    ) AS related_company
-             FROM users
-             WHERE users.id = :candidate
-               AND users.role = "candidate"
+               ))
              LIMIT 1'
         );
 
         $statement->execute([
             'candidate' => $candidateId,
+            'company_scope' => $companyId,
             'company' => $companyId,
         ]);
 

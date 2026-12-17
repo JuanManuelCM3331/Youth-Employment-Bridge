@@ -398,3 +398,46 @@ form .form-heading { padding-top: 1.25rem; border-top: 1px solid #e2e8f0; }
     .legal-index { display: none; }
     .legal-reader { display: block; }
 }
+
+/* Avisos de acciones y notificaciones comparten el mismo espacio. */
+#yeb-push-toast-container {
+    position: fixed;
+    z-index: 1100;
+    top: max(1rem, env(safe-area-inset-top));
+    right: 1rem;
+    width: min(24rem, calc(100vw - 2rem));
+    padding: 0;
+    pointer-events: none;
+}
+.yeb-notice {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .85rem .75rem .85rem 1rem;
+    border: 1px solid #dce5ef;
+    border-radius: 1rem;
+    background: #fff;
+    color: #173459;
+    box-shadow: 0 10px 32px #102d5021, 0 2px 6px #102d500a;
+    pointer-events: auto;
+}
+.yeb-notice > span, .yeb-notice > button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2rem;
+    height: 2rem;
+    border-radius: 50%;
+}
+.yeb-notice > span { background: #dcfce7; color: #047857; font-weight: 800; }
+.yeb-notice.is-error > span { background: #ffe4e6; color: #be123c; }
+.yeb-notice > p { flex: 1; font-size: .875rem; line-height: 1.45; font-weight: 600; overflow-wrap: anywhere; }
+.yeb-notice > button { font-size: 1.25rem; color: #52647b; }
+.yeb-notice > button:is(:hover, :focus-visible) { background: #eef2f7; color: #17457c; }
+form[aria-busy="true"] button:disabled { opacity: .65; cursor: progress; }
+@media (prefers-reduced-motion: no-preference) {
+    .yeb-notice { animation: yeb-notice-in .2s ease-out; }
+    @keyframes yeb-notice-in {
+        from { opacity: 0; transform: translateY(-.5rem); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}

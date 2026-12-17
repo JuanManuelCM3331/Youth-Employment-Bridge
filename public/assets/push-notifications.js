@@ -9,6 +9,12 @@
     let swRegistration = null;
     let pollInterval = null;
     let lastNotificationId = 0;
+    // La confirmación ya se mostró en esta pestaña. La alerta se conserva
+    // en el buzón y sigue disponible para los otros dispositivos.
+    const confirmedHere = new Set();
+    document.addEventListener('yeb:action', ({ detail }) => {
+        if (detail.notificationId) confirmedHere.add(detail.notificationId);
+    });
     let csrfToken = '';
     let serverDeviceToken = localStorage.getItem('yeb_device_token') || '';
 
@@ -313,7 +319,7 @@
     // Solicita permiso al usuario para notificaciones nativas y activa la suscripción
     async function requestPermission() {
         if (!('Notification' in window)) {
-            alert('Tu navegador no soporta notificaciones de escritorio.');
+            document.dispatchEvent(new CustomEvent('yeb:notice', { detail: { message: 'Tu navegador no soporta notificaciones de escritorio.', error: true } }));
             return false;
         }
 
@@ -396,6 +402,7 @@
                         lastNotificationId = notifId;
                     }
 
+                    if (confirmedHere.delete(notifId)) continue;
                     playNotificationChime();
                     showNativePushNotification(notif);
                     showInAppPushToast(notif);
