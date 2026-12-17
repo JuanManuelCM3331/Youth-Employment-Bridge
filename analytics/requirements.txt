@@ -1,6 +1,7 @@
 # =============================================================================
 # Youth Employment Bridge (YEB) - Módulo de Analítica de Empleo
 # Issue #01 [Data/Setup]: Dependencias base reproducibles
+# Windows x64 y CPython 3.14: usar también -c analytics/requirements-win-py314.lock
 # =============================================================================
 pandas>=2.2.0
 numpy>=2.0.0
