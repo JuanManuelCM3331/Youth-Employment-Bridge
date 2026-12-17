@@ -24,9 +24,9 @@ final class SearchController
         return $this->search->jobs($filters, $userProfile);
     }
 
-    public function toggleSaved(int $userId, int $jobId): void
+    public function toggleSaved(int $userId, int $jobId): bool
     {
-        $this->interactions->toggleSaved($userId, $jobId);
+        return $this->interactions->toggleSaved($userId, $jobId);
     }
 
     public function hide(int $userId, int $jobId): void

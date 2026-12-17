@@ -360,7 +360,7 @@ final class JobsUI extends PortalViewRenderer
 
 
 
-            <article class="min-w-0">
+            <article class="min-w-0" id="company-jobs-list">
 
                 <div class="yeb-card p-4 sm:p-6">
 

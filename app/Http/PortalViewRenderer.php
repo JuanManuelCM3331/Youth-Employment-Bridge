@@ -215,7 +215,7 @@ abstract class PortalViewRenderer
 
                     <div class="hidden sm:flex flex-col text-right leading-tight">
 
-                        <span class="font-bold text-sm text-slate-900 max-w-[140px] truncate">' . self::e($user['name']) . '</span>
+                        <span data-account-name class="font-bold text-sm text-slate-900 max-w-[140px] truncate">' . self::e($user['name']) . '</span>
 
                         <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Verificación pendiente</span>
 
@@ -253,7 +253,7 @@ abstract class PortalViewRenderer
 
                     <div class="hidden sm:flex flex-col text-right leading-tight">
 
-                        <span class="font-bold text-sm text-slate-900 max-w-[140px] truncate">' . self::e($user['name']) . '</span>
+                        <span data-account-name class="font-bold text-sm text-slate-900 max-w-[140px] truncate">' . self::e($user['name']) . '</span>
 
                         <span class="text-[10px] font-bold uppercase tracking-wider text-[#17457c]">' . $roleLabel . '</span>
 
@@ -1188,7 +1188,7 @@ abstract class PortalViewRenderer
     </style>
 
     ' . self::moduleStylesHtml() . '
-    <link rel="stylesheet" href="' . self::assetUrl('panels.css') . '">
+    <link rel="stylesheet" href="' . self::assetUrl('panels.css?v=2') . '">
 
 </head>
 
@@ -1292,7 +1292,8 @@ abstract class PortalViewRenderer
 
     <div id="yeb-push-toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <script src="' . self::assetUrl('push-notifications.js') . '"></script>
+    <script src="' . self::assetUrl('portal-actions.js') . '"></script>
+    <script src="' . self::assetUrl('push-notifications.js?v=2') . '"></script>
 
     <button type="button" id="yeb-to-top" class="yeb-to-top" aria-label="Volver arriba" title="Volver arriba">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>

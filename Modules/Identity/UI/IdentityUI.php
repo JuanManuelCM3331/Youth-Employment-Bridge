@@ -634,11 +634,11 @@ final class IdentityUI extends PortalViewRenderer
 
 
 
-            ' . $statusBanner . '
-
-            ' . $docsListHtml . '
-
-            ' . $uploadForm . '
+            <div id="minor-documents">
+                ' . $statusBanner . '
+                ' . $docsListHtml . '
+                ' . $uploadForm . '
+            </div>
 
 
 

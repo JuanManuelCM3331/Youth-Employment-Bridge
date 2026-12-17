@@ -21,9 +21,9 @@ final class NotificationsController
         return $this->notifications->forUser($userId);
     }
 
-    public function create(int $userId, string $message, ?string $title = null, ?string $url = null): void
+    public function create(int $userId, string $message, ?string $title = null, ?string $url = null): int
     {
-        $this->notifications->create($userId, $message, $title, $url);
+        return $this->notifications->create($userId, $message, $title, $url);
     }
 
     public function markAsRead(int $id, int $userId): void

@@ -17,12 +17,12 @@ final class NotificationService
         return $this->repository->forUser($userId);
     }
 
-    public function create(int $userId, string $message, ?string $title = null, ?string $url = null): void
+    public function create(int $userId, string $message, ?string $title = null, ?string $url = null): int
     {
         try {
-            $this->repository->create($userId, $message, $title, $url);
+            $id = $this->repository->create($userId, $message, $title, $url);
         } catch (\ArgumentCountError) {
-            $this->repository->create($userId, $message);
+            $id = $this->repository->create($userId, $message);
         }
 
         if ($this->pushService !== null) {
@@ -32,6 +32,8 @@ final class NotificationService
                 // Silencioso para garantizar resiliencia
             }
         }
+
+        return $id;
     }
 
     public function markAsRead(int $id, int $userId): void

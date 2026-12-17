@@ -15,20 +15,21 @@ final class JobInteractionRepository
         return (int) $statement->fetchColumn() > 0;
     }
 
-    public function toggleSaved(int $userId, int $jobId): void
+    public function toggleSaved(int $userId, int $jobId): bool
     {
         if ($this->isSaved($userId, $jobId)) {
             Database::connection()->prepare('DELETE FROM saved_jobs WHERE user_id=:user AND job_id=:job')->execute([
                 'user' => $userId,
                 'job' => $jobId,
             ]);
-            return;
+            return false;
         }
 
         Database::connection()->prepare('INSERT INTO saved_jobs (user_id,job_id) VALUES (:user,:job)')->execute([
             'user' => $userId,
             'job' => $jobId,
         ]);
+        return true;
     }
 
     public function hide(int $userId, int $jobId): void

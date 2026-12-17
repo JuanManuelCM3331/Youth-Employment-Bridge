@@ -12,12 +12,12 @@ final class JobInteractionService
     {
     }
 
-    public function toggleSaved(int $userId, int $jobId): void
+    public function toggleSaved(int $userId, int $jobId): bool
     {
         if ($jobId < 1) {
             throw new \InvalidArgumentException('La vacante seleccionada no es válida.');
         }
-        $this->repository->toggleSaved($userId, $jobId);
+        return $this->repository->toggleSaved($userId, $jobId);
     }
 
     public function hide(int $userId, int $jobId): void
