@@ -4,7 +4,7 @@ Plataforma web de empleabilidad juvenil desarrollada bajo una **Arquitectura Mon
 
 [Lanzamientos](https://github.com/JuanManuelCM3331/Youth-Employment-Bridge/releases) · [Historial de cambios](CHANGELOG.md)
 
-Para actualizar el frontend de una instalación existente en InfinityFree, usa el **parche de frontend** adjunto al [lanzamiento v1.1.0](https://github.com/JuanManuelCM3331/Youth-Employment-Bridge/releases/tag/v1.1.0). Los archivos de código fuente para desarrollo conservan los accesos de demostración del login.
+El [parche v1.1.0](https://github.com/JuanManuelCM3331/Youth-Employment-Bridge/releases/tag/v1.1.0) es una actualización visual anterior a las correcciones de seguridad de esta rama. Para actualizar el portal, consulta la [guía de publicación segura](Documentacion/Publicacion_segura.md) y las [pruebas de regresión](Documentacion/PruebasUnitTest.md).
 
 ## Autores
 - **Juan Manuel Cardona Molina**
@@ -86,6 +86,8 @@ Al iniciar por primera vez, el contenedor de MySQL ejecuta automáticamente `dat
 ---
 
 ## Cuentas Demo Incluidas (`database/seed.sql`)
+
+Estas cuentas son exclusivas de XAMPP local con acceso directo por la interfaz de bucle local. Puedes desactivarlas con `YEB_DEMO_LOGIN=0`. La plantilla de acceso y la autenticación comprueban la misma política. La instalación para InfinityFree omite las semillas.
 
 Todas las cuentas de demostración utilizan la contraseña **`password`** (8 caracteres):
 
