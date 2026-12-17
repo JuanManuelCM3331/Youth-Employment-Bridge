@@ -675,16 +675,12 @@ final class IdentityUI extends PortalViewRenderer
 
      */
 
-    public static function idScanSection(IdScanConfig $idScan): string
+    public static function idScanSection(IdScanConfig $idScan, bool $recruiter = false): string
     {
 
-        $title = $idScan->required
-
-            ? 'Foto del reverso de tu cédula o TI <span class="text-rose-500">*</span>'
-
-            : 'Foto del reverso de tu cédula o TI (opcional)';
-
-
+        $title = $recruiter
+            ? 'Escanear cédula del reclutador (opcional)'
+            : 'Foto del reverso de tu cédula o TI' . ($idScan->required ? ' <span class="text-rose-500">*</span>' : ' (opcional)');
 
         return '
 
@@ -702,13 +698,7 @@ final class IdentityUI extends PortalViewRenderer
 
                     <h3 class="text-sm font-bold text-slate-900">' . $title . '</h3>
 
-                    <p class="mt-1 text-xs leading-5 text-slate-500">
-
-
-
-                        <strong>Verificación asistida de documento:</strong> adjunta una foto nítida, de frente y bien iluminada del reverso. El navegador lee de forma asistida el código PDF417 (o los caracteres MRZ inferiores) para autocompletar tus datos y confirmar que tienes ' . self::e($idScan->ageRangeLabel()) . '.
-
-                    </p>
+                    <p class="mt-1 text-xs leading-5 text-slate-500">Enfoca el código del reverso o sube una foto nítida.</p>
 
                 </div>
 
@@ -722,7 +712,7 @@ final class IdentityUI extends PortalViewRenderer
 
                     <span>Subir foto del reverso</span>
 
-                    <input id="idScanImage" name="id_scan_image" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only">
+                    <input id="idScanImage"' . ($recruiter ? '' : ' name="id_scan_image"') . ' type="file" accept="image/png,image/jpeg,image/webp" class="sr-only">
 
                 </label>
 
@@ -746,19 +736,11 @@ final class IdentityUI extends PortalViewRenderer
 
                     <div id="idScanSummary" class="empty:hidden rounded-xl border border-slate-200 bg-white px-3 py-1"></div>
 
-                    <p id="idScanStatus" class="text-xs font-semibold mt-2 text-slate-500"></p>
+                    <p id="idScanStatus" role="status" class="text-xs font-semibold mt-2 text-slate-500"></p>
 
                 </div>
 
             </div>
-
-            <p class="mt-3 text-xs leading-5 text-slate-500">
-
-                Solo se aceptan imágenes JPG, PNG o WEBP de hasta ' . round($idScan->maxSize / 1048576) . ' MB.
-
-                La imagen se guarda en un almacenamiento privado y solo puede consultarla tu cuenta o la administración del portal.
-
-            </p>
 
         </div>';
 
@@ -767,7 +749,7 @@ final class IdentityUI extends PortalViewRenderer
 
     /**
 
-     * Carga el lector de documentos del formulario de registro de candidatos.
+     * Carga el lector de documentos de los formularios de registro.
 
      */
 
@@ -778,7 +760,7 @@ final class IdentityUI extends PortalViewRenderer
 
         <script type="module">
 
-            import { initIdScanForm } from "' . self::assetUrl('id-reader/form.js') . '";
+            import { initIdScanForm } from "' . self::assetUrl('id-reader/form.js?v=2') . '";
 
             initIdScanForm();
 

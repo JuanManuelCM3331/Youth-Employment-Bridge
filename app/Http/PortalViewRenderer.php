@@ -1479,7 +1479,7 @@ abstract class PortalViewRenderer
 
             $old = $_SESSION['old_input'] ?? [];
 
-            $scripts = '';
+            $scripts = IdentityUI::idScanScript();
 
 
 
@@ -1526,6 +1526,8 @@ abstract class PortalViewRenderer
 
                     <input type="hidden" name="id_scan" id="idScan" value="' . self::e($old['id_scan'] ?? '') . '">
 
+                    ' . IdentityUI::idScanSection($idScan) . '
+
                     <div>
 
                         <label for="idScanName" class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre completo</label>
@@ -1538,11 +1540,7 @@ abstract class PortalViewRenderer
 
                         </div>
 
-                        <p class="text-[11px] text-slate-400 mt-1">Se completa con el nombre del documento que escaneaste; si el lector se equivocó puedes corregirlo.</p>
-
                     </div>
-
-                    ' . IdentityUI::idScanSection($idScan) . '
 
                     <div class="paired-fields">
                         <div>
@@ -1557,8 +1555,6 @@ abstract class PortalViewRenderer
 
                             </div>
 
-                            <p class="text-[11px] text-slate-400 mt-1">Cédula de ciudadanía o tarjeta de identidad (TI). Se completa con la lectura del reverso.</p>
-
                         </div>
 
                         <div>
@@ -1572,8 +1568,6 @@ abstract class PortalViewRenderer
                                 <input required readonly name="birth_date" id="idScanBirthDate" type="date" max="' . self::e(date('Y-m-d')) . '" value="' . self::e($old['birth_date'] ?? '') . '" class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#17457c] focus:border-transparent transition">
 
                             </div>
-
-                            <p class="text-[11px] text-slate-400 mt-1">Se toma del documento que adjuntaste, no se puede editar.</p>
 
                         </div>
                     </div>
@@ -1622,14 +1616,6 @@ abstract class PortalViewRenderer
                         </div>
                     </div>
 
-                    <div class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900 flex items-start gap-2">
-
-                        ' . self::iconShield('w-4 h-4 text-blue-700 flex-shrink-0 mt-0.5') . '
-
-                        <span><strong>Verificación asistida en navegador:</strong> leemos el código PDF417/MRZ de tu cédula o tarjeta de identidad para autocompletar el registro y confirmar que tienes ' . self::e($idScan->ageRangeLabel()) . '.</span>
-
-                    </div>
-
                     <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 flex items-start gap-2">
 
                         ' . self::iconCheck('w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5') . '
@@ -1646,7 +1632,6 @@ abstract class PortalViewRenderer
 
                 </form>';
 
-                $scripts = IdentityUI::idScanScript();
 
             } else {
 
@@ -1665,9 +1650,11 @@ abstract class PortalViewRenderer
                 </div>';
                 $formContent = '
                 <h2 class="form-heading">' . self::iconUser('w-5 h-5') . ' Datos del reclutador</h2>
-                <form method="post" action="?action=register_company" class="space-y-4">
+                <form method="post" action="?action=register_company" class="space-y-4" id="idScanForm" data-scan-mode="recruiter">
 
                     <input type="hidden" name="csrf" value="' . self::e($_SESSION['csrf']) . '">
+
+                    ' . IdentityUI::idScanSection($idScan, true) . '
 
                     <div class="paired-fields">
 
@@ -1775,14 +1762,6 @@ abstract class PortalViewRenderer
                             </div>
 
                         </div>
-
-                    </div>
-
-                    <div class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900 flex items-start gap-2">
-
-                        ' . self::iconShield('w-4 h-4 text-blue-700 flex-shrink-0 mt-0.5') . '
-
-                        <span>La cédula del reclutador se registra solo como dato de la empresa y no puede repetirse en otra cuenta de empresa.</span>
 
                     </div>
 

@@ -1,12 +1,11 @@
 /**
  * Integración del lector de documentos con el formulario de registro.
  *
- * Publica los datos leídos en un campo oculto (id_scan) y completa los campos
- * de documento y fecha de nacimiento, que quedan bloqueados para que la
- * verificación la guíe el documento y no lo que escriba la persona.
+ * Candidatos conservan el escaneo y la fecha para la verificación.
+ * En empresas solo se completan nombre y cédula en el navegador.
  */
 
-import { readDocument, startCamera, setFileFromBlob, blobToBase64 } from './reader.js';
+import { readDocument, startCamera, setFileFromBlob, blobToBase64 } from './reader.js?v=2';
 
 const els = {};
 
@@ -20,9 +19,10 @@ function cacheElements() {
   els.camera = document.getElementById('idScanCamera');
   els.stop = document.getElementById('idScanStop');
   els.video = document.getElementById('idScanVideo');
-  els.document = document.getElementById('idScanDocument');
+  els.recruiter = els.form?.dataset.scanMode === 'recruiter';
+  els.document = els.form?.elements.namedItem('cedula');
   els.birthDate = document.getElementById('idScanBirthDate');
-  els.name = document.getElementById('idScanName');
+  els.name = els.form?.elements.namedItem('name');
   els.submit = document.getElementById('idScanSubmit');
 }
 
@@ -65,12 +65,18 @@ function fillSummary(data) {
   const age = data.birthDateISO ? calculateAge(data.birthDateISO) : null;
   if (age !== null) rows.push(['Edad', age + ' años']);
 
-  els.summary.innerHTML = rows.map(([label, value]) =>
-    '<div class="flex items-center justify-between gap-3 py-1.5 border-b border-slate-100 last:border-0">'
-    + '<span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">' + label + '</span>'
-    + '<span class="text-xs font-semibold text-slate-800 text-right">' + value + '</span>'
-    + '</div>'
-  ).join('');
+  els.summary.replaceChildren(...rows.map(([label, value]) => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center justify-between gap-3 py-1.5 border-b border-slate-100 last:border-0';
+    const key = document.createElement('span');
+    key.className = 'text-[11px] font-bold uppercase tracking-wider text-slate-400';
+    key.textContent = label;
+    const field = document.createElement('span');
+    field.className = 'text-xs font-semibold text-slate-800 text-right';
+    field.textContent = value;
+    row.append(key, field);
+    return row;
+  }));
 }
 
 /**
@@ -86,9 +92,7 @@ function fullNameFrom(data) {
 /**
  * Autocompleta el nombre con el del documento escaneado.
  *
- * El campo sigue editable: si el lector confundió una letra (el nombre viene
- * de un código de barras, no de un OCR) la persona puede corregirlo. El
- * servidor valida que el nombre coincida con el documento.
+ * El campo queda editable para corregir errores de lectura.
  */
 function fillName(data, { onlyIfEmpty = false } = {}) {
   if (!els.name) return;
@@ -116,8 +120,19 @@ function lockFields(locked) {
 
 async function applyResult(data, blob) {
   const documentNumber = data?.documentInfo?.documentNumber || '';
-  const birthDate = data?.birthDateISO || '';
+  // En empresas el escaneo solo ayuda a escribir los dos campos editables.
+  if (els.recruiter) {
+    if (!documentNumber) {
+      setStatus('No se pudo leer la cédula. Repite la foto o escribe los datos.', true);
+      return;
+    }
+    els.document.value = documentNumber;
+    fillName(data);
+    setStatus(fullNameFrom(data) ? 'Datos leídos. Revisa el nombre y la cédula.' : 'Cédula leída. Completa el nombre.');
+    return;
+  }
 
+  const birthDate = data?.birthDateISO || '';
   if (!documentNumber || !birthDate) {
     setStatus('El documento se leyó pero no trae el número y la fecha de nacimiento. Repite la foto.', true);
     return;
@@ -196,7 +211,7 @@ async function handleFile(file) {
   setStatus('Procesando la imagen del documento…');
 
   try {
-    const { data, blob } = await readDocument(file, setStatus);
+    const { data, blob } = await readDocument(file, setStatus, { requireBirthDate: !els.recruiter });
     await applyResult(data, blob);
   } catch (error) {
     setStatus(error.message || 'No se pudo leer el documento.', true);
@@ -248,12 +263,11 @@ export function initIdScanForm() {
   if (!els.file || els.file.dataset.bound === '1') return;
 
   els.file.dataset.bound = '1';
-  disableSubmit();
-  lockFields(true);
-
-  // Si el servidor devolvió el formulario con una lectura previa (por ejemplo,
-  // porque faltaba corregir un dato del formulario), se restaura tal cual.
-  restorePreviousScan();
+  if (!els.recruiter) {
+    disableSubmit();
+    lockFields(true);
+    restorePreviousScan();
+  }
 
   els.file.addEventListener('change', (event) => {
     handleFile(event.target.files[0]);
@@ -270,15 +284,7 @@ export function initIdScanForm() {
       try {
         const controls = await startCamera(els.video, async (blob) => {
           stopCamera(controls);
-          setBusy(false);
-          setStatus('Procesando la captura…');
-
-          try {
-            const { data } = await readDocument(blob, setStatus);
-            await applyResult(data, blob);
-          } catch (error) {
-            setStatus(error.message || 'No se pudo leer el documento.', true);
-          }
+          await handleFile(blob);
         }, setStatus);
 
         els.stop.onclick = () => {
